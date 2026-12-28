@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6272" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0f2c" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <title>Zugang · Ohne Flug</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="zeichen.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body class="am-lesen">
+  <main class="blatt text">
+    <p><a class="nebenknopf" href="/">Zurück zur Suche</a></p>
+    <h1>Zugang</h1>
+    <p id="satz" role="status">Einen Moment …</p>
+    <div id="tueren" class="taten tueren" hidden><a id="gasttuer" class="nebenknopf">Ich bin eingeladen</a> <a class="nebenknopf" href="/betreiber">Ich betreibe diese Seite</a></div>
+    <form id="einladen" class="gemerkt einladen" hidden>
+      <div class="feld"><label for="name">Wen lädst du ein?</label><input id="name" type="text" maxlength="40" autocomplete="off" placeholder="Vorname" required></div>
+      <button type="submit" class="los">Einladung erstellen</button>
+    </form>
+    <p id="fehler" class="formfehler" role="alert"></p>
+    <section id="einladung" class="gemerkt" tabindex="-1" hidden></section>
+    <section id="personen" hidden><h2>Eingeladen</h2><div id="liste"></div></section>
+    <p><button type="button" id="abmelden" class="nebenknopf" hidden>Auf diesem Gerät abmelden</button></p>
+  </main>
+  <script type="module" src="zugang.js"></script>
+</body>
+</html>

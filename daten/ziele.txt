@@ -1,0 +1,217 @@
+Luzern|CH|Luzern|s,k|Altstadt am Vierwaldstättersee
+Interlaken|CH|Interlaken Ost|b,s|Zwischen zwei Seen, vor Eiger und Jungfrau
+Zermatt|CH|Zermatt|b|Autofreies Bergdorf am Matterhorn
+St. Moritz|CH|St. Moritz Bahnhof|b,s|Bergort am See im Engadin
+Davos|CH|Davos Dorf|b|Bergort für Ski und Wandern
+Lugano|CH|Lugano|s|Seepromenade im Tessin
+Locarno|CH|Locarno|s|Am Lago Maggiore, mit Piazza Grande
+Bellinzona|CH|Bellinzona|k|Drei Burgen über der Altstadt
+Genf|CH|Genève|g,s|Stadt am Genfersee
+Lausanne|CH|Lausanne|s|Stadt am Hang über dem Genfersee
+Montreux|CH|Montreux|s|Seeufer mit Schloss Chillon
+Neuenburg|CH|Neuchâtel|s,k|Altstadt mit Schloss am See
+Basel|CH|Basel SBB|g|Kunstmuseen und Altstadt am Rhein
+Zürich|CH|Zürich HB|g,s|Grösste Stadt der Schweiz, am See
+Bern|CH|Bern|k|Altstadt mit Lauben über der Aare
+St. Gallen|CH|St. Gallen|k|Stiftsbibliothek und Altstadt
+Schaffhausen|CH|Schaffhausen Bahnhof|k|Altstadt mit Erkern, nahe am Rheinfall
+Chur|CH|Chur|b,k|Altstadt am Eingang zu den Bündner Bergen
+München|DE|München Hbf|g|Biergärten, Museen und Isar
+Berlin|DE|Berlin Hbf|g|Hauptstadt mit viel Kultur und Geschichte
+Hamburg|DE|Hamburg Hbf|g|Hafen, Speicherstadt und Elbphilharmonie
+Köln|DE|Köln Hbf|g|Der Dom steht neben dem Bahnhof
+Frankfurt|DE|Frankfurt (Main) Hbf|g|Hochhäuser und Museumsufer am Main
+Stuttgart|DE|Stuttgart Hbf|g|Stadt im Talkessel, mit Weinbergen
+Heidelberg|DE|Heidelberg Hbf|k|Schlossruine über dem Neckar
+Freiburg im Breisgau|DE|Freiburg (Breisgau) Hbf|k|Münster und Altstadt am Schwarzwald
+Konstanz|DE|Konstanz|s,k|Altstadt am Bodensee
+Lindau|DE|Lindau-Insel Hbf|s,k|Altstadt auf einer Insel im Bodensee
+Dresden|DE|Dresden Hbf|g|Zwinger, Frauenkirche und Elbe
+Leipzig|DE|Leipzig Hbf|g|Musikstadt mit grossem Kopfbahnhof
+Nürnberg|DE|Nürnberg Hbf|g|Burg und Stadtmauer
+Regensburg|DE|Regensburg Hbf|k|Mittelalterliche Altstadt an der Donau
+Bamberg|DE|Bamberg|k|Altstadt mit Dom, bekannt für Rauchbier
+Würzburg|DE|Würzburg Hbf|k|Residenz und Weinberge am Main
+Bremen|DE|Bremen Hbf|g|Rathaus und Schnoorviertel
+Lübeck|DE|Lübeck Hbf|k|Holstentor und Backsteinaltstadt
+Warnemünde|DE|Warnemünde|m|Breiter Strand an der Ostsee
+Stralsund|DE|Stralsund Hbf|m,k|Hansestadt am Strelasund, vor Rügen
+Binz|DE|Ostseebad Binz|m|Seebad auf Rügen
+Westerland|DE|Westerland (Sylt)|m|Strandort auf der Nordseeinsel Sylt
+Garmisch-Partenkirchen|DE|Garmisch-Partenkirchen|b|Am Fuss der Zugspitze
+Berchtesgaden|DE|Berchtesgaden Hbf|b|Berge und nahe am Königssee
+Füssen|DE|Füssen|b,k|Altstadt nahe bei Schloss Neuschwanstein
+Weimar|DE|Weimar|k|Stadt von Goethe, Schiller und dem Bauhaus
+Trier|DE|Trier Hbf|k|Römerstadt mit Porta Nigra
+Passau|DE|Passau Hbf|k|Altstadt, wo drei Flüsse zusammenkommen
+Görlitz|DE|Görlitz|k|Altstadt an der Grenze zu Polen
+Wien|AT|Wien Hbf|g|Schlösser, Museen und Kaffeehäuser
+Salzburg|AT|Salzburg Hbf|k|Festung und Mozarts Geburtsort
+Innsbruck|AT|Innsbruck Hbf|b|Altstadt mitten in den Alpen
+Graz|AT|Graz Hbf|k|Altstadt mit Schlossberg
+Linz|AT|Linz/Donau Hbf|k|Donaustadt mit Ars Electronica Center
+Hallstatt|AT|Hallstatt Bahnhof|b,s|Dorf am See, vom Bahnhof mit dem Schiff
+Bregenz|AT|Bregenz|s|Festspielstadt am Bodensee
+Klagenfurt|AT|Klagenfurt Hbf|s|Stadt beim Wörthersee
+Zell am See|AT|Zell am See|b,s|See und Berge in einem
+Bad Gastein|AT|Bad Gastein|b|Thermalort mit Wasserfall im Ortskern
+Melk|AT|Melk|k|Barockstift über der Donau
+Paris|FR|Paris Gare de Lyon|g|Louvre, Seine und Eiffelturm
+Lyon|FR|Lyon Part-Dieu|g|Altstadt zwischen zwei Flüssen, gute Küche
+Marseille|FR|Marseille St-Charles|g,m|Alter Hafen und Calanques in der Nähe
+Nizza|FR|Nice Ville|m|Promenade des Anglais und Altstadt
+Cannes|FR|Cannes|m|Strand und Croisette
+Antibes|FR|Antibes|m,k|Altstadt mit Mauer am Meer
+Menton|FR|Menton|m,k|Letzte Stadt vor Italien, mit Zitronengärten
+Avignon|FR|Avignon Centre|k|Papstpalast und Stadtmauer
+Arles|FR|Arles|k|Römische Arena und Spuren von van Gogh
+Nîmes|FR|Nîmes Centre|k|Gut erhaltene römische Arena
+Montpellier|FR|Montpellier St-Roch|k|Altstadt mit Gassen, nahe am Meer
+Bordeaux|FR|Bordeaux St-Jean|g|Weinstadt an der Garonne
+Toulouse|FR|Toulouse Matabiau|g|Stadt aus rosa Backstein
+Strassburg|FR|Strasbourg|k|Münster und Fachwerk am Wasser
+Colmar|FR|Colmar|k|Fachwerkhäuser und Weinstrasse
+Annecy|FR|Annecy|s,b|Altstadt mit Kanälen am See
+Chamonix|FR|Chamonix-Mont-Blanc|b|Am Fuss des Mont Blanc
+Dijon|FR|Dijon Ville|k|Hauptstadt des Burgunds
+Beaune|FR|Beaune|k|Weinort im Burgund
+Reims|FR|Reims Ville|k|Kathedrale und Champagnerkeller
+Lille|FR|Lille Flandres|k|Altstadt mit flämischem Einfluss
+Nantes|FR|Nantes|g|Schloss und die Maschinen der Insel
+Rennes|FR|Rennes|k|Fachwerk in der Bretagne
+Saint-Malo|FR|St-Malo|m,k|Altstadt hinter Mauern am Meer
+La Rochelle|FR|La Rochelle Ville|m,k|Alter Hafen mit Türmen
+Biarritz|FR|Biarritz|m|Wellen und Strand am Atlantik
+Carcassonne|FR|Carcassonne|k|Mittelalterliche Festungsstadt
+Collioure|FR|Collioure|m,k|Fischerort vor den Pyrenäen
+Rouen|FR|Rouen Rive Droite|k|Kathedrale und Fachwerk an der Seine
+Tours|FR|Tours|k|Ausgangspunkt für die Schlösser der Loire
+Monaco|FR|Monaco – Monte-Carlo|m|Stadtstaat am Mittelmeer
+Mailand|IT|Milano Centrale|g|Dom, Mode und Aperitivo
+Turin|IT|Torino Porta Nuova|g|Arkaden und Ägyptisches Museum
+Genua|IT|Genova Piazza Principe|g,m|Grosser Hafen und enge Gassen
+Rom|IT|Roma Termini|g|Kolosseum, Vatikan und Piazze
+Neapel|IT|Napoli Centrale|g,m|Pizza, Altstadt und Blick zum Vesuv
+Florenz|IT|Firenze Santa Maria Novella|k|Dom und Kunst der Renaissance
+Venedig|IT|Venezia Santa Lucia|m,k|Der Bahnhof liegt am Canal Grande
+Verona|IT|Verona Porta Nuova|k|Römische Arena mit Opern im Sommer
+Bologna|IT|Bologna Centrale|k|Arkaden, Türme und gute Küche
+Pisa|IT|Pisa Centrale|k|Der schiefe Turm
+Lucca|IT|Lucca|k|Altstadt mit begehbarer Mauer
+Siena|IT|Siena|k|Altstadt mit der Piazza del Campo
+Como|IT|Como San Giovanni|s,k|Altstadt am Comersee
+Stresa|IT|Stresa|s|Vor den Borromäischen Inseln
+Bergamo|IT|Bergamo|k|Oberstadt hinter Mauern
+Trient|IT|Trento|b,k|Altstadt zwischen Bergen
+Bozen|IT|Bolzano/Bozen|b,k|Lauben vor den Dolomiten
+Triest|IT|Trieste Centrale|m,k|Hafenstadt mit Kaffeehäusern
+Monterosso|IT|Monterosso|m,k|Eines der fünf Dörfer der Cinque Terre
+Rimini|IT|Rimini|m|Langer Sandstrand an der Adria
+Ravenna|IT|Ravenna|k|Berühmte Mosaiken
+Perugia|IT|Perugia|k|Hügelstadt in Umbrien
+Orvieto|IT|Orvieto|k|Stadt auf einem Felsen, mit Dom
+Salerno|IT|Salerno|m|Tor zur Amalfiküste
+Bari|IT|Bari Centrale|m|Altstadt am Meer, Fähren nach Griechenland
+Polignano a Mare|IT|Polignano A Mare|m,k|Altstadt auf den Klippen
+Lecce|IT|Lecce|k|Barockstadt im Süden Apuliens
+Palermo|IT|Palermo Centrale|g,m|Märkte und Paläste auf Sizilien
+Syrakus|IT|Siracusa|m,k|Altstadt auf der Insel Ortigia
+Taormina|IT|Taormina-Giardini|m,k|Antikes Theater über dem Meer
+Barcelona|ES|Barcelona Sants|g,m|Gaudí, Strand und Tapas
+Madrid|ES|Madrid Atocha|g|Prado und lange Abende
+Valencia|ES|Valencia Joaquín Sorolla|g,m|Strand und Stadt der Künste
+Sevilla|ES|Sevilla Santa Justa|g|Alcázar und Kathedrale
+Málaga|ES|Málaga María Zambrano|g,m|Picassos Geburtsort am Meer
+Granada|ES|Granada|k|Alhambra vor der Sierra Nevada
+Córdoba|ES|Córdoba|k|Moschee-Kathedrale
+San Sebastián|ES|Donostia-San Sebastián|m|Strandbucht und Pintxos
+Bilbao|ES|Bilbao Abando|g|Guggenheim-Museum
+Girona|ES|@41.9793,2.8167,Europe/Madrid|k|Altstadt mit Stadtmauer
+Figueres|ES|Figueres Vilafant|k|Museum von Salvador Dalí
+Tarragona|ES|Tarragona Estació|m,k|Römisches Amphitheater am Meer
+Saragossa|ES|Zaragoza Delicias|g|Basilika am Ebro
+Toledo|ES|Toledo|k|Altstadt über dem Tajo
+Alicante|ES|Alicante|m|Burg über dem Strand
+Cádiz|ES|Cádiz|m,k|Altstadt auf einer Landzunge
+Santiago de Compostela|ES|Santiago de Compostela|k|Ziel des Jakobswegs
+Lissabon|PT|Lisboa Santa Apolónia|g,m|Hügel, Trams und Tejo
+Porto|PT|Porto Campanhã|g,m|Altstadt am Douro und Portwein
+Coimbra|PT|Coimbra-B|k|Alte Universitätsstadt
+Faro|PT|@37.0190,-7.9397,Europe/Lisbon|m,k|Altstadt an der Algarve
+Lagos|PT|Lagos|m,k|Buchten und Klippen an der Algarve
+Brüssel|BE|Bruxelles-Midi|g|Grand-Place, Comics und Waffeln
+Antwerpen|BE|Antwerpen-Centraal|g|Prächtiger Bahnhof, Rubens und Mode
+Gent|BE|Gent-Sint-Pieters|k|Mittelalter am Wasser
+Brügge|BE|Brugge|k|Kanäle und Giebelhäuser
+Ostende|BE|Oostende|m|Strand an der Nordsee
+Amsterdam|NL|Amsterdam-Centraal|g|Grachten und Museen
+Rotterdam|NL|Rotterdam Centraal|g|Moderne Architektur und grosser Hafen
+Utrecht|NL|Utrecht Centraal|k|Grachten mit Kellern am Wasser
+Den Haag|NL|Den Haag Centraal|g,m|Museen und Strand von Scheveningen
+Haarlem|NL|Haarlem|k|Altstadt nahe an den Dünen
+Delft|NL|Delft|k|Grachten und blaue Keramik
+Maastricht|NL|Maastricht|k|Altstadt an der Maas
+Luxemburg|LU|Luxembourg|k|Festungsstadt über tiefen Tälern
+London|GB|London St Pancras International|g|Themse, Museen und Theater
+Edinburgh|GB|Edinburgh Waverley|g|Burg über der Altstadt
+Glasgow|GB|Glasgow Central|g|Musik und viktorianische Bauten
+Brighton|GB|Brighton|m|Seebad mit Pier
+Bath|GB|Bath Spa|k|Römische Bäder und georgianische Häuser
+York|GB|York|k|Stadtmauer und Münster
+Oxford|GB|Oxford|k|Alte Universitätsstadt
+Cambridge|GB|Cambridge Station|k|Colleges am Fluss
+Liverpool|GB|Liverpool Lime Street|g|Beatles und Hafen
+Penzance|GB|Penzance|m,k|Endstation in Cornwall
+Inverness|GB|Inverness|k|Tor zu den Highlands
+Dublin|IE|Dublin Connolly|g,m|Pubs, Bücher und Liffey
+Galway|IE|Galway|m,k|Hafenstadt an der Westküste
+Kopenhagen|DK|København H|g,m|Nyhavn, Tivoli und Velos
+Aarhus|DK|Aarhus|m|Hafenstadt mit Museum ARoS
+Odense|DK|Odense St.|k|Heimat von Hans Christian Andersen
+Helsingør|DK|Helsingør St.|m,k|Schloss Kronborg am Öresund
+Skagen|DK|Skagen St.|m|Nordspitze Dänemarks
+Stockholm|SE|Stockholm Central|g,m|Stadt auf vierzehn Inseln
+Göteborg|SE|Göteborg Central|g,m|Hafenstadt vor den Schären
+Malmö|SE|Malmö Central|k|Am Öresund, gegenüber von Kopenhagen
+Uppsala|SE|Uppsala Central|k|Dom und alte Universität
+Kiruna|SE|@67.8672,20.2008,Europe/Stockholm|b|Nördlich des Polarkreises
+Oslo|NO|Oslo S|g,m|Oper am Fjord
+Bergen|NO|Bergen|m,k|Holzhäuser am Hafen, Tor zu den Fjorden
+Trondheim|NO|Trondheim|k|Nidarosdom und bunte Speicher
+Bodø|NO|@67.2868,14.3946,Europe/Oslo|m|Nördlich des Polarkreises, Fähre zu den Lofoten
+Helsinki|FI|Helsinki|g,m|Inseln, Design und Sauna
+Turku|FI|Turku|m,k|Burg und Schärengarten
+Tampere|FI|Tampere|k,s|Stadt zwischen zwei Seen
+Rovaniemi|FI|Rovaniemi|k|Lappland am Polarkreis
+Warschau|PL|Warszawa Centralna|g|Wieder aufgebaute Altstadt an der Weichsel
+Krakau|PL|Kraków Główny|g|Grosser Marktplatz und Wawel
+Danzig|PL|Gdańsk Główny|g,m|Hansestadt an der Ostsee
+Breslau|PL|Wrocław Główny|g|Brücken und bunter Marktplatz
+Posen|PL|Poznan Gl|k|Marktplatz mit Renaissance-Rathaus
+Zakopane|PL|Zakopane|b|Bergort in der Hohen Tatra
+Prag|CZ|Praha hl.n.|g|Karlsbrücke und Burg
+Brünn|CZ|Brno hl.n.|k|Studentenstadt in Mähren
+Olmütz|CZ|Olomouc hl.n.|k|Barocke Plätze und Brunnen
+Český Krumlov|CZ|@48.8237,14.3221,Europe/Prague|k|Schloss über der Moldauschleife
+Karlsbad|CZ|Karlovy Vary|k|Kurstadt mit heissen Quellen
+Bratislava|SK|Bratislava hl.st.|k|Altstadt und Burg an der Donau
+Poprad|SK|Poprad-Tatry|b|Ausgangspunkt für die Hohe Tatra
+Košice|SK|Košice|k|Gotischer Dom im Osten der Slowakei
+Budapest|HU|Budapest-Keleti|g|Thermalbäder an der Donau
+Pécs|HU|Pécs|k|Türkische und römische Spuren
+Ljubljana|SI|Ljubljana|k|Altstadt mit Burg und Cafés am Fluss
+Bled|SI|Lesce-Bled|b,s|See mit Insel, vom Bahnhof mit dem Bus
+Koper|SI|Koper|m,k|Altstadt an der Adria
+Zagreb|HR|Zagreb Glavni Kolodvor|g|Oberstadt und Cafés
+Split|HR|Split|m,k|Altstadt im Palast des Diokletian
+Rijeka|HR|Rijeka|m|Hafenstadt an der Kvarner-Bucht
+Bukarest|RO|București Nord|g|Boulevards und grosser Parlamentspalast
+Brașov|RO|Brașov|b,k|Altstadt in den Karpaten
+Sofia|BG|Sofia|g|Hauptstadt am Fuss des Vitoscha
+Plovdiv|BG|Plovdiv|k|Römisches Theater und Altstadt
+Istanbul|TR|@41.0186,28.7666,Europe/Istanbul|g,m|Stadt auf zwei Kontinenten
+Athen|GR|Athina|g|Akropolis
+Thessaloniki|GR|Thessaloniki|g,m|Hafenstadt mit byzantinischen Kirchen
+Riga|LV|Riga|g|Altstadt und Jugendstil
+Vilnius|LT|Vilnius|g|Barocke Altstadt
+Tallinn|EE|@59.4402,24.7375,Europe/Tallinn|g,m|Mittelalterliche Altstadt an der Ostsee

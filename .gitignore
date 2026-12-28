@@ -1,0 +1,6 @@
+node_modules/
+daten/zwischenspeicher/
+daten/gemerkt.json*
+daten/meldungen.json*
+.wrangler/
+.dev.vars*

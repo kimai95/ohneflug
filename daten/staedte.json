@@ -1,0 +1,956 @@
+[
+ {
+  "name": "Zürich",
+  "land": "CH",
+  "synonyme": [
+   "Zurich"
+  ],
+  "bahnhof": "Zürich HB",
+  "lat": 47.37814,
+  "lon": 8.53746,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Basel",
+  "land": "CH",
+  "synonyme": [
+   "Bâle"
+  ],
+  "bahnhof": "Basel SBB",
+  "lat": 47.54741,
+  "lon": 7.58956,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Bern",
+  "land": "CH",
+  "synonyme": [
+   "Berne"
+  ],
+  "bahnhof": "Bern",
+  "lat": 46.94883,
+  "lon": 7.43913,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Genf",
+  "land": "CH",
+  "synonyme": [
+   "Genève",
+   "Geneva"
+  ],
+  "bahnhof": "Genève",
+  "lat": 46.21021,
+  "lon": 6.14245,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Lausanne",
+  "land": "CH",
+  "synonyme": [],
+  "bahnhof": "Lausanne",
+  "lat": 46.51679,
+  "lon": 6.62909,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Luzern",
+  "land": "CH",
+  "synonyme": [
+   "Lucerne"
+  ],
+  "bahnhof": "Luzern",
+  "lat": 47.05018,
+  "lon": 8.31018,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Lugano",
+  "land": "CH",
+  "synonyme": [],
+  "bahnhof": "Lugano",
+  "lat": 46.0055,
+  "lon": 8.947,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "St. Gallen",
+  "land": "CH",
+  "synonyme": [
+   "Sankt Gallen"
+  ],
+  "bahnhof": "St. Gallen",
+  "lat": 47.42318,
+  "lon": 9.3699,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Chur",
+  "land": "CH",
+  "synonyme": [],
+  "bahnhof": "Chur",
+  "lat": 46.85308,
+  "lon": 9.52894,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Winterthur",
+  "land": "CH",
+  "synonyme": [],
+  "bahnhof": "Winterthur",
+  "lat": 47.50033,
+  "lon": 8.72382,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Olten",
+  "land": "CH",
+  "synonyme": [],
+  "bahnhof": "Olten",
+  "lat": 47.35194,
+  "lon": 7.9077,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Biel",
+  "land": "CH",
+  "synonyme": [
+   "Bienne"
+  ],
+  "bahnhof": "Biel/Bienne",
+  "lat": 47.1329,
+  "lon": 7.24291,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Freiburg (Schweiz)",
+  "land": "CH",
+  "synonyme": [
+   "Fribourg"
+  ],
+  "bahnhof": "Fribourg/Freiburg",
+  "lat": 46.80315,
+  "lon": 7.15105,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Brig",
+  "land": "CH",
+  "synonyme": [],
+  "bahnhof": "BRIG",
+  "lat": 46.31942,
+  "lon": 7.9881,
+  "tz": "Europe/Zurich"
+ },
+ {
+  "name": "Berlin",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Berlin Hbf",
+  "lat": 52.52498,
+  "lon": 13.36911,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Hamburg",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Hamburg Hauptbahnhof",
+  "lat": 53.55238,
+  "lon": 10.00749,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "München",
+  "land": "DE",
+  "synonyme": [
+   "Munich"
+  ],
+  "bahnhof": "München Hauptbahnhof",
+  "lat": 48.13988,
+  "lon": 11.55749,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Köln",
+  "land": "DE",
+  "synonyme": [
+   "Cologne"
+  ],
+  "bahnhof": "Köln Hbf",
+  "lat": 50.94313,
+  "lon": 6.95809,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Frankfurt",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Frankfurt(Main) Hbf",
+  "lat": 50.10629,
+  "lon": 8.66196,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Stuttgart",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Stuttgart Hbf",
+  "lat": 48.78475,
+  "lon": 9.18322,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Freiburg im Breisgau",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Freiburg (Breisgau) Hbf",
+  "lat": 47.9977,
+  "lon": 7.84117,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Dresden",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Dresden Hbf",
+  "lat": 51.04002,
+  "lon": 13.73153,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Leipzig",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Leipzig Hbf",
+  "lat": 51.3458,
+  "lon": 12.38218,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Hannover",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Hannover Hbf",
+  "lat": 52.37697,
+  "lon": 9.74103,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Nürnberg",
+  "land": "DE",
+  "synonyme": [
+   "Nuremberg"
+  ],
+  "bahnhof": "Nürnberg Hbf",
+  "lat": 49.44582,
+  "lon": 11.08214,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Düsseldorf",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Düsseldorf Hbf",
+  "lat": 51.2196,
+  "lon": 6.79487,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Bremen",
+  "land": "DE",
+  "synonyme": [],
+  "bahnhof": "Bremen Hauptbahnhof",
+  "lat": 53.08348,
+  "lon": 8.81383,
+  "tz": "Europe/Berlin"
+ },
+ {
+  "name": "Wien",
+  "land": "AT",
+  "synonyme": [
+   "Vienna"
+  ],
+  "bahnhof": "Wien Hbf",
+  "lat": 48.18519,
+  "lon": 16.37641,
+  "tz": "Europe/Vienna"
+ },
+ {
+  "name": "Salzburg",
+  "land": "AT",
+  "synonyme": [],
+  "bahnhof": "SALZBURG HBF.",
+  "lat": 47.81306,
+  "lon": 13.04513,
+  "tz": "Europe/Vienna"
+ },
+ {
+  "name": "Innsbruck",
+  "land": "AT",
+  "synonyme": [],
+  "bahnhof": "Innsbruck Hbf",
+  "lat": 47.26354,
+  "lon": 11.40028,
+  "tz": "Europe/Vienna"
+ },
+ {
+  "name": "Graz",
+  "land": "AT",
+  "synonyme": [],
+  "bahnhof": "Graz Hbf",
+  "lat": 47.07248,
+  "lon": 15.41751,
+  "tz": "Europe/Vienna"
+ },
+ {
+  "name": "Linz",
+  "land": "AT",
+  "synonyme": [],
+  "bahnhof": "Linz/Donau Hbf",
+  "lat": 48.29068,
+  "lon": 14.29117,
+  "tz": "Europe/Vienna"
+ },
+ {
+  "name": "Paris",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "alle Bahnhöfe",
+  "lat": 48.8618,
+  "lon": 2.347,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Lyon",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Lyon Part Dieu",
+  "lat": 45.76028,
+  "lon": 4.8598,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Marseille",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Marseille (Saint-Charles)",
+  "lat": 43.30267,
+  "lon": 5.38041,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Strassburg",
+  "land": "FR",
+  "synonyme": [
+   "Strasbourg"
+  ],
+  "bahnhof": "Strasbourg",
+  "lat": 48.58534,
+  "lon": 7.73407,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Nizza",
+  "land": "FR",
+  "synonyme": [
+   "Nice"
+  ],
+  "bahnhof": "Nice-Ville",
+  "lat": 43.70456,
+  "lon": 7.2619,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Bordeaux",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Bordeaux Saint-Jean",
+  "lat": 44.82587,
+  "lon": -0.5567,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Montpellier",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Montpellier Saint-Roch",
+  "lat": 43.60485,
+  "lon": 3.88049,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Toulouse",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Toulouse Matabiau",
+  "lat": 43.61121,
+  "lon": 1.45362,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Lille",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Lille Europe",
+  "lat": 50.63923,
+  "lon": 3.0758,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Avignon",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Avignon TGV",
+  "lat": 43.92194,
+  "lon": 4.78581,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Nantes",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Nantes",
+  "lat": 47.21749,
+  "lon": -1.54208,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Rennes",
+  "land": "FR",
+  "synonyme": [],
+  "bahnhof": "Rennes",
+  "lat": 48.10352,
+  "lon": -1.67274,
+  "tz": "Europe/Paris"
+ },
+ {
+  "name": "Mailand",
+  "land": "IT",
+  "synonyme": [
+   "Milano",
+   "Milan"
+  ],
+  "bahnhof": "Milano Centrale",
+  "lat": 45.48634,
+  "lon": 9.20454,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Rom",
+  "land": "IT",
+  "synonyme": [
+   "Roma",
+   "Rome"
+  ],
+  "bahnhof": "ROMA TERMINI",
+  "lat": 41.9005,
+  "lon": 12.50203,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Venedig",
+  "land": "IT",
+  "synonyme": [
+   "Venezia",
+   "Venice"
+  ],
+  "bahnhof": "Venezia Santa Lucia",
+  "lat": 45.44241,
+  "lon": 12.31973,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Florenz",
+  "land": "IT",
+  "synonyme": [
+   "Firenze",
+   "Florence"
+  ],
+  "bahnhof": "FIRENZE S.MARIA NOVELLA",
+  "lat": 43.77687,
+  "lon": 11.24738,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Neapel",
+  "land": "IT",
+  "synonyme": [
+   "Napoli",
+   "Naples"
+  ],
+  "bahnhof": "NAPOLI CENTRALE",
+  "lat": 40.85223,
+  "lon": 14.27291,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Turin",
+  "land": "IT",
+  "synonyme": [
+   "Torino"
+  ],
+  "bahnhof": "TORINO PORTA NUOVA",
+  "lat": 45.06097,
+  "lon": 7.67747,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Bologna",
+  "land": "IT",
+  "synonyme": [],
+  "bahnhof": "Bologna Centrale",
+  "lat": 44.50588,
+  "lon": 11.34331,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Genua",
+  "land": "IT",
+  "synonyme": [
+   "Genova",
+   "Genoa"
+  ],
+  "bahnhof": "GENOVA PIAZZA PRINCIPE",
+  "lat": 44.41743,
+  "lon": 8.92118,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Verona",
+  "land": "IT",
+  "synonyme": [],
+  "bahnhof": "Verona Porta Nuova",
+  "lat": 45.42871,
+  "lon": 10.98267,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Bari",
+  "land": "IT",
+  "synonyme": [],
+  "bahnhof": "BARI CENTRALE",
+  "lat": 41.11783,
+  "lon": 16.87027,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Triest",
+  "land": "IT",
+  "synonyme": [
+   "Trieste"
+  ],
+  "bahnhof": "Trieste Centrale",
+  "lat": 45.65846,
+  "lon": 13.77115,
+  "tz": "Europe/Rome"
+ },
+ {
+  "name": "Barcelona",
+  "land": "ES",
+  "synonyme": [],
+  "bahnhof": "Barcelona (Sants)",
+  "lat": 41.37944,
+  "lon": 2.14055,
+  "tz": "Europe/Madrid"
+ },
+ {
+  "name": "Madrid",
+  "land": "ES",
+  "synonyme": [],
+  "bahnhof": "MADRID-PUERTA DE ATOCHA",
+  "lat": 40.40639,
+  "lon": -3.69083,
+  "tz": "Europe/Madrid"
+ },
+ {
+  "name": "Valencia",
+  "land": "ES",
+  "synonyme": [
+   "València"
+  ],
+  "bahnhof": "València-Joaquín Sorolla",
+  "lat": 39.45917,
+  "lon": -0.38306,
+  "tz": "Europe/Madrid"
+ },
+ {
+  "name": "Sevilla",
+  "land": "ES",
+  "synonyme": [
+   "Seville"
+  ],
+  "bahnhof": "Sevilla-Santa Justa",
+  "lat": 37.39194,
+  "lon": -5.97528,
+  "tz": "Europe/Madrid"
+ },
+ {
+  "name": "Málaga",
+  "land": "ES",
+  "synonyme": [
+   "Malaga"
+  ],
+  "bahnhof": "Málaga María Zambrano",
+  "lat": 36.71195,
+  "lon": -4.43194,
+  "tz": "Europe/Madrid"
+ },
+ {
+  "name": "Lissabon",
+  "land": "PT",
+  "synonyme": [
+   "Lisboa",
+   "Lisbon"
+  ],
+  "bahnhof": "Lisboa Oriente",
+  "lat": 38.76762,
+  "lon": -9.10127,
+  "tz": "Europe/Lisbon"
+ },
+ {
+  "name": "Porto",
+  "land": "PT",
+  "synonyme": [],
+  "bahnhof": "Porto Campanha - O Porto Campaña",
+  "lat": 41.1489,
+  "lon": -8.58544,
+  "tz": "Europe/Lisbon"
+ },
+ {
+  "name": "London",
+  "land": "GB",
+  "synonyme": [],
+  "bahnhof": "London St Pancras International",
+  "lat": 51.53142,
+  "lon": -0.12613,
+  "tz": "Europe/London"
+ },
+ {
+  "name": "Edinburgh",
+  "land": "GB",
+  "synonyme": [],
+  "bahnhof": "Edinburgh Waverley",
+  "lat": 55.9521,
+  "lon": -3.1897,
+  "tz": "Europe/London"
+ },
+ {
+  "name": "Amsterdam",
+  "land": "NL",
+  "synonyme": [],
+  "bahnhof": "Amsterdam Centraal",
+  "lat": 52.37919,
+  "lon": 4.89943,
+  "tz": "Europe/Amsterdam"
+ },
+ {
+  "name": "Rotterdam",
+  "land": "NL",
+  "synonyme": [],
+  "bahnhof": "Rotterdam-Centraal",
+  "lat": 51.92368,
+  "lon": 4.4705,
+  "tz": "Europe/Amsterdam"
+ },
+ {
+  "name": "Utrecht",
+  "land": "NL",
+  "synonyme": [],
+  "bahnhof": "Utrecht Centraal",
+  "lat": 52.0894,
+  "lon": 5.10986,
+  "tz": "Europe/Amsterdam"
+ },
+ {
+  "name": "Brüssel",
+  "land": "BE",
+  "synonyme": [
+   "Bruxelles",
+   "Brussels",
+   "Brussel"
+  ],
+  "bahnhof": "Bruxelles Midi",
+  "lat": 50.83571,
+  "lon": 4.33653,
+  "tz": "Europe/Brussels"
+ },
+ {
+  "name": "Antwerpen",
+  "land": "BE",
+  "synonyme": [
+   "Antwerp"
+  ],
+  "bahnhof": "Antwerpen-Centraal",
+  "lat": 51.21581,
+  "lon": 4.42117,
+  "tz": "Europe/Brussels"
+ },
+ {
+  "name": "Brügge",
+  "land": "BE",
+  "synonyme": [
+   "Brugge",
+   "Bruges"
+  ],
+  "bahnhof": "Brugge",
+  "lat": 51.19723,
+  "lon": 3.21673,
+  "tz": "Europe/Brussels"
+ },
+ {
+  "name": "Luxemburg",
+  "land": "LU",
+  "synonyme": [
+   "Luxembourg"
+  ],
+  "bahnhof": "Luxembourg Gare Centrale",
+  "lat": 49.59972,
+  "lon": 6.13472,
+  "tz": "Europe/Luxembourg"
+ },
+ {
+  "name": "Kopenhagen",
+  "land": "DK",
+  "synonyme": [
+   "København",
+   "Copenhagen"
+  ],
+  "bahnhof": "København H",
+  "lat": 55.67291,
+  "lon": 12.56547,
+  "tz": "Europe/Copenhagen"
+ },
+ {
+  "name": "Aarhus",
+  "land": "DK",
+  "synonyme": [],
+  "bahnhof": "Aarhus H",
+  "lat": 56.15044,
+  "lon": 10.20476,
+  "tz": "Europe/Copenhagen"
+ },
+ {
+  "name": "Stockholm",
+  "land": "SE",
+  "synonyme": [],
+  "bahnhof": "Stockholm Central",
+  "lat": 59.33014,
+  "lon": 18.05815,
+  "tz": "Europe/Stockholm"
+ },
+ {
+  "name": "Göteborg",
+  "land": "SE",
+  "synonyme": [
+   "Gothenburg"
+  ],
+  "bahnhof": "Göteborg Centralstation",
+  "lat": 57.7089,
+  "lon": 11.97348,
+  "tz": "Europe/Stockholm"
+ },
+ {
+  "name": "Malmö",
+  "land": "SE",
+  "synonyme": [],
+  "bahnhof": "Malmö Centralstation",
+  "lat": 55.60946,
+  "lon": 13.00091,
+  "tz": "Europe/Stockholm"
+ },
+ {
+  "name": "Oslo",
+  "land": "NO",
+  "synonyme": [],
+  "bahnhof": "Oslo S",
+  "lat": 59.91093,
+  "lon": 10.75328,
+  "tz": "Europe/Oslo"
+ },
+ {
+  "name": "Bergen",
+  "land": "NO",
+  "synonyme": [],
+  "bahnhof": "Bergen stasjon",
+  "lat": 60.39033,
+  "lon": 5.33328,
+  "tz": "Europe/Oslo"
+ },
+ {
+  "name": "Helsinki",
+  "land": "FI",
+  "synonyme": [],
+  "bahnhof": "Helsinki",
+  "lat": 60.17136,
+  "lon": 24.94144,
+  "tz": "Europe/Helsinki"
+ },
+ {
+  "name": "Prag",
+  "land": "CZ",
+  "synonyme": [
+   "Praha",
+   "Prague"
+  ],
+  "bahnhof": "Praha hl.n.",
+  "lat": 50.08348,
+  "lon": 14.43588,
+  "tz": "Europe/Prague"
+ },
+ {
+  "name": "Brünn",
+  "land": "CZ",
+  "synonyme": [
+   "Brno"
+  ],
+  "bahnhof": "Brno hl.n.",
+  "lat": 49.19037,
+  "lon": 16.61234,
+  "tz": "Europe/Prague"
+ },
+ {
+  "name": "Bratislava",
+  "land": "SK",
+  "synonyme": [
+   "Pressburg"
+  ],
+  "bahnhof": "Bratislava hl.st.",
+  "lat": 48.15876,
+  "lon": 17.10595,
+  "tz": "Europe/Bratislava"
+ },
+ {
+  "name": "Budapest",
+  "land": "HU",
+  "synonyme": [],
+  "bahnhof": "Budapest-Keleti",
+  "lat": 47.50042,
+  "lon": 19.08462,
+  "tz": "Europe/Budapest"
+ },
+ {
+  "name": "Warschau",
+  "land": "PL",
+  "synonyme": [
+   "Warszawa",
+   "Warsaw"
+  ],
+  "bahnhof": "Warszawa Centralna",
+  "lat": 52.22884,
+  "lon": 21.00328,
+  "tz": "Europe/Warsaw"
+ },
+ {
+  "name": "Krakau",
+  "land": "PL",
+  "synonyme": [
+   "Kraków",
+   "Krakow"
+  ],
+  "bahnhof": "Kraków Główny",
+  "lat": 50.06862,
+  "lon": 19.9478,
+  "tz": "Europe/Warsaw"
+ },
+ {
+  "name": "Danzig",
+  "land": "PL",
+  "synonyme": [
+   "Gdańsk",
+   "Gdansk"
+  ],
+  "bahnhof": "Gdańsk Główny",
+  "lat": 54.35644,
+  "lon": 18.64413,
+  "tz": "Europe/Warsaw"
+ },
+ {
+  "name": "Breslau",
+  "land": "PL",
+  "synonyme": [
+   "Wrocław",
+   "Wroclaw"
+  ],
+  "bahnhof": "Wrocław Główny",
+  "lat": 51.09792,
+  "lon": 17.03743,
+  "tz": "Europe/Warsaw"
+ },
+ {
+  "name": "Laibach",
+  "land": "SI",
+  "synonyme": [
+   "Ljubljana"
+  ],
+  "bahnhof": "Ljubljana",
+  "lat": 46.05829,
+  "lon": 14.51152,
+  "tz": "Europe/Ljubljana"
+ },
+ {
+  "name": "Zagreb",
+  "land": "HR",
+  "synonyme": [
+   "Agram"
+  ],
+  "bahnhof": "Zagreb Glavni kolodvor",
+  "lat": 45.8044,
+  "lon": 15.97906,
+  "tz": "Europe/Zagreb"
+ },
+ {
+  "name": "Split",
+  "land": "HR",
+  "synonyme": [],
+  "bahnhof": "Split",
+  "lat": 43.50473,
+  "lon": 16.44296,
+  "tz": "Europe/Zagreb"
+ },
+ {
+  "name": "Bukarest",
+  "land": "RO",
+  "synonyme": [
+   "București",
+   "Bucharest"
+  ],
+  "bahnhof": "BUCURESTI NORD",
+  "lat": 44.44639,
+  "lon": 26.07417,
+  "tz": "Europe/Bucharest"
+ },
+ {
+  "name": "Sofia",
+  "land": "BG",
+  "synonyme": [],
+  "bahnhof": "Sofia",
+  "lat": 42.71296,
+  "lon": 23.32089,
+  "tz": "Europe/Sofia"
+ },
+ {
+  "name": "Belgrad",
+  "land": "RS",
+  "synonyme": [
+   "Beograd",
+   "Belgrade"
+  ],
+  "bahnhof": "Beograd Centar",
+  "lat": 44.79363,
+  "lon": 20.45313,
+  "tz": "Europe/Belgrade"
+ },
+ {
+  "name": "Athen",
+  "land": "GR",
+  "synonyme": [
+   "Athina",
+   "Athens"
+  ],
+  "bahnhof": "Hauptbahnhof",
+  "lat": 37.9925,
+  "lon": 23.7209,
+  "tz": "Europe/Athens"
+ }
+]

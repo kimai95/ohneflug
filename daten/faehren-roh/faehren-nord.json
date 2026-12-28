@@ -1,0 +1,8759 @@
+[
+ {
+  "id": "travemuende-helsinki-finnlines",
+  "reederei": "Finnlines",
+  "buchung": "https://www.finnlines.com/",
+  "von": {
+   "ort": "Travemünde",
+   "land": "DE",
+   "terminal": "Skandinavienkai, Hafenhaus (Zum Hafenplatz 1)",
+   "lat": 53.94007,
+   "lon": 10.85273,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Lübeck-Travemünde Skandinavienkai",
+    "lat": 53.95083,
+    "lon": 10.85402
+   },
+   "transferMin": 34,
+   "transferText": "Zu Fuss rund 2.8 km (34 Min.) oder 8 Min. mit dem Taxi; der Zubringerbus ab diesem Bahnhof ist eingestellt. Besser ab Lübeck Hbf/ZOB mit dem Bus (Linie 50 Mo–Sa, 34 So, rund 30 Min., abends nur bis etwa 21 Uhr) direkt zum Terminal."
+  },
+  "nach": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Hafen Vuosaari, Hansaterminal",
+   "lat": 60.22154,
+   "lon": 25.17587,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": 40,
+   "transferText": "Metro M1 bis Vuosaari, dann Bus 90 bis zum Hansaterminal, zusammen rund 40 Min."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     3,
+     4,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-03",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "02:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-09",
+    "bis": "2027-12-18"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-12",
+    "bis": "2027-01-24"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-25",
+    "bis": "2027-02-07"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-02-09",
+    "bis": "2027-03-28"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-03-31",
+    "bis": "2027-04-22"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-04-25",
+    "bis": "2027-06-27"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-06-29",
+    "bis": "2027-09-19"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-09-21",
+    "bis": "2027-10-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-10-04",
+    "bis": "2027-10-17"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-10-19",
+    "bis": "2027-11-11"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-14",
+    "bis": "2027-11-25"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "02:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-26",
+    "bis": "2027-12-19"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 180,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Finnlines Travemünde–Helsinki",
+    "url": "https://finnlines.com/routes/travemunde-helsinki"
+   },
+   {
+    "titel": "Finnlines, Fahrplanänderungen 2027",
+    "url": "https://www.finnlines.com/passengers/routes/timetable-changes-travemunde-helsinki-2/"
+   },
+   {
+    "titel": "Finnlines, Check-in-Zeiten",
+    "url": "https://www.finnlines.com/passengers/good-to-know/check-in-times/"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Finland.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/finnland/travemuende-helsinki/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Abfahrt kurz nach Mitternacht: Fusspassagiere müssen am Vorabend spätestens um 23:00 einchecken (Check-in ab 20:30), der Bus zum Schiff fährt bis Mitternacht. Kabine laut Fahrplandatenbank nicht vorgeschrieben; Ruhesessel gibt es laut seat61 nur im Sommer, im Winter also praktisch Kabine buchen. Ausfalltage 2027 laut Reederei sind ausgenommen."
+ },
+ {
+  "id": "helsinki-travemuende-finnlines",
+  "reederei": "Finnlines",
+  "buchung": "https://www.finnlines.com/",
+  "von": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Hafen Vuosaari, Hansaterminal",
+   "lat": 60.22154,
+   "lon": 25.17587,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": 40,
+   "transferText": "Metro M1 bis Vuosaari, dann Bus 90 bis zum Hansaterminal, zusammen rund 40 Min."
+  },
+  "nach": {
+   "ort": "Travemünde",
+   "land": "DE",
+   "terminal": "Skandinavienkai, Hafenhaus (Zum Hafenplatz 1)",
+   "lat": 53.94007,
+   "lon": 10.85273,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Lübeck-Travemünde Skandinavienkai",
+    "lat": 53.95083,
+    "lon": 10.85402
+   },
+   "transferMin": 34,
+   "transferText": "Zu Fuss rund 2.8 km (34 Min.) oder 8 Min. mit dem Taxi; der Zubringerbus ab diesem Bahnhof ist eingestellt. Besser ab Lübeck Hbf/ZOB mit dem Bus (Linie 50 Mo–Sa, 34 So, rund 30 Min., abends nur bis etwa 21 Uhr) direkt zum Terminal."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     4,
+     5,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-01-11"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-01-13",
+    "bis": "2027-01-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-01-24",
+    "bis": "2027-02-06"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-02-08",
+    "bis": "2027-03-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-03-30",
+    "bis": "2027-04-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-04-25",
+    "bis": "2027-06-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-06-28",
+    "bis": "2027-07-08"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-07-09",
+    "bis": "2027-09-18"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-09-20",
+    "bis": "2027-10-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-10-03",
+    "bis": "2027-10-16"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-10-18",
+    "bis": "2027-11-12"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-11-14",
+    "bis": "2027-11-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:00",
+    "an": "21:00",
+    "anTag": 1,
+    "von": "2027-11-27",
+    "bis": "2027-12-19"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Finnlines Travemünde–Helsinki",
+    "url": "https://finnlines.com/routes/travemunde-helsinki"
+   },
+   {
+    "titel": "Finnlines, Fahrplanänderungen 2027",
+    "url": "https://www.finnlines.com/passengers/routes/timetable-changes-travemunde-helsinki-2/"
+   },
+   {
+    "titel": "Finnlines, Check-in-Zeiten",
+    "url": "https://www.finnlines.com/passengers/good-to-know/check-in-times/"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Finland.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/finnland/travemuende-helsinki/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Check-in von 12:00 bis 14:00. Kabine laut Fahrplandatenbank nicht vorgeschrieben; Ruhesessel gibt es laut seat61 nur im Sommer, im Winter also praktisch Kabine buchen. Ausfalltage 2027 laut Reederei sind ausgenommen."
+ },
+ {
+  "id": "kopenhagen-oslo-gonordic",
+  "reederei": "Go Nordic Cruiseline",
+  "buchung": "https://www.gonordiccruiseline.com/",
+  "von": {
+   "ort": "Kopenhagen",
+   "land": "DK",
+   "terminal": "Dampfærgevej 30 (Nordhavn)",
+   "lat": 55.70116,
+   "lon": 12.5954,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "København Nordhavn",
+    "lat": 55.70742,
+    "lon": 12.59156
+   },
+   "transferMin": 15,
+   "transferText": "S-Bahn oder Metro M4 bis Nordhavn, dann 10 bis 15 Min. zu Fuss. Shuttlebus ab København H um 15:40 (50 DKK)."
+  },
+  "nach": {
+   "ort": "Oslo",
+   "land": "NO",
+   "terminal": "Vippetangen, Akershusstranda 31",
+   "lat": 59.90293,
+   "lon": 10.74314,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Oslo S",
+    "lat": 59.91102,
+    "lon": 10.75313
+   },
+   "transferMin": 19,
+   "transferText": "19 Min. zu Fuss ab Oslo S oder Bus 60 ab Jernbanetorget."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-11",
+    "bis": "2027-10-30"
+   },
+   {
+    "tage": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-01",
+    "bis": "2027-11-07"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     4,
+     6
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-09",
+    "bis": "2027-11-15"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-17",
+    "bis": "2027-12-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 15,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Go Nordic Cruiseline, Fahrplan",
+    "url": "https://www.gonordiccruiseline.com/preparing-for-your-trip/sailing-schedule"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Norway.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Früher DFDS, seither Go Nordic Cruiseline. Kabinenpflicht auf der Reedereiseite nicht ausdrücklich genannt. Ausfalltage 2027 (Anfang Januar, Ende Oktober bis Mitte November) sind ausgenommen."
+ },
+ {
+  "id": "oslo-kopenhagen-gonordic",
+  "reederei": "Go Nordic Cruiseline",
+  "buchung": "https://www.gonordiccruiseline.com/",
+  "von": {
+   "ort": "Oslo",
+   "land": "NO",
+   "terminal": "Vippetangen, Akershusstranda 31",
+   "lat": 59.90293,
+   "lon": 10.74314,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Oslo S",
+    "lat": 59.91102,
+    "lon": 10.75313
+   },
+   "transferMin": 19,
+   "transferText": "19 Min. zu Fuss ab Oslo S oder Bus 60 ab Jernbanetorget."
+  },
+  "nach": {
+   "ort": "Kopenhagen",
+   "land": "DK",
+   "terminal": "Dampfærgevej 30 (Nordhavn)",
+   "lat": 55.70116,
+   "lon": 12.5954,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "København Nordhavn",
+    "lat": 55.70742,
+    "lon": 12.59156
+   },
+   "transferMin": 15,
+   "transferText": "S-Bahn oder Metro M4 bis Nordhavn, dann 10 bis 15 Min. zu Fuss. Shuttlebus ab København H um 15:40 (50 DKK)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     3,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-01-11"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-12",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     4,
+     6
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-02",
+    "bis": "2027-11-08"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     5,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-10",
+    "bis": "2027-11-16"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-11-18",
+    "bis": "2027-12-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 15,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Go Nordic Cruiseline, Fahrplan",
+    "url": "https://www.gonordiccruiseline.com/preparing-for-your-trip/sailing-schedule"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Norway.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Früher DFDS, seither Go Nordic Cruiseline. Kabinenpflicht auf der Reedereiseite nicht ausdrücklich genannt. Ausfalltage 2027 (Anfang Januar, Ende Oktober bis Mitte November) sind ausgenommen."
+ },
+ {
+  "id": "kiel-oslo-colorline",
+  "reederei": "Color Line",
+  "buchung": "https://www.colorline.com/",
+  "von": {
+   "ort": "Kiel",
+   "land": "DE",
+   "terminal": "Norwegenkai",
+   "lat": 54.31646,
+   "lon": 10.14039,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Kiel Hbf",
+    "lat": 54.31347,
+    "lon": 10.13096
+   },
+   "transferMin": 10,
+   "transferText": "Rund 10 Min. zu Fuss vom Hauptbahnhof."
+  },
+  "nach": {
+   "ort": "Oslo",
+   "land": "NO",
+   "terminal": "Color Line Terminal Hjortnes, Filipstadveien 25",
+   "lat": 59.90867,
+   "lon": 10.7107,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Oslo S",
+    "lat": 59.91102,
+    "lon": 10.75313
+   },
+   "transferMin": 40,
+   "transferText": "Transferbus zwischen Terminal und Busbahnhof bei Oslo S (55 NOK) oder Bus 81 bis Filipstad; zu Fuss 2.9 km, rund 40 Min."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "14:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "pflicht",
+  "quellen": [
+   {
+    "titel": "Color Line Kiel–Oslo",
+    "url": "https://www.colorline.com/kiel-oslo/facts"
+   },
+   {
+    "titel": "Color Line, Check-in",
+    "url": "https://www.colorline.com/practical-information/check-in"
+   },
+   {
+    "titel": "Hafen Kiel, Fahrplan",
+    "url": "https://www.portofkiel.com/ferry-schedules.html"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Norway.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/kiel-oslo/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fährt täglich; Enddatum in der Quelle nicht genannt. Ausfalltage wegen Werft sind möglich, für 2027 aber nicht gefunden. Kabinenpflicht nach McFerry. Ohne Fahrzeug spätestens 60 Min. vorher am Terminal, der Check-in schliesst um 13:30."
+ },
+ {
+  "id": "oslo-kiel-colorline",
+  "reederei": "Color Line",
+  "buchung": "https://www.colorline.com/",
+  "von": {
+   "ort": "Oslo",
+   "land": "NO",
+   "terminal": "Color Line Terminal Hjortnes, Filipstadveien 25",
+   "lat": 59.90867,
+   "lon": 10.7107,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Oslo S",
+    "lat": 59.91102,
+    "lon": 10.75313
+   },
+   "transferMin": 40,
+   "transferText": "Transferbus zwischen Terminal und Busbahnhof bei Oslo S (55 NOK) oder Bus 81 bis Filipstad; zu Fuss 2.9 km, rund 40 Min."
+  },
+  "nach": {
+   "ort": "Kiel",
+   "land": "DE",
+   "terminal": "Norwegenkai",
+   "lat": 54.31646,
+   "lon": 10.14039,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Kiel Hbf",
+    "lat": 54.31347,
+    "lon": 10.13096
+   },
+   "transferMin": 10,
+   "transferText": "Rund 10 Min. zu Fuss vom Hauptbahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "14:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "pflicht",
+  "quellen": [
+   {
+    "titel": "Color Line Kiel–Oslo",
+    "url": "https://www.colorline.com/kiel-oslo/facts"
+   },
+   {
+    "titel": "Color Line, Check-in",
+    "url": "https://www.colorline.com/practical-information/check-in"
+   },
+   {
+    "titel": "Hafen Kiel, Fahrplan",
+    "url": "https://www.portofkiel.com/ferry-schedules.html"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Norway.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/kiel-oslo/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fährt täglich; Enddatum in der Quelle nicht genannt. Ausfalltage wegen Werft sind möglich, für 2027 aber nicht gefunden. Kabinenpflicht nach McFerry. Ohne Fahrzeug spätestens 60 Min. vorher am Terminal, der Check-in schliesst um 13:30."
+ },
+ {
+  "id": "kiel-goeteborg-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Kiel",
+   "land": "DE",
+   "terminal": "Schwedenkai",
+   "lat": 54.31855,
+   "lon": 10.13722,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Kiel Hbf",
+    "lat": 54.31347,
+    "lon": 10.13096
+   },
+   "transferMin": 10,
+   "transferText": "800 m zu Fuss über die Kaistrasse, rund 10 Min."
+  },
+  "nach": {
+   "ort": "Göteborg",
+   "land": "SE",
+   "terminal": "Deutschlandterminal, Elof Lindälvs gata",
+   "lat": 57.69312,
+   "lon": 11.91351,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Göteborg Centralstation",
+    "lat": 57.70934,
+    "lon": 11.97318
+   },
+   "transferMin": null,
+   "transferText": "Tram 3 oder 9 ab Hauptbahnhof bis Chapmans Torg, dann 5 Min. zu Fuss. Gesamtzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "17:45",
+    "an": "09:15",
+    "anTag": 1,
+    "von": "2026-05-01",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "pflicht",
+  "quellen": [
+   {
+    "titel": "Hafen Kiel, Fahrplan",
+    "url": "https://www.portofkiel.com/ferry-schedules.html"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/kiel-goeteborg/index.html"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/kiel-goeteborg/"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/kiel_gothenburg_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Täglich, Kabine ist Pflicht. Ein Enddatum nennt die Quelle nicht; an Weihnachten und wegen Werft sind Ausfälle möglich, für 2027 nicht gefunden."
+ },
+ {
+  "id": "goeteborg-kiel-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Göteborg",
+   "land": "SE",
+   "terminal": "Deutschlandterminal, Elof Lindälvs gata",
+   "lat": 57.69312,
+   "lon": 11.91351,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Göteborg Centralstation",
+    "lat": 57.70934,
+    "lon": 11.97318
+   },
+   "transferMin": null,
+   "transferText": "Tram 3 oder 9 ab Hauptbahnhof bis Chapmans Torg, dann 5 Min. zu Fuss. Gesamtzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Kiel",
+   "land": "DE",
+   "terminal": "Schwedenkai",
+   "lat": 54.31855,
+   "lon": 10.13722,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Kiel Hbf",
+    "lat": 54.31347,
+    "lon": 10.13096
+   },
+   "transferMin": 10,
+   "transferText": "800 m zu Fuss über die Kaistrasse, rund 10 Min."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "17:45",
+    "an": "09:15",
+    "anTag": 1,
+    "von": "2026-05-01",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "pflicht",
+  "quellen": [
+   {
+    "titel": "Hafen Kiel, Fahrplan",
+    "url": "https://www.portofkiel.com/ferry-schedules.html"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/kiel-goeteborg/index.html"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/kiel-goeteborg/"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/kiel_gothenburg_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Täglich, Kabine ist Pflicht. Ein Enddatum nennt die Quelle nicht; an Weihnachten und wegen Werft sind Ausfälle möglich, für 2027 nicht gefunden."
+ },
+ {
+  "id": "stockholm-turku-viking",
+  "reederei": "Viking Line",
+  "buchung": "https://www.vikingline.de/",
+  "von": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Stadsgården, Vikingterminalen",
+   "lat": 59.31586,
+   "lon": 18.10109,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 25,
+   "transferText": "Zubringerbus ab Cityterminalen neben dem Hauptbahnhof (15 bis 25 Min.) oder Metro bis Slussen und rund 15 Min. zu Fuss."
+  },
+  "nach": {
+   "ort": "Turku",
+   "land": "FI",
+   "terminal": "Viking-Terminal im Hafen",
+   "lat": 60.43322,
+   "lon": 22.22238,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Turku satama (Hafenbahnhof)",
+    "lat": 60.43419,
+    "lon": 22.22688
+   },
+   "transferMin": 5,
+   "transferText": "Der Hafenbahnhof Turku satama liegt rund 100 m vom Viking-Terminal."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "07:45",
+    "an": "19:50",
+    "anTag": 0,
+    "von": "2027-01-01",
+    "bis": "2027-03-15"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:00",
+    "an": "07:35",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-12-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "07:45",
+    "an": "19:50",
+    "anTag": 0,
+    "von": "2027-03-19",
+    "bis": "2027-09-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "07:45",
+    "an": "19:50",
+    "anTag": 0,
+    "von": "2027-10-01",
+    "bis": "2027-12-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Viking Line, Fahrplan (nur Suchauszug)",
+    "url": "https://www.vikingline.de/reise-finden/fahrplane/stockholm-turku/"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/stockholm-turku-viking-line/index.html"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Finland.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Reedereiseite sperrt automatische Abrufe; Zeiten und Ausfalltage aus dem Suchauszug der Reedereiseite, die Zeiten bestätigt McFerry. Tagfahrt ohne Kabine möglich; bei Abendabfahrten ist eine Kabine teils Pflicht. Werfttage 15.–18.03. und 27.–30.09.2027 sind ausgenommen (im September vorsorglich alle vier Tage). Feiertage im Dezember 2027 nicht geprüft."
+ },
+ {
+  "id": "turku-stockholm-viking",
+  "reederei": "Viking Line",
+  "buchung": "https://www.vikingline.de/",
+  "von": {
+   "ort": "Turku",
+   "land": "FI",
+   "terminal": "Viking-Terminal im Hafen",
+   "lat": 60.43322,
+   "lon": 22.22238,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Turku satama (Hafenbahnhof)",
+    "lat": 60.43419,
+    "lon": 22.22688
+   },
+   "transferMin": 5,
+   "transferText": "Der Hafenbahnhof Turku satama liegt rund 100 m vom Viking-Terminal."
+  },
+  "nach": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Stadsgården, Vikingterminalen",
+   "lat": 59.31586,
+   "lon": 18.10109,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 25,
+   "transferText": "Zubringerbus ab Cityterminalen neben dem Hauptbahnhof (15 bis 25 Min.) oder Metro bis Slussen und rund 15 Min. zu Fuss."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "08:45",
+    "an": "18:55",
+    "anTag": 0,
+    "von": "2027-01-01",
+    "bis": "2027-12-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:55",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-03-14"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:55",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-03-18",
+    "bis": "2027-09-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:55",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-10-01",
+    "bis": "2027-12-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Viking Line, Fahrplan (nur Suchauszug)",
+    "url": "https://www.vikingline.de/reise-finden/fahrplane/stockholm-turku/"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/stockholm-turku-viking-line/index.html"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Finland.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Reedereiseite sperrt automatische Abrufe; Zeiten und Ausfalltage aus dem Suchauszug der Reedereiseite, die Zeiten bestätigt McFerry. Tagfahrt ohne Kabine möglich; bei Abendabfahrten ist eine Kabine teils Pflicht. Werfttage 15.–18.03. und 27.–30.09.2027 sind ausgenommen (im September vorsorglich alle vier Tage). Feiertage im Dezember 2027 nicht geprüft."
+ },
+ {
+  "id": "stockholm-turku-silja",
+  "reederei": "Tallink Silja",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Värtahamnen, Värtaterminalen",
+   "lat": 59.35136,
+   "lon": 18.11174,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 30,
+   "transferText": "Zubringerbus ab Cityterminalen (20 bis 30 Min.) oder Metro 13 bis Gärdet und 13 Min. zu Fuss (800 m)."
+  },
+  "nach": {
+   "ort": "Turku",
+   "land": "FI",
+   "terminal": "Silja-Terminal im Hafen, Linnankatu 91",
+   "lat": 60.43527,
+   "lon": 22.21935,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Turku satama (Hafenbahnhof)",
+    "lat": 60.43419,
+    "lon": 22.22688
+   },
+   "transferMin": 5,
+   "transferText": "Der Hafenbahnhof Turku satama liegt rund 200 m vom Silja-Terminal; ab dem Zentrum Bus 1."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "07:00",
+    "an": "18:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/stockholm-turku-tallink-silja/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_turku_ferry.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Der Reedereifahrplan ist nur bis 31.12.2026 belegt; für 2027 fand sich kein eigener Fahrplan. Direct Ferries zeigt dieselben Zeiten bis 03.01.2027, McFerry führt Abfahrten bis Ende 2027. Im Sommer 2026 galten 07:10 und 19:15. Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "turku-stockholm-silja",
+  "reederei": "Tallink Silja",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Turku",
+   "land": "FI",
+   "terminal": "Silja-Terminal im Hafen, Linnankatu 91",
+   "lat": 60.43527,
+   "lon": 22.21935,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Turku satama (Hafenbahnhof)",
+    "lat": 60.43419,
+    "lon": 22.22688
+   },
+   "transferMin": 5,
+   "transferText": "Der Hafenbahnhof Turku satama liegt rund 200 m vom Silja-Terminal; ab dem Zentrum Bus 1."
+  },
+  "nach": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Värtahamnen, Värtaterminalen",
+   "lat": 59.35136,
+   "lon": 18.11174,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 30,
+   "transferText": "Zubringerbus ab Cityterminalen (20 bis 30 Min.) oder Metro 13 bis Gärdet und 13 Min. zu Fuss (800 m)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "19:30",
+    "an": "06:10",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/stockholm-turku-tallink-silja/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_turku_ferry.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Der Reedereifahrplan ist nur bis 31.12.2026 belegt; für 2027 fand sich kein eigener Fahrplan. Direct Ferries zeigt dieselben Zeiten bis 03.01.2027, McFerry führt Abfahrten bis Ende 2027. Im Sommer 2026 galt 20:15 mit Ankunft 06:10. Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "stockholm-helsinki-silja",
+  "reederei": "Tallink Silja",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Värtahamnen, Värtaterminalen",
+   "lat": 59.35136,
+   "lon": 18.11174,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 30,
+   "transferText": "Zubringerbus ab Cityterminalen (20 bis 30 Min.) oder Metro 13 bis Gärdet und 13 Min. zu Fuss (800 m)."
+  },
+  "nach": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Olympia-Terminal",
+   "lat": 60.16242,
+   "lon": 24.95657,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": 23,
+   "transferText": "1.8 km zu Fuss (23 Min.) oder Tram 2 oder 3."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "10:30",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/helsinki-stockholm-tallink-silja/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_helsinki_ferry.htm"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Finland.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Der Reedereifahrplan ist nur bis 31.12.2026 belegt; für 2027 fand sich kein eigener Fahrplan. Direct Ferries zeigt dieselben Zeiten bis 03.01.2027, McFerry führt Abfahrten bis Ende 2027. Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "helsinki-stockholm-silja",
+  "reederei": "Tallink Silja",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Olympia-Terminal",
+   "lat": 60.16242,
+   "lon": 24.95657,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": 23,
+   "transferText": "1.8 km zu Fuss (23 Min.) oder Tram 2 oder 3."
+  },
+  "nach": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Värtahamnen, Värtaterminalen",
+   "lat": 59.35136,
+   "lon": 18.11174,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 30,
+   "transferText": "Zubringerbus ab Cityterminalen (20 bis 30 Min.) oder Metro 13 bis Gärdet und 13 Min. zu Fuss (800 m)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:45",
+    "an": "10:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/helsinki-stockholm-tallink-silja/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_helsinki_ferry.htm"
+   },
+   {
+    "titel": "seat61",
+    "url": "https://www.seat61.com/Finland.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Der Reedereifahrplan ist nur bis 31.12.2026 belegt; für 2027 fand sich kein eigener Fahrplan. Direct Ferries zeigt dieselben Zeiten bis 03.01.2027, McFerry führt Abfahrten bis Ende 2027. Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "stockholm-helsinki-viking",
+  "reederei": "Viking Line",
+  "buchung": "https://www.vikingline.de/",
+  "von": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Stadsgården, Vikingterminalen",
+   "lat": 59.31586,
+   "lon": 18.10109,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 25,
+   "transferText": "Zubringerbus ab Cityterminalen neben dem Hauptbahnhof (15 bis 25 Min.) oder Metro bis Slussen und rund 15 Min. zu Fuss."
+  },
+  "nach": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Katajanokka, Viking-Terminal",
+   "lat": 60.16461,
+   "lon": 24.97114,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Das Terminal liegt rund 2 km östlich des Hauptbahnhofs; Tramlinie und Fahrzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:00",
+    "an": "10:10",
+    "anTag": 1,
+    "von": "2026-10-01",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:00",
+    "an": "10:10",
+    "anTag": 1,
+    "von": "2027-02-18",
+    "bis": "2027-06-21"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Viking Line, Fahrplan (nur Suchauszug)",
+    "url": "https://www.vikingline.de/reise-finden/fahrplane/stockholm-helsinki/"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/helsinki-stockholm-viking-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_helsinki_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Reedereiseite sperrt automatische Abrufe; Zeiten und Ausfalltage aus dem Suchauszug der Reedereiseite, die Zeiten bestätigt McFerry. Vom 07.01. bis 17.02.2027 fährt nur ein Schiff, also etwa jeden zweiten Tag; die Tage sind nicht belegt und fehlen hier. Ab 22.06.2027 andere Zeiten (Helsinki 18:10, ab 09.08. Stockholm 16:30 und Helsinki 17:15), Ankunft nicht belegt. Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "helsinki-stockholm-viking",
+  "reederei": "Viking Line",
+  "buchung": "https://www.vikingline.de/",
+  "von": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Katajanokka, Viking-Terminal",
+   "lat": 60.16461,
+   "lon": 24.97114,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Das Terminal liegt rund 2 km östlich des Hauptbahnhofs; Tramlinie und Fahrzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Stadsgården, Vikingterminalen",
+   "lat": 59.31586,
+   "lon": 18.10109,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 25,
+   "transferText": "Zubringerbus ab Cityterminalen neben dem Hauptbahnhof (15 bis 25 Min.) oder Metro bis Slussen und rund 15 Min. zu Fuss."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "17:00",
+    "an": "10:10",
+    "anTag": 1,
+    "von": "2026-10-01",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "17:00",
+    "an": "10:10",
+    "anTag": 1,
+    "von": "2027-02-18",
+    "bis": "2027-06-21"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Viking Line, Fahrplan (nur Suchauszug)",
+    "url": "https://www.vikingline.de/reise-finden/fahrplane/stockholm-helsinki/"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/helsinki-stockholm-viking-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_helsinki_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Reedereiseite sperrt automatische Abrufe; Zeiten und Ausfalltage aus dem Suchauszug der Reedereiseite, die Zeiten bestätigt McFerry. Vom 07.01. bis 17.02.2027 fährt nur ein Schiff, also etwa jeden zweiten Tag; die Tage sind nicht belegt und fehlen hier. Ab 22.06.2027 andere Zeiten (Helsinki 18:10, ab 09.08. Stockholm 16:30 und Helsinki 17:15), Ankunft nicht belegt. Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "kapellskaer-naantali-finnlines",
+  "reederei": "Finnlines",
+  "buchung": "https://www.finnlines.com/",
+  "von": {
+   "ort": "Kapellskär",
+   "land": "SE",
+   "terminal": "Fährterminal Kapellskär",
+   "lat": 59.72094,
+   "lon": 19.06262,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Norrtälje busstation (Busbahnhof, kein Bahnanschluss)",
+    "lat": 59.75956,
+    "lon": 18.69858
+   },
+   "transferMin": null,
+   "transferText": "Kein Bahnhof: SL-Bus 631 ab Norrtälje oder 631X ab Stockholm; Fahrzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Naantali",
+   "land": "FI",
+   "terminal": "Finnlines Terminal, Satamatie 13",
+   "lat": 60.45787,
+   "lon": 22.04362,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Turku Hauptbahnhof",
+    "lat": 60.45639,
+    "lon": 22.26133
+   },
+   "transferMin": null,
+   "transferText": "Kein Personenzug bis Naantali: Föli-Bus 6 oder 6A ab Marktplatz Turku, dann Bus N14 (5 bis 6 Min.) zum Hafen."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2
+    ],
+    "ab": "10:30",
+    "an": "19:55",
+    "anTag": 0,
+    "von": null,
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "10:45",
+    "an": "20:10",
+    "anTag": 0,
+    "von": null,
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "21:45",
+    "an": "07:15",
+    "anTag": 1,
+    "von": null,
+    "bis": "2027-12-23"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Finnlines Naantali–Kapellskär",
+    "url": "https://finnlines.com/routes/naantali-kapellskar"
+   },
+   {
+    "titel": "Finnlines Kapellskär",
+    "url": "https://www.finnlines.com/kapellskar/"
+   },
+   {
+    "titel": "Finnlines Naantali",
+    "url": "https://www.finnlines.com/passengers/naantali/"
+   },
+   {
+    "titel": "Finnlines, Check-in-Zeiten",
+    "url": "https://www.finnlines.com/passengers/good-to-know/check-in-times/"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fusspassagiere werden angenommen, Bus zum Schiff. Ausfalltage nicht geprüft."
+ },
+ {
+  "id": "naantali-kapellskaer-finnlines",
+  "reederei": "Finnlines",
+  "buchung": "https://www.finnlines.com/",
+  "von": {
+   "ort": "Naantali",
+   "land": "FI",
+   "terminal": "Finnlines Terminal, Satamatie 13",
+   "lat": 60.45787,
+   "lon": 22.04362,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Turku Hauptbahnhof",
+    "lat": 60.45639,
+    "lon": 22.26133
+   },
+   "transferMin": null,
+   "transferText": "Kein Personenzug bis Naantali: Föli-Bus 6 oder 6A ab Marktplatz Turku, dann Bus N14 (5 bis 6 Min.) zum Hafen."
+  },
+  "nach": {
+   "ort": "Kapellskär",
+   "land": "SE",
+   "terminal": "Fährterminal Kapellskär",
+   "lat": 59.72094,
+   "lon": 19.06262,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Norrtälje busstation (Busbahnhof, kein Bahnanschluss)",
+    "lat": 59.75956,
+    "lon": 18.69858
+   },
+   "transferMin": null,
+   "transferText": "Kein Bahnhof: SL-Bus 631 ab Norrtälje oder 631X ab Stockholm; Fahrzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "10:00",
+    "an": "17:45",
+    "anTag": 0,
+    "von": null,
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     1,
+     2
+    ],
+    "ab": "10:45",
+    "an": "18:30",
+    "anTag": 0,
+    "von": null,
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     7
+    ],
+    "ab": "22:45",
+    "an": "06:15",
+    "anTag": 1,
+    "von": null,
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     5,
+     6
+    ],
+    "ab": "22:45",
+    "an": "06:30",
+    "anTag": 1,
+    "von": null,
+    "bis": "2027-12-23"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Finnlines Naantali–Kapellskär",
+    "url": "https://finnlines.com/routes/naantali-kapellskar"
+   },
+   {
+    "titel": "Finnlines Kapellskär",
+    "url": "https://www.finnlines.com/kapellskar/"
+   },
+   {
+    "titel": "Finnlines Naantali",
+    "url": "https://www.finnlines.com/passengers/naantali/"
+   },
+   {
+    "titel": "Finnlines, Check-in-Zeiten",
+    "url": "https://www.finnlines.com/passengers/good-to-know/check-in-times/"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fusspassagiere werden angenommen, Bus zum Schiff. Ausfalltage nicht geprüft."
+ },
+ {
+  "id": "stockholm-tallinn-tallink",
+  "reederei": "Tallink",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Värtahamnen, Värtaterminalen",
+   "lat": 59.35136,
+   "lon": 18.11174,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 30,
+   "transferText": "Zubringerbus ab Cityterminalen (20 bis 30 Min.) oder Metro 13 bis Gärdet und 13 Min. zu Fuss (800 m)."
+  },
+  "nach": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "D-Terminal",
+   "lat": 59.44349,
+   "lon": 24.76673,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Rund 15 Min. zu Fuss vom Stadtzentrum oder Tram 2, Haltestelle Vanasadam; Zeit ab Balti jaam nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2,
+     4,
+     6
+    ],
+    "ab": "17:30",
+    "an": "11:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_tallinn_ferry.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/stockholm-tallinn/index.html"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Ein Schiff, Abfahrt nur jeden zweiten Tag; die Wochentage wechseln darum jede Woche. Belegt sind die Tage nur bis 03.01.2027, danach Tage beim Buchen prüfen (Zeiten bisher unverändert). Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "tallinn-stockholm-tallink",
+  "reederei": "Tallink",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "D-Terminal",
+   "lat": 59.44349,
+   "lon": 24.76673,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Rund 15 Min. zu Fuss vom Stadtzentrum oder Tram 2, Haltestelle Vanasadam; Zeit ab Balti jaam nicht belegt."
+  },
+  "nach": {
+   "ort": "Stockholm",
+   "land": "SE",
+   "terminal": "Värtahamnen, Värtaterminalen",
+   "lat": 59.35136,
+   "lon": 18.11174,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Stockholm Centralstation",
+    "lat": 59.33014,
+    "lon": 18.05821
+   },
+   "transferMin": 30,
+   "transferText": "Zubringerbus ab Cityterminalen (20 bis 30 Min.) oder Metro 13 bis Gärdet und 13 Min. zu Fuss (800 m)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     3,
+     5,
+     7
+    ],
+    "ab": "18:00",
+    "an": "10:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/stockholm_tallinn_ferry.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/stockholm-tallinn/index.html"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Ein Schiff, Abfahrt nur jeden zweiten Tag; die Wochentage wechseln darum jede Woche. Belegt sind die Tage nur bis 03.01.2027, danach Tage beim Buchen prüfen (Zeiten bisher unverändert). Kabine nur bei einem Teil der Abfahrten Pflicht."
+ },
+ {
+  "id": "helsinki-tallinn-tallink",
+  "reederei": "Tallink",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Westhafen, Länsiterminaali 2",
+   "lat": 60.14963,
+   "lon": 24.9142,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Tram 7 oder 9 ab Hauptbahnhof bis zum Westhafen; Fahrzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "D-Terminal",
+   "lat": 59.44349,
+   "lon": 24.76673,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Rund 15 Min. zu Fuss vom Stadtzentrum oder Tram 2, Haltestelle Vanasadam; Zeit ab Balti jaam nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "07:30",
+    "an": "09:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "10:30",
+    "an": "12:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "13:30",
+    "an": "15:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "18:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "19:30",
+    "an": "21:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "22:30",
+    "an": "00:30",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/finnland/helsinki-tallinn-tallink-silja/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/helsinki_tallinn_ferry.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Der Reedereifahrplan ist nur bis 31.12.2026 belegt; für 2027 fand sich kein eigener Fahrplan. Direct Ferries zeigt dieselben Zeiten bis 03.01.2027, McFerry führt Abfahrten bis Ende 2027. Am 01.01.2027 entfällt 07:30. Die Abfahrt 22:30 fährt in der Regel nicht am Samstag."
+ },
+ {
+  "id": "tallinn-helsinki-tallink",
+  "reederei": "Tallink",
+  "buchung": "https://www.tallink.com/",
+  "von": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "D-Terminal",
+   "lat": 59.44349,
+   "lon": 24.76673,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Rund 15 Min. zu Fuss vom Stadtzentrum oder Tram 2, Haltestelle Vanasadam; Zeit ab Balti jaam nicht belegt."
+  },
+  "nach": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Westhafen, Länsiterminaali 2",
+   "lat": 60.14963,
+   "lon": 24.9142,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Tram 7 oder 9 ab Hauptbahnhof bis zum Westhafen; Fahrzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "07:30",
+    "an": "09:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "10:30",
+    "an": "12:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "13:30",
+    "an": "15:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "18:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "19:30",
+    "an": "21:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "22:30",
+    "an": "00:30",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Tallink Silja, Fahrplan 2026 (PDF, gültig bis 31.12.2026)",
+    "url": "https://image.tallink.com/image/upload/cargo/terms-and-conditions/timetables-cargo-2026.pdf"
+   },
+   {
+    "titel": "Tallink, Häfen und Terminals",
+    "url": "https://www.tallink.com/good-to-know/ports-and-terminals"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/finnland/helsinki-tallinn-tallink-silja/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/helsinki_tallinn_ferry.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Der Reedereifahrplan ist nur bis 31.12.2026 belegt; für 2027 fand sich kein eigener Fahrplan. Direct Ferries zeigt dieselben Zeiten bis 03.01.2027, McFerry führt Abfahrten bis Ende 2027. Am 01.01.2027 entfällt 07:30. Die Abfahrt 22:30 fährt in der Regel nicht am Samstag."
+ },
+ {
+  "id": "helsinki-tallinn-viking",
+  "reederei": "Viking Line",
+  "buchung": "https://www.vikingline.de/",
+  "von": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Katajanokka, Viking-Terminal",
+   "lat": 60.16461,
+   "lon": 24.97114,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Das Terminal liegt rund 2 km östlich des Hauptbahnhofs; Tramlinie und Fahrzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "A-Terminal",
+   "lat": 59.44471,
+   "lon": 24.76187,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Tram oder Bus 2 ab Viru Keskus; Zeit ab Balti jaam nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "10:30",
+    "an": "13:10",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-03-24"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "ab": "20:30",
+    "an": "23:10",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-03-24"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "19:00",
+    "an": "21:30",
+    "anTag": 0,
+    "von": "2027-01-03",
+    "bis": "2027-03-21"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "07:45",
+    "an": "10:00",
+    "anTag": 0,
+    "von": "2027-01-08",
+    "bis": "2027-03-19"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "14:15",
+    "an": "16:45",
+    "anTag": 0,
+    "von": "2027-01-08",
+    "bis": "2027-03-19"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "21:00",
+    "an": "23:30",
+    "anTag": 0,
+    "von": "2027-01-08",
+    "bis": "2027-03-19"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "10:30",
+    "an": "13:10",
+    "anTag": 0,
+    "von": "2027-03-30",
+    "bis": "2027-06-21"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "ab": "20:30",
+    "an": "23:10",
+    "anTag": 0,
+    "von": "2027-03-30",
+    "bis": "2027-06-21"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "07:45",
+    "an": "10:00",
+    "anTag": 0,
+    "von": "2027-04-02",
+    "bis": "2027-06-18"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "14:15",
+    "an": "16:45",
+    "anTag": 0,
+    "von": "2027-04-02",
+    "bis": "2027-06-18"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "21:00",
+    "an": "23:30",
+    "anTag": 0,
+    "von": "2027-04-02",
+    "bis": "2027-06-18"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "19:00",
+    "an": "21:30",
+    "anTag": 0,
+    "von": "2027-04-04",
+    "bis": "2027-06-20"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Viking Line, Fahrpläne (nur Suchauszug)",
+    "url": "https://www.vikingline.de/reise-finden/fahrplane/"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/finnland/helsinki-tallinn-viking-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/helsinki_tallinn_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Reedereiseite sperrt automatische Abrufe; Zeiten und Ausfalltage aus dem Suchauszug der Reedereiseite, die Zeiten bestätigt McFerry. Gilt bis 21.06.2027. Sonderzeiten am 01.01. und an Ostern (25.–29.03.) sind ausgenommen, danach gilt ein Sommerfahrplan mit widersprüchlichen Angaben."
+ },
+ {
+  "id": "tallinn-helsinki-viking",
+  "reederei": "Viking Line",
+  "buchung": "https://www.vikingline.de/",
+  "von": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "A-Terminal",
+   "lat": 59.44471,
+   "lon": 24.76187,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Tram oder Bus 2 ab Viru Keskus; Zeit ab Balti jaam nicht belegt."
+  },
+  "nach": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Katajanokka, Viking-Terminal",
+   "lat": 60.16461,
+   "lon": 24.97114,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Das Terminal liegt rund 2 km östlich des Hauptbahnhofs; Tramlinie und Fahrzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "07:00",
+    "an": "09:30",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-03-24"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "ab": "17:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-03-24"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "15:30",
+    "an": "18:00",
+    "anTag": 0,
+    "von": "2027-01-03",
+    "bis": "2027-03-21"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "22:15",
+    "an": "00:30",
+    "anTag": 1,
+    "von": "2027-01-03",
+    "bis": "2027-03-21"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "10:45",
+    "an": "13:15",
+    "anTag": 0,
+    "von": "2027-01-08",
+    "bis": "2027-03-19"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "17:30",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-08",
+    "bis": "2027-03-19"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "07:00",
+    "an": "09:30",
+    "anTag": 0,
+    "von": "2027-03-30",
+    "bis": "2027-06-21"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "ab": "17:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-03-30",
+    "bis": "2027-06-21"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "10:45",
+    "an": "13:15",
+    "anTag": 0,
+    "von": "2027-04-02",
+    "bis": "2027-06-18"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "17:30",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-04-02",
+    "bis": "2027-06-18"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "15:30",
+    "an": "18:00",
+    "anTag": 0,
+    "von": "2027-04-04",
+    "bis": "2027-06-20"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "22:15",
+    "an": "00:30",
+    "anTag": 1,
+    "von": "2027-04-04",
+    "bis": "2027-06-20"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Viking Line, Fahrpläne (nur Suchauszug)",
+    "url": "https://www.vikingline.de/reise-finden/fahrplane/"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/finnland/helsinki-tallinn-viking-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/helsinki_tallinn_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Reedereiseite sperrt automatische Abrufe; Zeiten und Ausfalltage aus dem Suchauszug der Reedereiseite, die Zeiten bestätigt McFerry. Gilt bis 21.06.2027. Sonderzeiten am 01.01. und an Ostern (25.–29.03.) sind ausgenommen, danach gilt ein Sommerfahrplan mit widersprüchlichen Angaben."
+ },
+ {
+  "id": "helsinki-tallinn-eckeroe",
+  "reederei": "Eckerö Line",
+  "buchung": "https://www.eckeroline.com/",
+  "von": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Westhafen, Länsiterminaali 2",
+   "lat": 60.14963,
+   "lon": 24.9142,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Tram 7 oder 9 ab Hauptbahnhof bis zum Westhafen; Fahrzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "A-Terminal",
+   "lat": 59.44471,
+   "lon": 24.76187,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Tram oder Bus 2 ab Viru Keskus; Zeit ab Balti jaam nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "09:00",
+    "an": "11:15",
+    "anTag": 0,
+    "von": "2027-01-01",
+    "bis": "2027-12-24"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:15",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2027-01-01",
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "21:40",
+    "an": "00:10",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-03-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "21:40",
+    "an": "00:10",
+    "anTag": 1,
+    "von": "2027-03-29",
+    "bis": "2027-05-05"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "21:40",
+    "an": "00:10",
+    "anTag": 1,
+    "von": "2027-05-07",
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "09:00",
+    "an": "11:15",
+    "anTag": 0,
+    "von": "2027-12-26",
+    "bis": "2027-12-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "15:15",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2027-12-26",
+    "bis": "2027-12-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     7
+    ],
+    "ab": "21:40",
+    "an": "00:10",
+    "anTag": 1,
+    "von": "2027-12-26",
+    "bis": "2027-12-30"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 45,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Eckerö Line, Fahrplan",
+    "url": "https://www.eckeroline.com/timetable"
+   },
+   {
+    "titel": "Eckerö Line, Check-in",
+    "url": "https://www.eckeroline.com/how-to-check-in"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Ausfälle 2027 laut Reederei (Neujahr, Ostern, Auffahrt, Weihnachten, Silvester) sind ausgenommen."
+ },
+ {
+  "id": "tallinn-helsinki-eckeroe",
+  "reederei": "Eckerö Line",
+  "buchung": "https://www.eckeroline.com/",
+  "von": {
+   "ort": "Tallinn",
+   "land": "EE",
+   "terminal": "A-Terminal",
+   "lat": 59.44471,
+   "lon": 24.76187,
+   "tz": "Europe/Tallinn",
+   "bahnhof": {
+    "name": "Tallinn Balti jaam",
+    "lat": 59.43896,
+    "lon": 24.73392
+   },
+   "transferMin": null,
+   "transferText": "Tram oder Bus 2 ab Viru Keskus; Zeit ab Balti jaam nicht belegt."
+  },
+  "nach": {
+   "ort": "Helsinki",
+   "land": "FI",
+   "terminal": "Westhafen, Länsiterminaali 2",
+   "lat": 60.14963,
+   "lon": 24.9142,
+   "tz": "Europe/Helsinki",
+   "bahnhof": {
+    "name": "Helsinki Hauptbahnhof",
+    "lat": 60.17154,
+    "lon": 24.94059
+   },
+   "transferMin": null,
+   "transferText": "Tram 7 oder 9 ab Hauptbahnhof bis zum Westhafen; Fahrzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "12:00",
+    "an": "14:15",
+    "anTag": 0,
+    "von": "2027-01-01",
+    "bis": "2027-12-24"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "18:30",
+    "an": "21:00",
+    "anTag": 0,
+    "von": "2027-01-01",
+    "bis": "2027-12-23"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "06:00",
+    "an": "08:15",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-03-27"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "06:00",
+    "an": "08:15",
+    "anTag": 0,
+    "von": "2027-03-30",
+    "bis": "2027-05-06"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "06:00",
+    "an": "08:15",
+    "anTag": 0,
+    "von": "2027-05-08",
+    "bis": "2027-12-24"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "12:00",
+    "an": "14:15",
+    "anTag": 0,
+    "von": "2027-12-26",
+    "bis": "2027-12-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "18:30",
+    "an": "21:00",
+    "anTag": 0,
+    "von": "2027-12-26",
+    "bis": "2027-12-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ab": "06:00",
+    "an": "08:15",
+    "anTag": 0,
+    "von": "2027-12-27",
+    "bis": "2027-12-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 45,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Eckerö Line, Fahrplan",
+    "url": "https://www.eckeroline.com/timetable"
+   },
+   {
+    "titel": "Eckerö Line, Check-in",
+    "url": "https://www.eckeroline.com/how-to-check-in"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Ausfälle 2027 laut Reederei (Neujahr, Ostern, Auffahrt, Weihnachten, Silvester) sind ausgenommen."
+ },
+ {
+  "id": "hirtshals-kristiansand-colorline",
+  "reederei": "Color Line",
+  "buchung": "https://www.colorline.com/",
+  "von": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Color Line Terminal",
+   "lat": 57.59295,
+   "lon": 9.96839,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 10,
+   "transferText": "6 bis 10 Min. zu Fuss vom Bahnhof."
+  },
+  "nach": {
+   "ort": "Kristiansand",
+   "land": "NO",
+   "terminal": "Color Line Terminal, Havnegata 47",
+   "lat": 58.14459,
+   "lon": 7.9893,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Kristiansand stasjon",
+    "lat": 58.1456,
+    "lon": 7.98819
+   },
+   "transferMin": null,
+   "transferText": "In Gehweite von Bahnhof und Busbahnhof (rund 150 m Luftlinie)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "12:05",
+    "an": "15:30",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:40",
+    "an": "23:59",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Color Line, Fahrplan",
+    "url": "https://www.colorline.com/timetable"
+   },
+   {
+    "titel": "Color Line, Check-in",
+    "url": "https://www.colorline.com/practical-information/check-in"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-kristiansand-color-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/hirtshals_kristiansand_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Täglich; McFerry führt Abfahrten bis 31.10.2027, ein Fahrplan 2027 der Reederei liess sich nicht öffnen. Auf derselben Strecke fährt auch Fjord Line (nicht aufgenommen)."
+ },
+ {
+  "id": "kristiansand-hirtshals-colorline",
+  "reederei": "Color Line",
+  "buchung": "https://www.colorline.com/",
+  "von": {
+   "ort": "Kristiansand",
+   "land": "NO",
+   "terminal": "Color Line Terminal, Havnegata 47",
+   "lat": 58.14459,
+   "lon": 7.9893,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Kristiansand stasjon",
+    "lat": 58.1456,
+    "lon": 7.98819
+   },
+   "transferMin": null,
+   "transferText": "In Gehweite von Bahnhof und Busbahnhof (rund 150 m Luftlinie)."
+  },
+  "nach": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Color Line Terminal",
+   "lat": 57.59295,
+   "lon": 9.96839,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 10,
+   "transferText": "6 bis 10 Min. zu Fuss vom Bahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "08:00",
+    "an": "11:15",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "16:30",
+    "an": "19:50",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Color Line, Fahrplan",
+    "url": "https://www.colorline.com/timetable"
+   },
+   {
+    "titel": "Color Line, Check-in",
+    "url": "https://www.colorline.com/practical-information/check-in"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-kristiansand-color-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/hirtshals_kristiansand_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Täglich; McFerry führt Abfahrten bis 31.10.2027, ein Fahrplan 2027 der Reederei liess sich nicht öffnen. Auf derselben Strecke fährt auch Fjord Line (nicht aufgenommen)."
+ },
+ {
+  "id": "hirtshals-larvik-colorline",
+  "reederei": "Color Line",
+  "buchung": "https://www.colorline.com/",
+  "von": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Color Line Terminal",
+   "lat": 57.59295,
+   "lon": 9.96839,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 10,
+   "transferText": "6 bis 10 Min. zu Fuss vom Bahnhof."
+  },
+  "nach": {
+   "ort": "Larvik",
+   "land": "NO",
+   "terminal": "Color Line Terminal, Revet",
+   "lat": 59.04025,
+   "lon": 10.04829,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Larvik stasjon",
+    "lat": 59.05016,
+    "lon": 10.03166
+   },
+   "transferMin": null,
+   "transferText": "Rund 2.5 km vom Bahnhof; Busverbindung nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "12:45",
+    "an": "16:45",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "22:30",
+    "an": "02:55",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-larvik/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/hirtshals_larvik_ferry.htm"
+   },
+   {
+    "titel": "Color Line, Check-in",
+    "url": "https://www.colorline.com/practical-information/check-in"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Täglich; McFerry führt Abfahrten bis 17.12.2027. Fahrplan 2027 der Reederei nicht geöffnet. Zur Kabine auf der Nachtfahrt keine Angabe gefunden. Die Nachtfahrt kommt um 02:55 an."
+ },
+ {
+  "id": "larvik-hirtshals-colorline",
+  "reederei": "Color Line",
+  "buchung": "https://www.colorline.com/",
+  "von": {
+   "ort": "Larvik",
+   "land": "NO",
+   "terminal": "Color Line Terminal, Revet",
+   "lat": 59.04025,
+   "lon": 10.04829,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Larvik stasjon",
+    "lat": 59.05016,
+    "lon": 10.03166
+   },
+   "transferMin": null,
+   "transferText": "Rund 2.5 km vom Bahnhof; Busverbindung nicht belegt."
+  },
+  "nach": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Color Line Terminal",
+   "lat": 57.59295,
+   "lon": 9.96839,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 10,
+   "transferText": "6 bis 10 Min. zu Fuss vom Bahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "08:00",
+    "an": "11:55",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "17:35",
+    "an": "21:40",
+    "anTag": 0,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-larvik/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/hirtshals_larvik_ferry.htm"
+   },
+   {
+    "titel": "Color Line, Check-in",
+    "url": "https://www.colorline.com/practical-information/check-in"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Täglich; McFerry führt Abfahrten bis 17.12.2027. Fahrplan 2027 der Reederei nicht geöffnet. Zur Kabine auf der Nachtfahrt keine Angabe gefunden."
+ },
+ {
+  "id": "hirtshals-stavanger-fjordline",
+  "reederei": "Fjord Line",
+  "buchung": "https://fjordline.com/en",
+  "von": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Fjord Line Terminal, Containerkajen",
+   "lat": 57.59631,
+   "lon": 9.97409,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 47,
+   "transferText": "Rund 47 Min. zu Fuss; Taxi oder der selten fahrende Bus sind schneller."
+  },
+  "nach": {
+   "ort": "Stavanger",
+   "land": "NO",
+   "terminal": "Risavika utenriksterminal (Sola)",
+   "lat": 58.921,
+   "lon": 5.58254,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Stavanger stasjon",
+    "lat": 58.96657,
+    "lon": 5.73222
+   },
+   "transferMin": 45,
+   "transferText": "Bus 2 (Kolumbus, Richtung Sandnes) bis Risavika utenriksterminal, rund 45 Min.; Taxi rund 20 Min."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "19:15",
+    "an": "07:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Fjord Line, Fahrplan 2026 (PDF, gültig bis 29.12.2026)",
+    "url": "https://cdn.sanity.io/files/90kslno9/homeport/50726489f9c52c77ac712a9ffbf2b350521b0826.pdf"
+   },
+   {
+    "titel": "Fjord Line, Hirtshals–Stavanger–Bergen",
+    "url": "https://fjordline.com/en/p/our-ferry-routes/hirtshals-stavanger-bergen"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-stavanger/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fahrplan 2027 noch nicht gefunden: Zeiten der Nebensaison 2026 (02.01.–12.05. und 31.08.–29.12.); Direct Ferries zeigt 19:15 ab Hirtshals auch am 02. und 03.01.2027. Im Sommer 2026 ab Hirtshals 20:00. Kabine oder Ruhesessel (Airseat) ist Pflicht."
+ },
+ {
+  "id": "stavanger-hirtshals-fjordline",
+  "reederei": "Fjord Line",
+  "buchung": "https://fjordline.com/en",
+  "von": {
+   "ort": "Stavanger",
+   "land": "NO",
+   "terminal": "Risavika utenriksterminal (Sola)",
+   "lat": 58.921,
+   "lon": 5.58254,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Stavanger stasjon",
+    "lat": 58.96657,
+    "lon": 5.73222
+   },
+   "transferMin": 45,
+   "transferText": "Bus 2 (Kolumbus, Richtung Sandnes) bis Risavika utenriksterminal, rund 45 Min.; Taxi rund 20 Min."
+  },
+  "nach": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Fjord Line Terminal, Containerkajen",
+   "lat": 57.59631,
+   "lon": 9.97409,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 47,
+   "transferText": "Rund 47 Min. zu Fuss; Taxi oder der selten fahrende Bus sind schneller."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:30",
+    "an": "08:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Fjord Line, Fahrplan 2026 (PDF, gültig bis 29.12.2026)",
+    "url": "https://cdn.sanity.io/files/90kslno9/homeport/50726489f9c52c77ac712a9ffbf2b350521b0826.pdf"
+   },
+   {
+    "titel": "Fjord Line, Hirtshals–Stavanger–Bergen",
+    "url": "https://fjordline.com/en/p/our-ferry-routes/hirtshals-stavanger-bergen"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-stavanger/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fahrplan 2027 noch nicht gefunden: Zeiten der Nebensaison 2026 (02.01.–12.05. und 31.08.–29.12.); Direct Ferries zeigt 19:15 ab Hirtshals auch am 02. und 03.01.2027. Im Sommer 2026 ab Hirtshals 20:00. Kabine oder Ruhesessel (Airseat) ist Pflicht."
+ },
+ {
+  "id": "hirtshals-bergen-fjordline",
+  "reederei": "Fjord Line",
+  "buchung": "https://fjordline.com/en",
+  "von": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Fjord Line Terminal, Containerkajen",
+   "lat": 57.59631,
+   "lon": 9.97409,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 47,
+   "transferText": "Rund 47 Min. zu Fuss; Taxi oder der selten fahrende Bus sind schneller."
+  },
+  "nach": {
+   "ort": "Bergen",
+   "land": "NO",
+   "terminal": "Jekteviksterminalen",
+   "lat": 60.3923,
+   "lon": 5.30997,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Bergen stasjon",
+    "lat": 60.39027,
+    "lon": 5.3334
+   },
+   "transferMin": null,
+   "transferText": "Das Terminal liegt in Gehweite des Zentrums (rund 1.3 km Luftlinie vom Bahnhof); Gehzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "19:15",
+    "an": "13:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Fjord Line, Fahrplan 2026 (PDF, gültig bis 29.12.2026)",
+    "url": "https://cdn.sanity.io/files/90kslno9/homeport/50726489f9c52c77ac712a9ffbf2b350521b0826.pdf"
+   },
+   {
+    "titel": "Fjord Line, Hirtshals–Stavanger–Bergen",
+    "url": "https://fjordline.com/en/p/our-ferry-routes/hirtshals-stavanger-bergen"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-stavanger/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fahrplan 2027 noch nicht gefunden: Zeiten der Nebensaison 2026 (02.01.–12.05. und 31.08.–29.12.); Direct Ferries zeigt 19:15 ab Hirtshals auch am 02. und 03.01.2027. Im Sommer 2026 ab Hirtshals 20:00. Kabine oder Ruhesessel (Airseat) ist Pflicht. Die Fähre hält unterwegs in Stavanger."
+ },
+ {
+  "id": "bergen-hirtshals-fjordline",
+  "reederei": "Fjord Line",
+  "buchung": "https://fjordline.com/en",
+  "von": {
+   "ort": "Bergen",
+   "land": "NO",
+   "terminal": "Jekteviksterminalen",
+   "lat": 60.3923,
+   "lon": 5.30997,
+   "tz": "Europe/Oslo",
+   "bahnhof": {
+    "name": "Bergen stasjon",
+    "lat": 60.39027,
+    "lon": 5.3334
+   },
+   "transferMin": null,
+   "transferText": "Das Terminal liegt in Gehweite des Zentrums (rund 1.3 km Luftlinie vom Bahnhof); Gehzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Hirtshals",
+   "land": "DK",
+   "terminal": "Fjord Line Terminal, Containerkajen",
+   "lat": 57.59631,
+   "lon": 9.97409,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Hirtshals",
+    "lat": 57.59167,
+    "lon": 9.96196
+   },
+   "transferMin": 47,
+   "transferText": "Rund 47 Min. zu Fuss; Taxi oder der selten fahrende Bus sind schneller."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "14:00",
+    "an": "08:00",
+    "anTag": 1,
+    "von": null,
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Fjord Line, Fahrplan 2026 (PDF, gültig bis 29.12.2026)",
+    "url": "https://cdn.sanity.io/files/90kslno9/homeport/50726489f9c52c77ac712a9ffbf2b350521b0826.pdf"
+   },
+   {
+    "titel": "Fjord Line, Hirtshals–Stavanger–Bergen",
+    "url": "https://fjordline.com/en/p/our-ferry-routes/hirtshals-stavanger-bergen"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/norwegen/hirtshals-stavanger/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Fahrplan 2027 noch nicht gefunden: Zeiten der Nebensaison 2026 (02.01.–12.05. und 31.08.–29.12.); Direct Ferries zeigt 19:15 ab Hirtshals auch am 02. und 03.01.2027. Im Sommer 2026 ab Hirtshals 20:00. Kabine oder Ruhesessel (Airseat) ist Pflicht. Die Fähre hält unterwegs in Stavanger."
+ },
+ {
+  "id": "goeteborg-frederikshavn-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Göteborg",
+   "land": "SE",
+   "terminal": "Dänemarkterminal, Emigrantvägen 20",
+   "lat": 57.70123,
+   "lon": 11.94562,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Göteborg Centralstation",
+    "lat": 57.70934,
+    "lon": 11.97318
+   },
+   "transferMin": null,
+   "transferText": "Tram 3, 9 oder 11 ab Hauptbahnhof bis Masthuggstorget. Gesamtzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Frederikshavn",
+   "land": "DK",
+   "terminal": "Stena Line Terminal, Færgehavnsvej 10",
+   "lat": 57.43459,
+   "lon": 10.54365,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Frederikshavn",
+    "lat": 57.44136,
+    "lon": 10.54038
+   },
+   "transferMin": 20,
+   "transferText": "Rund 20 Min. zu Fuss vom Bahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     5,
+     7
+    ],
+    "ab": "07:00",
+    "an": "10:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "07:30",
+    "an": "11:05",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     6
+    ],
+    "ab": "09:00",
+    "an": "12:35",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:45",
+    "an": "19:20",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     7
+    ],
+    "ab": "07:00",
+    "an": "10:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "09:00",
+    "an": "12:35",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:45",
+    "an": "19:20",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "18:30",
+    "an": "22:05",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/goeteborg-frederikshavn/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/gothenburg_frederikshavn_ferry.htm"
+   },
+   {
+    "titel": "faehren-schweden.de",
+    "url": "https://www.faehren-schweden.de/frederikshavn-goeteborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Fusspassagiere nur während der Terminalöffnung, Ticket laut Portal nur am Schalter; die Nachtabfahrt 01:05 fehlt darum."
+ },
+ {
+  "id": "frederikshavn-goeteborg-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Frederikshavn",
+   "land": "DK",
+   "terminal": "Stena Line Terminal, Færgehavnsvej 10",
+   "lat": 57.43459,
+   "lon": 10.54365,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Frederikshavn",
+    "lat": 57.44136,
+    "lon": 10.54038
+   },
+   "transferMin": 20,
+   "transferText": "Rund 20 Min. zu Fuss vom Bahnhof."
+  },
+  "nach": {
+   "ort": "Göteborg",
+   "land": "SE",
+   "terminal": "Dänemarkterminal, Emigrantvägen 20",
+   "lat": 57.70123,
+   "lon": 11.94562,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Göteborg Centralstation",
+    "lat": 57.70934,
+    "lon": 11.97318
+   },
+   "transferMin": null,
+   "transferText": "Tram 3, 9 oder 11 ab Hauptbahnhof bis Masthuggstorget. Gesamtzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2
+    ],
+    "ab": "08:00",
+    "an": "11:45",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     5,
+     7
+    ],
+    "ab": "11:15",
+    "an": "15:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "11:45",
+    "an": "15:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     6
+    ],
+    "ab": "13:45",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:20",
+    "an": "00:05",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4
+    ],
+    "ab": "06:15",
+    "an": "10:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5,
+     6
+    ],
+    "ab": "08:00",
+    "an": "11:45",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     7
+    ],
+    "ab": "11:15",
+    "an": "15:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "13:45",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:20",
+    "an": "00:05",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/goeteborg-frederikshavn/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/gothenburg_frederikshavn_ferry.htm"
+   },
+   {
+    "titel": "faehren-schweden.de",
+    "url": "https://www.faehren-schweden.de/frederikshavn-goeteborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Fusspassagiere nur während der Terminalöffnung, Ticket laut Portal nur am Schalter; die Nachtabfahrt 23:05 fehlt darum. Zur Öffnung vor 08:00 (Abfahrt 06:15) widersprechen sich die Quellen."
+ },
+ {
+  "id": "gdynia-karlskrona-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Gdynia",
+   "land": "PL",
+   "terminal": "Öffentliches Fährterminal, ul. Polska 4",
+   "lat": 54.53354,
+   "lon": 18.54602,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Gdynia Główna",
+    "lat": 54.52178,
+    "lon": 18.52682
+   },
+   "transferMin": null,
+   "transferText": "Bus 133 oder 119 ab Gdynia Główna bis «Dworzec Morski – Muzeum Emigracji»; Fahrzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Karlskrona",
+   "land": "SE",
+   "terminal": "Verkö, Verkövägen 101",
+   "lat": 56.1646,
+   "lon": 15.6308,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Karlskrona C",
+    "lat": 56.16649,
+    "lon": 15.58536
+   },
+   "transferMin": 30,
+   "transferText": "Bus 6 ab Zentrum, rund 30 Min.; Taxi rund 10 Min."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2,
+     3,
+     4
+    ],
+    "ab": "08:00",
+    "an": "17:45",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "08:00",
+    "an": "20:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6,
+     7
+    ],
+    "ab": "08:00",
+    "an": "19:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "10:00",
+    "an": "20:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "19:30",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "19:30",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "20:00",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "20:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "21:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "22:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2
+    ],
+    "ab": "22:30",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/karlskrona-gdynia/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/gdynia_karlskrona_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 gilt ein abweichender Feiertagsfahrplan (nicht aufgenommen), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "karlskrona-gdynia-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Karlskrona",
+   "land": "SE",
+   "terminal": "Verkö, Verkövägen 101",
+   "lat": 56.1646,
+   "lon": 15.6308,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Karlskrona C",
+    "lat": 56.16649,
+    "lon": 15.58536
+   },
+   "transferMin": 30,
+   "transferText": "Bus 6 ab Zentrum, rund 30 Min.; Taxi rund 10 Min."
+  },
+  "nach": {
+   "ort": "Gdynia",
+   "land": "PL",
+   "terminal": "Öffentliches Fährterminal, ul. Polska 4",
+   "lat": 54.53354,
+   "lon": 18.54602,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Gdynia Główna",
+    "lat": 54.52178,
+    "lon": 18.52682
+   },
+   "transferMin": null,
+   "transferText": "Bus 133 oder 119 ab Gdynia Główna bis «Dworzec Morski – Muzeum Emigracji»; Fahrzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2,
+     3,
+     4
+    ],
+    "ab": "08:00",
+    "an": "17:45",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "09:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2
+    ],
+    "ab": "10:00",
+    "an": "20:45",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "10:00",
+    "an": "20:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "ab": "20:00",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "20:00",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "21:00",
+    "an": "08:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "21:00",
+    "an": "09:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3,
+     4
+    ],
+    "ab": "22:00",
+    "an": "08:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "22:30",
+    "an": "08:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/karlskrona-gdynia/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/gdynia_karlskrona_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 gilt ein abweichender Feiertagsfahrplan (nicht aufgenommen), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "nynaeshamn-ventspils-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Nynäshamn",
+   "land": "SE",
+   "terminal": "Hafen Norvik, Norvikvägen 26",
+   "lat": 58.93866,
+   "lon": 17.97378,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Nynäshamn",
+    "lat": 58.90085,
+    "lon": 17.95087
+   },
+   "transferMin": 15,
+   "transferText": "Gratis-Zubringer ab Bahnhof Nynäshamn, 10 bis 15 Min.; nur auf die Fährzeiten abgestimmt."
+  },
+  "nach": {
+   "ort": "Ventspils",
+   "land": "LV",
+   "terminal": "Stena Line Terminal, Dārzu iela",
+   "lat": 57.39845,
+   "lon": 21.56958,
+   "tz": "Europe/Riga",
+   "bahnhof": {
+    "name": "Ventspils autoosta (Busbahnhof, kein Personenzugverkehr)",
+    "lat": 57.39479,
+    "lon": 21.56973
+   },
+   "transferMin": 7,
+   "transferText": "7 Min. zu Fuss vom Busbahnhof; Ventspils hat keinen Personenzugverkehr."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     6,
+     7
+    ],
+    "ab": "10:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "21:30",
+    "an": "07:45",
+    "anTag": 1,
+    "von": "2027-01-03",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "09:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "10:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "11:00",
+    "an": "21:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "21:15",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     3,
+     4,
+     5
+    ],
+    "ab": "21:15",
+    "an": "07:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "21:15",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "21:30",
+    "an": "07:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/nynaeshamn-ventspils/index.html"
+   },
+   {
+    "titel": "ferriesonline.com (Abfahrten Anfang Januar 2027)",
+    "url": "https://www.ferriesonline.com/ferries-sweden/ferries-nynaeshamn-ventspils"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/nynashamn_ventspils_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Einzelne Tage Anfang Januar 2027 sind direkt belegt, danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. McFerry führt Abfahrten nur bis 31.03.2027. Kabine nicht vorgeschrieben. Vom 04. bis 06.01.2027 Abfahrt 21:15 mit Ankunft 07:45."
+ },
+ {
+  "id": "ventspils-nynaeshamn-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Ventspils",
+   "land": "LV",
+   "terminal": "Stena Line Terminal, Dārzu iela",
+   "lat": 57.39845,
+   "lon": 21.56958,
+   "tz": "Europe/Riga",
+   "bahnhof": {
+    "name": "Ventspils autoosta (Busbahnhof, kein Personenzugverkehr)",
+    "lat": 57.39479,
+    "lon": 21.56973
+   },
+   "transferMin": 7,
+   "transferText": "7 Min. zu Fuss vom Busbahnhof; Ventspils hat keinen Personenzugverkehr."
+  },
+  "nach": {
+   "ort": "Nynäshamn",
+   "land": "SE",
+   "terminal": "Hafen Norvik, Norvikvägen 26",
+   "lat": 58.93866,
+   "lon": 17.97378,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Nynäshamn",
+    "lat": 58.90085,
+    "lon": 17.95087
+   },
+   "transferMin": 15,
+   "transferText": "Gratis-Zubringer ab Bahnhof Nynäshamn, 10 bis 15 Min.; nur auf die Fährzeiten abgestimmt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     5
+    ],
+    "ab": "22:45",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-01-01"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "23:00",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-02",
+    "bis": "2027-01-02"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "10:00",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2027-01-03",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "23:00",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-03",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "10:00",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "20:30",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     4,
+     5
+    ],
+    "ab": "22:45",
+    "an": "07:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "22:45",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "23:00",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "23:30",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "23:30",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "23:59",
+    "an": "09:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-03-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/nynaeshamn-ventspils/index.html"
+   },
+   {
+    "titel": "ferriesonline.com (Abfahrten Anfang Januar 2027)",
+    "url": "https://www.ferriesonline.com/ferries-sweden/ferries-nynaeshamn-ventspils"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/nynashamn_ventspils_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Einzelne Tage Anfang Januar 2027 sind direkt belegt, danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. McFerry führt Abfahrten nur bis 31.03.2027. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "karlshamn-klaipeda-dfds",
+  "reederei": "DFDS",
+  "buchung": "https://www.dfds.com/en/passenger-ferries",
+  "von": {
+   "ort": "Karlshamn",
+   "land": "SE",
+   "terminal": "Hafen Stilleryd, Öresundsvägen 49",
+   "lat": 56.16249,
+   "lon": 14.83754,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Karlshamn",
+    "lat": 56.17684,
+    "lon": 14.86758
+   },
+   "transferMin": null,
+   "transferText": "Belegt ist nur das Taxi; für Fusspassagiere fährt ein Shuttle vom Terminal zum Schiff."
+  },
+  "nach": {
+   "ort": "Klaipėda",
+   "land": "LT",
+   "terminal": "Zentrales Klaipėda-Terminal (CKT), Baltijos pr. 40",
+   "lat": 55.68406,
+   "lon": 21.14439,
+   "tz": "Europe/Vilnius",
+   "bahnhof": {
+    "name": "Klaipėda",
+    "lat": 55.72077,
+    "lon": 21.13596
+   },
+   "transferMin": 30,
+   "transferText": "Rund 30 Min. mit dem Bus vom Bahnhof und Busbahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     7
+    ],
+    "ab": "17:00",
+    "an": "09:30",
+    "anTag": 1,
+    "von": "2027-01-03",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     3
+    ],
+    "ab": "18:00",
+    "an": "09:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     4
+    ],
+    "ab": "19:00",
+    "an": "09:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "20:00",
+    "an": "10:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 90,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "DFDS, Fahrplan Karlshamn–Klaipėda 14.12.2026–10.01.2027 (PDF)",
+    "url": "https://assets.ctfassets.net/z860498abl84/387d4nLJuuIO4rClKZMfVc/d368577d3a4d91f8c235c7f1442bb006/XMAS-NY-KLJ-KAN-2026-UPDATED.pdf"
+   },
+   {
+    "titel": "DFDS, Check-in",
+    "url": "https://www.dfds.com/en/passenger-ferries/passenger-information/check-in-and-boarding"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/klaipeda-karlshamn/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Für die Woche 04.–10.01.2027 durch den Plan der Reederei belegt; dasselbe Wochenmuster zeigt McFerry, dort mit Abfahrten bis 18.03.2027. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "klaipeda-karlshamn-dfds",
+  "reederei": "DFDS",
+  "buchung": "https://www.dfds.com/en/passenger-ferries",
+  "von": {
+   "ort": "Klaipėda",
+   "land": "LT",
+   "terminal": "Zentrales Klaipėda-Terminal (CKT), Baltijos pr. 40",
+   "lat": 55.68406,
+   "lon": 21.14439,
+   "tz": "Europe/Vilnius",
+   "bahnhof": {
+    "name": "Klaipėda",
+    "lat": 55.72077,
+    "lon": 21.13596
+   },
+   "transferMin": 30,
+   "transferText": "Rund 30 Min. mit dem Bus vom Bahnhof und Busbahnhof."
+  },
+  "nach": {
+   "ort": "Karlshamn",
+   "land": "SE",
+   "terminal": "Hafen Stilleryd, Öresundsvägen 49",
+   "lat": 56.16249,
+   "lon": 14.83754,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Karlshamn",
+    "lat": 56.17684,
+    "lon": 14.86758
+   },
+   "transferMin": null,
+   "transferText": "Belegt ist nur das Taxi; für Fusspassagiere fährt ein Shuttle vom Terminal zum Schiff."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     4
+    ],
+    "ab": "18:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "19:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "20:00",
+    "an": "09:15",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "20:00",
+    "an": "10:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "20:00",
+    "an": "09:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "21:00",
+    "an": "09:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 90,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "DFDS, Fahrplan Karlshamn–Klaipėda 14.12.2026–10.01.2027 (PDF)",
+    "url": "https://assets.ctfassets.net/z860498abl84/387d4nLJuuIO4rClKZMfVc/d368577d3a4d91f8c235c7f1442bb006/XMAS-NY-KLJ-KAN-2026-UPDATED.pdf"
+   },
+   {
+    "titel": "DFDS, Check-in",
+    "url": "https://www.dfds.com/en/passenger-ferries/passenger-information/check-in-and-boarding"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/klaipeda-karlshamn/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Für die Woche 04.–10.01.2027 durch den Plan der Reederei belegt; dasselbe Wochenmuster zeigt McFerry, dort mit Abfahrten bis 18.03.2027. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "karlshamn-klaipeda-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Karlshamn",
+   "land": "SE",
+   "terminal": "Hafen Stilleryd, Öresundsvägen 49",
+   "lat": 56.16249,
+   "lon": 14.83754,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Karlshamn",
+    "lat": 56.17684,
+    "lon": 14.86758
+   },
+   "transferMin": null,
+   "transferText": "Belegt ist nur das Taxi; für Fusspassagiere fährt ein Shuttle vom Terminal zum Schiff."
+  },
+  "nach": {
+   "ort": "Klaipėda",
+   "land": "LT",
+   "terminal": "TT-Line Terminal, Minijos g. 180",
+   "lat": 55.65375,
+   "lon": 21.16589,
+   "tz": "Europe/Vilnius",
+   "bahnhof": {
+    "name": "Klaipėda",
+    "lat": 55.72077,
+    "lon": 21.13596
+   },
+   "transferMin": null,
+   "transferText": "Weg vom Bahnhof nicht belegt (rund 8 km südlich)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     5
+    ],
+    "ab": "18:00",
+    "an": "09:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "19:00",
+    "an": "10:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "20:00",
+    "an": "11:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 90,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "DFDS, Fahrplan Karlshamn–Klaipėda 14.12.2026–10.01.2027 (PDF)",
+    "url": "https://assets.ctfassets.net/z860498abl84/387d4nLJuuIO4rClKZMfVc/d368577d3a4d91f8c235c7f1442bb006/XMAS-NY-KLJ-KAN-2026-UPDATED.pdf"
+   },
+   {
+    "titel": "DFDS, Check-in",
+    "url": "https://www.dfds.com/en/passenger-ferries/passenger-information/check-in-and-boarding"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/klaipeda-karlshamn/index.html"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Für die Woche 04.–10.01.2027 durch den Plan der Reederei belegt; dasselbe Wochenmuster zeigt McFerry, dort mit Abfahrten bis 18.03.2027. Kabine nicht vorgeschrieben. Fährt zusätzlich zu DFDS, mit eigenem Terminal in Klaipėda; belegt durch den gemeinsamen Plan von DFDS und durch McFerry."
+ },
+ {
+  "id": "klaipeda-karlshamn-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Klaipėda",
+   "land": "LT",
+   "terminal": "TT-Line Terminal, Minijos g. 180",
+   "lat": 55.65375,
+   "lon": 21.16589,
+   "tz": "Europe/Vilnius",
+   "bahnhof": {
+    "name": "Klaipėda",
+    "lat": 55.72077,
+    "lon": 21.13596
+   },
+   "transferMin": null,
+   "transferText": "Weg vom Bahnhof nicht belegt (rund 8 km südlich)."
+  },
+  "nach": {
+   "ort": "Karlshamn",
+   "land": "SE",
+   "terminal": "Hafen Stilleryd, Öresundsvägen 49",
+   "lat": 56.16249,
+   "lon": 14.83754,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Karlshamn",
+    "lat": 56.17684,
+    "lon": 14.86758
+   },
+   "transferMin": null,
+   "transferText": "Belegt ist nur das Taxi; für Fusspassagiere fährt ein Shuttle vom Terminal zum Schiff."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     7
+    ],
+    "ab": "17:30",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "20:00",
+    "an": "10:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "21:30",
+    "an": "10:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 90,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "DFDS, Fahrplan Karlshamn–Klaipėda 14.12.2026–10.01.2027 (PDF)",
+    "url": "https://assets.ctfassets.net/z860498abl84/387d4nLJuuIO4rClKZMfVc/d368577d3a4d91f8c235c7f1442bb006/XMAS-NY-KLJ-KAN-2026-UPDATED.pdf"
+   },
+   {
+    "titel": "DFDS, Check-in",
+    "url": "https://www.dfds.com/en/passenger-ferries/passenger-information/check-in-and-boarding"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/klaipeda-karlshamn/index.html"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Für die Woche 04.–10.01.2027 durch den Plan der Reederei belegt; dasselbe Wochenmuster zeigt McFerry, dort mit Abfahrten bis 18.03.2027. Kabine nicht vorgeschrieben. Fährt zusätzlich zu DFDS, mit eigenem Terminal in Klaipėda; belegt durch den gemeinsamen Plan von DFDS und durch McFerry."
+ },
+ {
+  "id": "kiel-klaipeda-dfds",
+  "reederei": "DFDS",
+  "buchung": "https://www.dfds.com/en/passenger-ferries",
+  "von": {
+   "ort": "Kiel",
+   "land": "DE",
+   "terminal": "Ostuferhafen 15",
+   "lat": 54.33321,
+   "lon": 10.17614,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Kiel Hbf",
+    "lat": 54.31347,
+    "lon": 10.13096
+   },
+   "transferMin": null,
+   "transferText": "Bus 11 oder 60S bis Grenzstrasse, dann 800 m zu Fuss; Taxi rund 20 Euro. Gesamtzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Klaipėda",
+   "land": "LT",
+   "terminal": "Zentrales Klaipėda-Terminal (CKT), Baltijos pr. 40",
+   "lat": 55.68406,
+   "lon": 21.14439,
+   "tz": "Europe/Vilnius",
+   "bahnhof": {
+    "name": "Klaipėda",
+    "lat": 55.72077,
+    "lon": 21.13596
+   },
+   "transferMin": 30,
+   "transferText": "Rund 30 Min. mit dem Bus vom Bahnhof und Busbahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     6
+    ],
+    "ab": "22:00",
+    "an": "22:00",
+    "anTag": 1,
+    "von": "2027-01-02",
+    "bis": "2027-01-02"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "20:00",
+    "an": "18:30",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "21:30",
+    "an": "19:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "22:00",
+    "an": "19:30",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "22:30",
+    "an": "20:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "23:00",
+    "an": "20:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "23:59",
+    "an": "22:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 90,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "DFDS, Fahrplan Kiel–Klaipėda 21.12.2026–04.01.2027 (PDF)",
+    "url": "https://assets.ctfassets.net/z860498abl84/2zh3xhWlogEAMicWQ4kKci/a25be412030e5ba79783ca225e516bac/Seasonal-schedule-KLJ-KEL-2026.pdf"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/litauen/kiel-klaipeda/index.html"
+   },
+   {
+    "titel": "DFDS, Check-in",
+    "url": "https://www.dfds.com/en/passenger-ferries/passenger-information/check-in-and-boarding"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 04.01.2027 Feiertagsplan der Reederei, danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Die Frachtseite der Reederei nennt ab Klaipėda bis 30 Min. frühere Zeiten. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "klaipeda-kiel-dfds",
+  "reederei": "DFDS",
+  "buchung": "https://www.dfds.com/en/passenger-ferries",
+  "von": {
+   "ort": "Klaipėda",
+   "land": "LT",
+   "terminal": "Zentrales Klaipėda-Terminal (CKT), Baltijos pr. 40",
+   "lat": 55.68406,
+   "lon": 21.14439,
+   "tz": "Europe/Vilnius",
+   "bahnhof": {
+    "name": "Klaipėda",
+    "lat": 55.72077,
+    "lon": 21.13596
+   },
+   "transferMin": 30,
+   "transferText": "Rund 30 Min. mit dem Bus vom Bahnhof und Busbahnhof."
+  },
+  "nach": {
+   "ort": "Kiel",
+   "land": "DE",
+   "terminal": "Ostuferhafen 15",
+   "lat": 54.33321,
+   "lon": 10.17614,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Kiel Hbf",
+    "lat": 54.31347,
+    "lon": 10.13096
+   },
+   "transferMin": null,
+   "transferText": "Bus 11 oder 60S bis Grenzstrasse, dann 800 m zu Fuss; Taxi rund 20 Euro. Gesamtzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     5
+    ],
+    "ab": "21:00",
+    "an": "18:00",
+    "anTag": 1,
+    "von": "2027-01-01",
+    "bis": "2027-01-01"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "21:00",
+    "an": "17:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "22:30",
+    "an": "18:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "23:00",
+    "an": "18:30",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "23:30",
+    "an": "19:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "23:59",
+    "an": "20:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "23:59",
+    "an": "20:30",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 90,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "DFDS, Fahrplan Kiel–Klaipėda 21.12.2026–04.01.2027 (PDF)",
+    "url": "https://assets.ctfassets.net/z860498abl84/2zh3xhWlogEAMicWQ4kKci/a25be412030e5ba79783ca225e516bac/Seasonal-schedule-KLJ-KEL-2026.pdf"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/litauen/kiel-klaipeda/index.html"
+   },
+   {
+    "titel": "DFDS, Check-in",
+    "url": "https://www.dfds.com/en/passenger-ferries/passenger-information/check-in-and-boarding"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 04.01.2027 Feiertagsplan der Reederei, danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Die Frachtseite der Reederei nennt ab Klaipėda bis 30 Min. frühere Zeiten. Kabine nicht vorgeschrieben."
+ },
+ {
+  "id": "rostock-gedser-scandlines",
+  "reederei": "Scandlines",
+  "buchung": "https://www.scandlines.com/",
+  "von": {
+   "ort": "Rostock",
+   "land": "DE",
+   "terminal": "Überseehafen, Zum Fährterminal 1",
+   "lat": 54.14358,
+   "lon": 12.10143,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Rostock Hbf",
+    "lat": 54.07815,
+    "lon": 12.13112
+   },
+   "transferMin": 60,
+   "transferText": "Tram 2 oder 3 bis Dierkower Kreuz, dann Bus 19 oder 49 bis «Seehafen Fähre», knapp eine Stunde; oder S1 bis Lütten Klein und Bus 45/49. Zum Schiff fährt ein Shuttlebus."
+  },
+  "nach": {
+   "ort": "Gedser",
+   "land": "DK",
+   "terminal": "Scandlines Terminal, Jernbanevejen 1",
+   "lat": 54.57446,
+   "lon": 11.92467,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Nykøbing Falster",
+    "lat": 54.76685,
+    "lon": 11.87718
+   },
+   "transferMin": null,
+   "transferText": "Nächster grösserer Bahnhof ist Nykøbing Falster (rund 21 km); Busverbindung nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "06:00",
+    "an": "08:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "09:00",
+    "an": "11:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "11:15",
+    "an": "13:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "13:30",
+    "an": "15:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:45",
+    "an": "17:45",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "18:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:15",
+    "an": "22:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "22:30",
+    "an": "00:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Scandlines, Bus-Preisliste 2027 mit Abfahrtszeiten (PDF)",
+    "url": "https://bus.scandlines.com/assets/SCL_Buspricelist_2027_210x297_UK_WEB_3rd_edition_1fb8154e21.pdf"
+   },
+   {
+    "titel": "Scandlines, Fussgängerticket",
+    "url": "https://www.scandlines.com/prices/rostock-gedser/pedestrian"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/daenemark/rostock-gedser/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Achtung: Scandlines bietet für Fussgänger ein Tagesticket mit Rückfahrt am selben Tag an (16 Euro); ob eine einfache Fahrt möglich ist, ist unklar, Direct Ferries nennt die Strecke ohne Fusspassagiere. Zusätzliche Nachtabfahrten sind nicht aufgenommen. Ankunft = Abfahrt plus 2 Stunden Fahrzeit."
+ },
+ {
+  "id": "gedser-rostock-scandlines",
+  "reederei": "Scandlines",
+  "buchung": "https://www.scandlines.com/",
+  "von": {
+   "ort": "Gedser",
+   "land": "DK",
+   "terminal": "Scandlines Terminal, Jernbanevejen 1",
+   "lat": 54.57446,
+   "lon": 11.92467,
+   "tz": "Europe/Copenhagen",
+   "bahnhof": {
+    "name": "Nykøbing Falster",
+    "lat": 54.76685,
+    "lon": 11.87718
+   },
+   "transferMin": null,
+   "transferText": "Nächster grösserer Bahnhof ist Nykøbing Falster (rund 21 km); Busverbindung nicht belegt."
+  },
+  "nach": {
+   "ort": "Rostock",
+   "land": "DE",
+   "terminal": "Überseehafen, Zum Fährterminal 1",
+   "lat": 54.14358,
+   "lon": 12.10143,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Rostock Hbf",
+    "lat": 54.07815,
+    "lon": 12.13112
+   },
+   "transferMin": 60,
+   "transferText": "Tram 2 oder 3 bis Dierkower Kreuz, dann Bus 19 oder 49 bis «Seehafen Fähre», knapp eine Stunde; oder S1 bis Lütten Klein und Bus 45/49. Zum Schiff fährt ein Shuttlebus."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "06:40",
+    "an": "08:40",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "09:00",
+    "an": "11:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "11:15",
+    "an": "13:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "13:30",
+    "an": "15:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "15:45",
+    "an": "17:45",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "18:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "20:15",
+    "an": "22:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "22:30",
+    "an": "00:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2028-01-02"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 15,
+  "kabine": "keine",
+  "quellen": [
+   {
+    "titel": "Scandlines, Bus-Preisliste 2027 mit Abfahrtszeiten (PDF)",
+    "url": "https://bus.scandlines.com/assets/SCL_Buspricelist_2027_210x297_UK_WEB_3rd_edition_1fb8154e21.pdf"
+   },
+   {
+    "titel": "Scandlines, Fussgängerticket",
+    "url": "https://www.scandlines.com/prices/rostock-gedser/pedestrian"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/daenemark/rostock-gedser/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Achtung: Scandlines bietet für Fussgänger ein Tagesticket mit Rückfahrt am selben Tag an (16 Euro); ob eine einfache Fahrt möglich ist, ist unklar, Direct Ferries nennt die Strecke ohne Fusspassagiere. Zusätzliche Nachtabfahrten sind nicht aufgenommen. Ankunft = Abfahrt plus 2 Stunden Fahrzeit."
+ },
+ {
+  "id": "rostock-trelleborg-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Rostock",
+   "land": "DE",
+   "terminal": "Überseehafen, Zum Fährterminal 1",
+   "lat": 54.14358,
+   "lon": 12.10143,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Rostock Hbf",
+    "lat": 54.07815,
+    "lon": 12.13112
+   },
+   "transferMin": 60,
+   "transferText": "Tram 2 oder 3 bis Dierkower Kreuz, dann Bus 19 oder 49 bis «Seehafen Fähre», knapp eine Stunde; oder S1 bis Lütten Klein und Bus 45/49. Zum Schiff fährt ein Shuttlebus."
+  },
+  "nach": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "Stena Line Check-in für Fusspassagiere, Hamngatan 9",
+   "lat": 55.37296,
+   "lon": 13.15406,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Weniger als 5 Min. zu Fuss von Trelleborg C; ein Shuttlebus bringt die Fusspassagiere zum Schiff."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ],
+    "ab": "11:45",
+    "an": "18:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "07:30",
+    "an": "13:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "09:00",
+    "an": "15:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "15:15",
+    "an": "21:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "23:00",
+    "an": "05:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 45,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "faehren-schweden.de, Fahrplan Januar bis Oktober 2027",
+    "url": "https://www.faehren-schweden.de/rostock-trelleborg/"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/rostock_trelleborg_ferry.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/rostock-trelleborg-stena-line/index.html"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/rostock-trelleborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan, danach Muster Januar bis Oktober 2027 laut Portal. Andere Quellen nennen leicht andere Zeiten (Herbst 2026 und Sommer 2027: 15:10 statt 15:15 und 22:30 statt 23:00 ab Rostock). Kabine freiwillig."
+ },
+ {
+  "id": "trelleborg-rostock-stena",
+  "reederei": "Stena Line",
+  "buchung": "https://www.stenaline.de/",
+  "von": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "Stena Line Check-in für Fusspassagiere, Hamngatan 9",
+   "lat": 55.37296,
+   "lon": 13.15406,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Weniger als 5 Min. zu Fuss von Trelleborg C; ein Shuttlebus bringt die Fusspassagiere zum Schiff."
+  },
+  "nach": {
+   "ort": "Rostock",
+   "land": "DE",
+   "terminal": "Überseehafen, Zum Fährterminal 1",
+   "lat": 54.14358,
+   "lon": 12.10143,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Rostock Hbf",
+    "lat": 54.07815,
+    "lon": 12.13112
+   },
+   "transferMin": 60,
+   "transferText": "Tram 2 oder 3 bis Dierkower Kreuz, dann Bus 19 oder 49 bis «Seehafen Fähre», knapp eine Stunde; oder S1 bis Lütten Klein und Bus 45/49. Zum Schiff fährt ein Shuttlebus."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ],
+    "ab": "21:45",
+    "an": "06:55",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "07:30",
+    "an": "13:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "13:30",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "15:15",
+    "an": "21:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "23:00",
+    "an": "05:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-10-31"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "faehren-schweden.de, Fahrplan Januar bis Oktober 2027",
+    "url": "https://www.faehren-schweden.de/rostock-trelleborg/"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/rostock_trelleborg_ferry.htm"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/rostock-trelleborg-stena-line/index.html"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/rostock-trelleborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan, danach Muster Januar bis Oktober 2027 laut Portal. Andere Quellen nennen leicht andere Zeiten (Herbst 2026 und Sommer 2027: 15:10 statt 15:15 und 22:30 statt 23:00 ab Rostock). Kabine freiwillig."
+ },
+ {
+  "id": "rostock-trelleborg-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Rostock",
+   "land": "DE",
+   "terminal": "Überseehafen, Zum Fährterminal 1",
+   "lat": 54.14358,
+   "lon": 12.10143,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Rostock Hbf",
+    "lat": 54.07815,
+    "lon": 12.13112
+   },
+   "transferMin": 60,
+   "transferText": "Tram 2 oder 3 bis Dierkower Kreuz, dann Bus 19 oder 49 bis «Seehafen Fähre», knapp eine Stunde; oder S1 bis Lütten Klein und Bus 45/49. Zum Schiff fährt ein Shuttlebus."
+  },
+  "nach": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "TT-Line Check-in im Bahnhof, Kontinentplan 2",
+   "lat": 55.37171,
+   "lon": 13.15939,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Fusspassagiere checken direkt im Bahnhof Trelleborg C ein; Shuttlebus zum Schiff rund 45 Min. vor Abfahrt. Bahnhof von 02:00 bis 04:30 geschlossen."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     6
+    ],
+    "ab": "11:00",
+    "an": "18:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "11:00",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "12:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "22:30",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "ab": "23:00",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "23:00",
+    "an": "07:15",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "12:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "ab": "14:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     4,
+     6
+    ],
+    "ab": "22:30",
+    "an": "05:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/rostock-trelleborg-tt-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/rostock_trelleborg_ferry.htm"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/rostock-trelleborg/"
+   },
+   {
+    "titel": "faehren-schweden.de",
+    "url": "https://www.faehren-schweden.de/rostock-trelleborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Aufgenommen sind nur Abfahrten mit belegter Ankunft. Weitere Abfahrten ohne Ankunft: Mo 08:30, 15:15, 22:45; Mi 08:30, 23:45; Do 06:30; Fr 09:00, 23:55; Sa 09:30, 15:10; So 23:00."
+ },
+ {
+  "id": "trelleborg-rostock-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "TT-Line Check-in im Bahnhof, Kontinentplan 2",
+   "lat": 55.37171,
+   "lon": 13.15939,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Fusspassagiere checken direkt im Bahnhof Trelleborg C ein; Shuttlebus zum Schiff rund 45 Min. vor Abfahrt. Bahnhof von 02:00 bis 04:30 geschlossen."
+  },
+  "nach": {
+   "ort": "Rostock",
+   "land": "DE",
+   "terminal": "Überseehafen, Zum Fährterminal 1",
+   "lat": 54.14358,
+   "lon": 12.10143,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Rostock Hbf",
+    "lat": 54.07815,
+    "lon": 12.13112
+   },
+   "transferMin": 60,
+   "transferText": "Tram 2 oder 3 bis Dierkower Kreuz, dann Bus 19 oder 49 bis «Seehafen Fähre», knapp eine Stunde; oder S1 bis Lütten Klein und Bus 45/49. Zum Schiff fährt ein Shuttlebus."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     6
+    ],
+    "ab": "09:25",
+    "an": "15:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "11:00",
+    "an": "18:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "11:00",
+    "an": "17:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "12:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "14:45",
+    "an": "21:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "22:30",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     5,
+     6
+    ],
+    "ab": "23:00",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "23:30",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "ab": "09:25",
+    "an": "15:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "12:00",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3,
+     4
+    ],
+    "ab": "14:45",
+    "an": "21:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4
+    ],
+    "ab": "23:55",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/rostock-trelleborg-tt-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/rostock_trelleborg_ferry.htm"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/rostock-trelleborg/"
+   },
+   {
+    "titel": "faehren-schweden.de",
+    "url": "https://www.faehren-schweden.de/rostock-trelleborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Aufgenommen sind nur Abfahrten mit belegter Ankunft. Weitere Abfahrten ohne Ankunft: Mo 15:30; Di 15:00; Fr 16:30, 23:45; Sa 07:30, 13:30, 23:00; So 23:00."
+ },
+ {
+  "id": "travemuende-trelleborg-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Travemünde",
+   "land": "DE",
+   "terminal": "Skandinavienkai, Hafenhaus (Zum Hafenplatz 1)",
+   "lat": 53.94007,
+   "lon": 10.85273,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Lübeck-Travemünde Skandinavienkai",
+    "lat": 53.95083,
+    "lon": 10.85402
+   },
+   "transferMin": 34,
+   "transferText": "Zu Fuss rund 2.8 km (34 Min.) oder 8 Min. mit dem Taxi; der Zubringerbus ab diesem Bahnhof ist eingestellt. Besser ab Lübeck Hbf/ZOB mit dem Bus (Linie 50 Mo–Sa, 34 So, rund 30 Min., abends nur bis etwa 21 Uhr) direkt zum Terminal."
+  },
+  "nach": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "TT-Line Check-in im Bahnhof, Kontinentplan 2",
+   "lat": 55.37171,
+   "lon": 13.15939,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Fusspassagiere checken direkt im Bahnhof Trelleborg C ein; Shuttlebus zum Schiff rund 45 Min. vor Abfahrt. Bahnhof von 02:00 bis 04:30 geschlossen."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2,
+     3
+    ],
+    "ab": "10:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "21:30",
+    "an": "08:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "22:00",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "22:00",
+    "an": "08:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "22:00",
+    "an": "09:15",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     5,
+     6
+    ],
+    "ab": "09:30",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "09:30",
+    "an": "19:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "10:15",
+    "an": "21:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "15:00",
+    "an": "22:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "15:30",
+    "an": "23:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "21:30",
+    "an": "06:15",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "22:00",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "22:00",
+    "an": "06:45",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "22:00",
+    "an": "09:15",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "22:30",
+    "an": "08:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 45,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/travemuende-trelleborg/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/travemunde_trelleborg_ferry.htm"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/travemuende-trelleborg/"
+   },
+   {
+    "titel": "faehren-schweden.de, Zeitfenster Januar bis Oktober 2027",
+    "url": "https://www.faehren-schweden.de/travemuende-trelleborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Die Zeitfenster Januar bis Oktober 2027 eines zweiten Portals passen dazu. Fusspassagiere fahren laut TT-Line nur, wenn Abfahrt oder Ankunft in Travemünde zwischen 6 und 24 Uhr liegt; die Abfahrten zwischen 01:00 und 03:00 fehlen darum. Nachts (20 bis 4 Uhr) ist Kabine oder Pullman-Sessel vorgeschrieben."
+ },
+ {
+  "id": "trelleborg-travemuende-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "TT-Line Check-in im Bahnhof, Kontinentplan 2",
+   "lat": 55.37171,
+   "lon": 13.15939,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Fusspassagiere checken direkt im Bahnhof Trelleborg C ein; Shuttlebus zum Schiff rund 45 Min. vor Abfahrt. Bahnhof von 02:00 bis 04:30 geschlossen."
+  },
+  "nach": {
+   "ort": "Travemünde",
+   "land": "DE",
+   "terminal": "Skandinavienkai, Hafenhaus (Zum Hafenplatz 1)",
+   "lat": 53.94007,
+   "lon": 10.85273,
+   "tz": "Europe/Berlin",
+   "bahnhof": {
+    "name": "Lübeck-Travemünde Skandinavienkai",
+    "lat": 53.95083,
+    "lon": 10.85402
+   },
+   "transferMin": 34,
+   "transferText": "Zu Fuss rund 2.8 km (34 Min.) oder 8 Min. mit dem Taxi; der Zubringerbus ab diesem Bahnhof ist eingestellt. Besser ab Lübeck Hbf/ZOB mit dem Bus (Linie 50 Mo–Sa, 34 So, rund 30 Min., abends nur bis etwa 21 Uhr) direkt zum Terminal."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     6
+    ],
+    "ab": "09:30",
+    "an": "20:15",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     3
+    ],
+    "ab": "10:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "15:30",
+    "an": "23:55",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "21:30",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2,
+     7
+    ],
+    "ab": "22:00",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     3,
+     6
+    ],
+    "ab": "22:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "06:30",
+    "an": "14:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     3,
+     5
+    ],
+    "ab": "09:30",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "09:30",
+    "an": "20:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "10:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "12:30",
+    "an": "21:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "22:00",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     3
+    ],
+    "ab": "22:00",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "22:00",
+    "an": "07:15",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "22:00",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "22:30",
+    "an": "07:15",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "23:45",
+    "an": "08:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 45,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/travemuende-trelleborg/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/travemunde_trelleborg_ferry.htm"
+   },
+   {
+    "titel": "skandinavienfahren.de",
+    "url": "https://skandinavienfahren.de/faehren/travemuende-trelleborg/"
+   },
+   {
+    "titel": "faehren-schweden.de, Zeitfenster Januar bis Oktober 2027",
+    "url": "https://www.faehren-schweden.de/travemuende-trelleborg/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Die Zeitfenster Januar bis Oktober 2027 eines zweiten Portals passen dazu. Fusspassagiere fahren laut TT-Line nur, wenn Abfahrt oder Ankunft in Travemünde zwischen 6 und 24 Uhr liegt; die Nachmittagsabfahrten (15:30 und 16:00) mit Ankunft nach Mitternacht fehlen darum. Nachts (20 bis 4 Uhr) ist Kabine oder Pullman-Sessel vorgeschrieben."
+ },
+ {
+  "id": "nynaeshamn-visby-gotland",
+  "reederei": "Destination Gotland",
+  "buchung": "https://www.destinationgotland.se/en/",
+  "von": {
+   "ort": "Nynäshamn",
+   "land": "SE",
+   "terminal": "Gotlandterminal, Nynäsvägen 2B",
+   "lat": 58.90472,
+   "lon": 17.95627,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Nynäshamn",
+    "lat": 58.90085,
+    "lon": 17.95087
+   },
+   "transferMin": null,
+   "transferText": "Rund 500 m Luftlinie vom Bahnhof; Gehzeit nicht belegt."
+  },
+  "nach": {
+   "ort": "Visby",
+   "land": "SE",
+   "terminal": "Färjeleden 14",
+   "lat": 57.63467,
+   "lon": 18.2794,
+   "tz": "Europe/Stockholm",
+   "bahnhof": null,
+   "transferMin": null,
+   "transferText": "Auf Gotland gibt es keinen Bahnhof."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "ab": "11:25",
+    "an": "15:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "11:30",
+    "an": "14:45",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     5,
+     6,
+     7
+    ],
+    "ab": "20:10",
+    "an": "23:25",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "20:45",
+    "an": "00:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": null,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/nynashamn_visby_ferry.htm"
+   },
+   {
+    "titel": "Trafikverket, neuer Fahrplan ab 01.02.2027",
+    "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/gotland/2026/2026-11/uppdaterad-tidtabell-for-farjetrafiken-till-och-fran-gotland-fran-den-1-februari-2027/"
+   },
+   {
+    "titel": "Destination Gotland, Terminals",
+    "url": "https://www.destinationgotland.se/en/all-about-the-trip/ferry-terminals/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Nur die Woche 28.12.2026–03.01.2027 ist belegt. Ab 01.02.2027 gilt ein neuer Fahrplan; davon sind nur die Abendankünfte in Visby bekannt (Mo/Di 00:30, Mi/Do 00:10), Abfahrtszeiten nicht belegt. Check-in-Schluss für Fusspassagiere nicht gefunden (öffnet mindestens 90 Min. vorher)."
+ },
+ {
+  "id": "visby-nynaeshamn-gotland",
+  "reederei": "Destination Gotland",
+  "buchung": "https://www.destinationgotland.se/en/",
+  "von": {
+   "ort": "Visby",
+   "land": "SE",
+   "terminal": "Färjeleden 14",
+   "lat": 57.63467,
+   "lon": 18.2794,
+   "tz": "Europe/Stockholm",
+   "bahnhof": null,
+   "transferMin": null,
+   "transferText": "Auf Gotland gibt es keinen Bahnhof."
+  },
+  "nach": {
+   "ort": "Nynäshamn",
+   "land": "SE",
+   "terminal": "Gotlandterminal, Nynäsvägen 2B",
+   "lat": 58.90472,
+   "lon": 17.95627,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Nynäshamn",
+    "lat": 58.90085,
+    "lon": 17.95087
+   },
+   "transferMin": null,
+   "transferText": "Rund 500 m Luftlinie vom Bahnhof; Gehzeit nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "07:15",
+    "an": "10:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     5,
+     7
+    ],
+    "ab": "16:00",
+    "an": "19:15",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "16:30",
+    "an": "19:45",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": null,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/nynashamn_visby_ferry.htm"
+   },
+   {
+    "titel": "Trafikverket, neuer Fahrplan ab 01.02.2027",
+    "url": "https://www.trafikverket.se/om-oss/nyheter/lansnyheter/gotland/2026/2026-11/uppdaterad-tidtabell-for-farjetrafiken-till-och-fran-gotland-fran-den-1-februari-2027/"
+   },
+   {
+    "titel": "Destination Gotland, Terminals",
+    "url": "https://www.destinationgotland.se/en/all-about-the-trip/ferry-terminals/"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Nur die Woche 28.12.2026–03.01.2027 ist belegt. Ab 01.02.2027 gilt ein neuer Fahrplan; davon sind nur die Abendankünfte in Visby bekannt (Mo/Di 00:30, Mi/Do 00:10), Abfahrtszeiten nicht belegt. Check-in-Schluss für Fusspassagiere nicht gefunden (öffnet mindestens 90 Min. vorher)."
+ },
+ {
+  "id": "gdansk-nynaeshamn-polsca",
+  "reederei": "POLSCA Baltic Ferries (Polferries, Unity Line)",
+  "buchung": "https://polferries.com/",
+  "von": {
+   "ort": "Gdańsk",
+   "land": "PL",
+   "terminal": "Terminal Westerplatte, ul. Sucharskiego 70",
+   "lat": 54.39994,
+   "lon": 18.6862,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Gdańsk Główny",
+    "lat": 54.35643,
+    "lon": 18.64419
+   },
+   "transferMin": 23,
+   "transferText": "Bus 106 oder 606 ab Gdańsk Główny, rund 23 Min. bis «Muzeum Westerplatte – Terminal Promowy»."
+  },
+  "nach": {
+   "ort": "Nynäshamn",
+   "land": "SE",
+   "terminal": "Hafen Norvik, Norvikvägen 26",
+   "lat": 58.93866,
+   "lon": 17.97378,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Nynäshamn",
+    "lat": 58.90085,
+    "lon": 17.95087
+   },
+   "transferMin": 15,
+   "transferText": "Gratis-Zubringer ab Bahnhof Nynäshamn, 10 bis 15 Min.; nur auf die Fährzeiten abgestimmt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-04"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": "2027-02-13"
+   },
+   {
+    "tage": [
+     2,
+     4,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-02-16",
+    "bis": "2027-02-27"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-03-01",
+    "bis": "2027-03-20"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-03-21",
+    "bis": "2027-03-25"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-03-30",
+    "bis": "2027-06-19"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-06-20",
+    "bis": "2027-08-28"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-08-30",
+    "bis": "2027-12-18"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-12-19",
+    "bis": "2027-12-21"
+   },
+   {
+    "tage": [
+     1,
+     2
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-12-27",
+    "bis": "2028-01-04"
+   },
+   {
+    "tage": [
+     1,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2028-01-05",
+    "bis": "2028-01-10"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Polferries, Fahrplan Gdańsk–Nynäshamn",
+    "url": "https://polferries.com/prices-i-timetable/ferries-to-sweden-timetable.html?code=gn"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/nynaeshamn-gdansk/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Tagesgenau aus dem Monatsraster der Reederei übernommen, darum viele kurze Zeiträume. Meist Mo–Sa, vom 15. bis 27.02.2027 nur jeden zweiten Tag, Mitte Juni bis Mitte August täglich. Kabine nicht vorgeschrieben. Anlegestelle in Schweden ist der Hafen Norvik."
+ },
+ {
+  "id": "nynaeshamn-gdansk-polsca",
+  "reederei": "POLSCA Baltic Ferries (Polferries, Unity Line)",
+  "buchung": "https://polferries.com/",
+  "von": {
+   "ort": "Nynäshamn",
+   "land": "SE",
+   "terminal": "Hafen Norvik, Norvikvägen 26",
+   "lat": 58.93866,
+   "lon": 17.97378,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Nynäshamn",
+    "lat": 58.90085,
+    "lon": 17.95087
+   },
+   "transferMin": 15,
+   "transferText": "Gratis-Zubringer ab Bahnhof Nynäshamn, 10 bis 15 Min.; nur auf die Fährzeiten abgestimmt."
+  },
+  "nach": {
+   "ort": "Gdańsk",
+   "land": "PL",
+   "terminal": "Terminal Westerplatte, ul. Sucharskiego 70",
+   "lat": 54.39994,
+   "lon": 18.6862,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Gdańsk Główny",
+    "lat": 54.35643,
+    "lon": 18.64419
+   },
+   "transferMin": 23,
+   "transferText": "Bus 106 oder 606 ab Gdańsk Główny, rund 23 Min. bis «Muzeum Westerplatte – Terminal Promowy»."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     2,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2026-12-29",
+    "bis": "2027-01-05"
+   },
+   {
+    "tage": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-01-06",
+    "bis": "2027-01-16"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-01-18",
+    "bis": "2027-02-15"
+   },
+   {
+    "tage": [
+     1,
+     3,
+     5
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-02-17",
+    "bis": "2027-03-01"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-03-02",
+    "bis": "2027-03-20"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-03-21",
+    "bis": "2027-03-26"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-03-31",
+    "bis": "2027-06-19"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-06-20",
+    "bis": "2027-08-28"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-08-30",
+    "bis": "2027-12-18"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     7
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-12-19",
+    "bis": "2027-12-22"
+   },
+   {
+    "tage": [
+     2,
+     3
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2027-12-28",
+    "bis": "2028-01-05"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     4,
+     5,
+     6
+    ],
+    "ab": "18:00",
+    "an": "12:00",
+    "anTag": 1,
+    "von": "2028-01-06",
+    "bis": "2028-01-11"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Polferries, Fahrplan Gdańsk–Nynäshamn",
+    "url": "https://polferries.com/prices-i-timetable/ferries-to-sweden-timetable.html?code=gn"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/nynaeshamn-gdansk/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Tagesgenau aus dem Monatsraster der Reederei übernommen, darum viele kurze Zeiträume. Meist Mo–Sa, vom 15. bis 27.02.2027 nur jeden zweiten Tag, Mitte Juni bis Mitte August täglich. Kabine nicht vorgeschrieben. Anlegestelle in Schweden ist der Hafen Norvik. Zubringer ab Bahnhof Nynäshamn um 16:45."
+ },
+ {
+  "id": "swinoujscie-ystad-polsca",
+  "reederei": "POLSCA Baltic Ferries (Polferries, Unity Line)",
+  "buchung": "https://polferries.com/",
+  "von": {
+   "ort": "Świnoujście",
+   "land": "PL",
+   "terminal": "Fährterminal, ul. Dworcowa 1",
+   "lat": 53.90487,
+   "lon": 14.26649,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Świnoujście",
+    "lat": 53.90444,
+    "lon": 14.26602
+   },
+   "transferMin": 5,
+   "transferText": "Das Terminal liegt direkt beim Bahnhof (bis rund 500 m zu Fuss)."
+  },
+  "nach": {
+   "ort": "Ystad",
+   "land": "SE",
+   "terminal": "Polenterminal, Bornholmsgatan 8D",
+   "lat": 55.4257,
+   "lon": 13.82993,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Ystad",
+    "lat": 55.4277,
+    "lon": 13.8271
+   },
+   "transferMin": 10,
+   "transferText": "Rund 10 Min. zu Fuss vom Bahnhof (660 m)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     7
+    ],
+    "ab": "12:00",
+    "an": "19:15",
+    "anTag": 0,
+    "von": "2026-12-27",
+    "bis": "2026-12-27"
+   },
+   {
+    "tage": [
+     2,
+     7
+    ],
+    "ab": "22:40",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2026-12-27",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "10:30",
+    "an": "17:15",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "16:00",
+    "an": "23:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2026-12-28"
+   },
+   {
+    "tage": [
+     1,
+     3
+    ],
+    "ab": "22:45",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "23:50",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2026-12-28"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "16:00",
+    "an": "23:15",
+    "anTag": 0,
+    "von": "2026-12-29",
+    "bis": "2026-12-29"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "23:50",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2026-12-29",
+    "bis": "2026-12-29"
+   },
+   {
+    "tage": [
+     5,
+     6,
+     7
+    ],
+    "ab": "11:00",
+    "an": "18:00",
+    "anTag": 0,
+    "von": "2027-01-02",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7
+    ],
+    "ab": "21:30",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2027-01-02",
+    "bis": "2027-01-09"
+   },
+   {
+    "tage": [
+     2,
+     5,
+     6
+    ],
+    "ab": "22:30",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-02",
+    "bis": "2027-01-08"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "19:00",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": "2027-01-04"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "10:30",
+    "an": "17:15",
+    "anTag": 0,
+    "von": "2027-01-07",
+    "bis": "2027-01-07"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "16:00",
+    "an": "23:15",
+    "anTag": 0,
+    "von": "2027-01-07",
+    "bis": "2027-01-07"
+   },
+   {
+    "tage": [
+     4,
+     6
+    ],
+    "ab": "22:45",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-07",
+    "bis": "2027-01-09"
+   },
+   {
+    "tage": [
+     1,
+     3,
+     4
+    ],
+    "ab": "23:50",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-07",
+    "bis": "2027-01-14"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "15:45",
+    "an": "23:00",
+    "anTag": 0,
+    "von": "2027-01-10",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "22:40",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-10",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     7
+    ],
+    "ab": "10:00",
+    "an": "17:00",
+    "anTag": 0,
+    "von": "2027-01-11",
+    "bis": "2027-12-12"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "12:00",
+    "an": "19:00",
+    "anTag": 0,
+    "von": "2027-01-11",
+    "bis": "2027-12-12"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "15:45",
+    "an": "23:15",
+    "anTag": 0,
+    "von": "2027-01-11",
+    "bis": "2027-01-11"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "22:35",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-12",
+    "bis": "2027-12-07"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "09:40",
+    "an": "17:00",
+    "anTag": 0,
+    "von": "2027-01-14",
+    "bis": "2027-12-09"
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "22:30",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-15",
+    "bis": "2027-12-10"
+   },
+   {
+    "tage": [
+     1,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "23:50",
+    "an": "07:30",
+    "anTag": 1,
+    "von": "2027-01-16",
+    "bis": "2027-12-12"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Polferries, Fahrplan Świnoujście–Ystad",
+    "url": "https://polferries.com/prices-i-timetable/ferries-to-sweden-timetable.html?code=sy"
+   },
+   {
+    "titel": "Unity Line, Fahrplan und Hinweise",
+    "url": "https://www.unityline.eu/timetable"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/swinoujscie-ystad/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Tagesgenau aus dem Monatsraster der Reederei übernommen, darum viele kurze Zeiträume. Regelfahrplan ab 12.01.2027, vorher Feiertagsfahrplan, kein Verkehr am 01.01. Abfahrten der Schiffe Jantar und Epsilon (nur mit Fahrzeug) fehlen. Kabine laut Portal nicht vorgeschrieben."
+ },
+ {
+  "id": "ystad-swinoujscie-polsca",
+  "reederei": "POLSCA Baltic Ferries (Polferries, Unity Line)",
+  "buchung": "https://polferries.com/",
+  "von": {
+   "ort": "Ystad",
+   "land": "SE",
+   "terminal": "Polenterminal, Bornholmsgatan 8D",
+   "lat": 55.4257,
+   "lon": 13.82993,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Ystad",
+    "lat": 55.4277,
+    "lon": 13.8271
+   },
+   "transferMin": 10,
+   "transferText": "Rund 10 Min. zu Fuss vom Bahnhof (660 m)."
+  },
+  "nach": {
+   "ort": "Świnoujście",
+   "land": "PL",
+   "terminal": "Fährterminal, ul. Dworcowa 1",
+   "lat": 53.90487,
+   "lon": 14.26649,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Świnoujście",
+    "lat": 53.90444,
+    "lon": 14.26602
+   },
+   "transferMin": 5,
+   "transferText": "Das Terminal liegt direkt beim Bahnhof (bis rund 500 m zu Fuss)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     6,
+     7
+    ],
+    "ab": "12:50",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2026-12-27",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "23:50",
+    "an": "06:15",
+    "anTag": 1,
+    "von": "2026-12-27",
+    "bis": "2026-12-27"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "22:45",
+    "an": "06:15",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     2,
+     3
+    ],
+    "ab": "02:45",
+    "an": "10:15",
+    "anTag": 0,
+    "von": "2026-12-29",
+    "bis": "2026-12-30"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "13:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2026-12-29",
+    "bis": "2026-12-29"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     7
+    ],
+    "ab": "10:00",
+    "an": "17:00",
+    "anTag": 0,
+    "von": "2026-12-30",
+    "bis": "2027-01-06"
+   },
+   {
+    "tage": [
+     5,
+     6,
+     7
+    ],
+    "ab": "21:50",
+    "an": "06:15",
+    "anTag": 1,
+    "von": "2027-01-02",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     2,
+     5
+    ],
+    "ab": "19:00",
+    "an": "02:00",
+    "anTag": 1,
+    "von": "2027-01-05",
+    "bis": "2027-01-08"
+   },
+   {
+    "tage": [
+     4,
+     6,
+     7
+    ],
+    "ab": "10:00",
+    "an": "17:00",
+    "anTag": 0,
+    "von": "2027-01-07",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "12:50",
+    "an": "19:30",
+    "anTag": 0,
+    "von": "2027-01-07",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "22:45",
+    "an": "06:15",
+    "anTag": 1,
+    "von": "2027-01-07",
+    "bis": "2027-01-07"
+   },
+   {
+    "tage": [
+     1,
+     5
+    ],
+    "ab": "02:45",
+    "an": "10:15",
+    "anTag": 0,
+    "von": "2027-01-08",
+    "bis": "2027-01-11"
+   },
+   {
+    "tage": [
+     1,
+     3,
+     4,
+     6,
+     7
+    ],
+    "ab": "13:00",
+    "an": "20:00",
+    "anTag": 0,
+    "von": "2027-01-11",
+    "bis": "2027-12-12"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     5,
+     7
+    ],
+    "ab": "21:10",
+    "an": "05:00",
+    "anTag": 1,
+    "von": "2027-01-11",
+    "bis": "2027-12-12"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ab": "23:00",
+    "an": "06:30",
+    "anTag": 1,
+    "von": "2027-01-11",
+    "bis": "2027-12-12"
+   },
+   {
+    "tage": [
+     2,
+     5
+    ],
+    "ab": "11:20",
+    "an": "19:00",
+    "anTag": 0,
+    "von": "2027-01-12",
+    "bis": "2027-12-10"
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "21:10",
+    "an": "04:30",
+    "anTag": 1,
+    "von": "2027-01-14",
+    "bis": "2027-12-09"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Polferries, Fahrplan Świnoujście–Ystad",
+    "url": "https://polferries.com/prices-i-timetable/ferries-to-sweden-timetable.html?code=sy"
+   },
+   {
+    "titel": "Unity Line, Fahrplan und Hinweise",
+    "url": "https://www.unityline.eu/timetable"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/swinoujscie-ystad/index.html"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Tagesgenau aus dem Monatsraster der Reederei übernommen, darum viele kurze Zeiträume. Regelfahrplan ab 12.01.2027, vorher Feiertagsfahrplan, kein Verkehr am 01.01. Abfahrten der Schiffe Jantar und Epsilon (nur mit Fahrzeug) fehlen. Kabine laut Portal nicht vorgeschrieben."
+ },
+ {
+  "id": "swinoujscie-trelleborg-polsca",
+  "reederei": "POLSCA Baltic Ferries (Polferries, Unity Line)",
+  "buchung": "https://polferries.com/",
+  "von": {
+   "ort": "Świnoujście",
+   "land": "PL",
+   "terminal": "Fährterminal, ul. Dworcowa 1",
+   "lat": 53.90487,
+   "lon": 14.26649,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Świnoujście",
+    "lat": 53.90444,
+    "lon": 14.26602
+   },
+   "transferMin": 5,
+   "transferText": "Das Terminal liegt direkt beim Bahnhof (bis rund 500 m zu Fuss)."
+  },
+  "nach": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "Polsca Terminal, Norra Nyhamnsgatan 1C",
+   "lat": 55.3734,
+   "lon": 13.14212,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": null,
+   "transferText": "Rund 1 km Luftlinie von Trelleborg C; Weg für Fusspassagiere nicht belegt."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     7
+    ],
+    "ab": "21:30",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2026-12-27",
+    "bis": "2026-12-27"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "21:30",
+    "an": "06:00",
+    "anTag": 1,
+    "von": "2027-01-10",
+    "bis": "2027-01-10"
+   },
+   {
+    "tage": [
+     1,
+     2,
+     3
+    ],
+    "ab": "02:30",
+    "an": "09:30",
+    "anTag": 0,
+    "von": "2027-01-12",
+    "bis": "2027-12-08"
+   },
+   {
+    "tage": [
+     5,
+     6
+    ],
+    "ab": "17:30",
+    "an": "00:30",
+    "anTag": 1,
+    "von": "2027-07-09",
+    "bis": "2027-08-28"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Polferries, Fahrplan Świnoujście–Trelleborg",
+    "url": "https://polferries.com/prices-i-timetable/ferries-to-sweden-timetable.html?code=st"
+   },
+   {
+    "titel": "Unity Line, Fahrplan und Hinweise",
+    "url": "https://www.unityline.eu/timetable"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/trelleborg-swinoujscie-polferries-unity-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/swinoujscie_trelleborg_ferry.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Tagesgenau aus dem Monatsraster der Reederei übernommen, darum viele kurze Zeiträume. Aufgenommen ist nur das Schiff Mazovia, denn Jantar und Epsilon nehmen keine Fusspassagiere mit. Unsicher: Direct Ferries führt auf dieser Strecke Fusspassagiere nur bei TT-Line, laut McFerry hat die Reederei aber einen Fussgängertarif."
+ },
+ {
+  "id": "trelleborg-swinoujscie-polsca",
+  "reederei": "POLSCA Baltic Ferries (Polferries, Unity Line)",
+  "buchung": "https://polferries.com/",
+  "von": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "Polsca Terminal, Norra Nyhamnsgatan 1C",
+   "lat": 55.3734,
+   "lon": 13.14212,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": null,
+   "transferText": "Rund 1 km Luftlinie von Trelleborg C; Weg für Fusspassagiere nicht belegt."
+  },
+  "nach": {
+   "ort": "Świnoujście",
+   "land": "PL",
+   "terminal": "Fährterminal, ul. Dworcowa 1",
+   "lat": 53.90487,
+   "lon": 14.26649,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Świnoujście",
+    "lat": 53.90444,
+    "lon": 14.26602
+   },
+   "transferMin": 5,
+   "transferText": "Das Terminal liegt direkt beim Bahnhof (bis rund 500 m zu Fuss)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1
+    ],
+    "ab": "10:00",
+    "an": "17:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2026-12-28"
+   },
+   {
+    "tage": [
+     1,
+     3
+    ],
+    "ab": "14:55",
+    "an": "22:30",
+    "anTag": 0,
+    "von": "2027-01-11",
+    "bis": "2027-12-08"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "14:55",
+    "an": "22:25",
+    "anTag": 0,
+    "von": "2027-01-12",
+    "bis": "2027-12-07"
+   },
+   {
+    "tage": [
+     6,
+     7
+    ],
+    "ab": "06:30",
+    "an": "13:30",
+    "anTag": 0,
+    "von": "2027-07-10",
+    "bis": "2027-08-29"
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 30,
+  "kabine": "freiwillig",
+  "quellen": [
+   {
+    "titel": "Polferries, Fahrplan Świnoujście–Trelleborg",
+    "url": "https://polferries.com/prices-i-timetable/ferries-to-sweden-timetable.html?code=st"
+   },
+   {
+    "titel": "Unity Line, Fahrplan und Hinweise",
+    "url": "https://www.unityline.eu/timetable"
+   },
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/trelleborg-swinoujscie-polferries-unity-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/swinoujscie_trelleborg_ferry.htm"
+   }
+  ],
+  "beleg": "reederei",
+  "bemerkung": "Tagesgenau aus dem Monatsraster der Reederei übernommen, darum viele kurze Zeiträume. Aufgenommen ist nur das Schiff Mazovia, denn Jantar und Epsilon nehmen keine Fusspassagiere mit. Unsicher: Direct Ferries führt auf dieser Strecke Fusspassagiere nur bei TT-Line, laut McFerry hat die Reederei aber einen Fussgängertarif."
+ },
+ {
+  "id": "swinoujscie-trelleborg-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Świnoujście",
+   "land": "PL",
+   "terminal": "Fährterminal, ul. Dworcowa 1",
+   "lat": 53.90487,
+   "lon": 14.26649,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Świnoujście",
+    "lat": 53.90444,
+    "lon": 14.26602
+   },
+   "transferMin": 5,
+   "transferText": "Das Terminal liegt direkt beim Bahnhof (bis rund 500 m zu Fuss)."
+  },
+  "nach": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "TT-Line Check-in im Bahnhof, Kontinentplan 2",
+   "lat": 55.37171,
+   "lon": 13.15939,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Fusspassagiere checken direkt im Bahnhof Trelleborg C ein; Shuttlebus zum Schiff rund 45 Min. vor Abfahrt. Bahnhof von 02:00 bis 04:30 geschlossen."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     1
+    ],
+    "ab": "01:00",
+    "an": "08:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "01:00",
+    "an": "08:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "01:00",
+    "an": "09:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "07:00",
+    "an": "14:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "08:30",
+    "an": "15:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "16:00",
+    "an": "22:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "00:30",
+    "an": "07:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "01:00",
+    "an": "08:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "01:00",
+    "an": "08:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "01:00",
+    "an": "09:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "06:30",
+    "an": "14:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "08:30",
+    "an": "15:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "14:00",
+    "an": "20:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5
+    ],
+    "ab": "15:00",
+    "an": "22:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "15:30",
+    "an": "22:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "16:00",
+    "an": "23:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "16:00",
+    "an": "22:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "18:05",
+    "an": "01:05",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/trelleborg-swinoujscie-tt-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/swinoujscie_trelleborg_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Kabinenregel nicht belegt."
+ },
+ {
+  "id": "trelleborg-swinoujscie-ttline",
+  "reederei": "TT-Line",
+  "buchung": "https://www.ttline.com/de/",
+  "von": {
+   "ort": "Trelleborg",
+   "land": "SE",
+   "terminal": "TT-Line Check-in im Bahnhof, Kontinentplan 2",
+   "lat": 55.37171,
+   "lon": 13.15939,
+   "tz": "Europe/Stockholm",
+   "bahnhof": {
+    "name": "Trelleborg C",
+    "lat": 55.37171,
+    "lon": 13.15939
+   },
+   "transferMin": 5,
+   "transferText": "Fusspassagiere checken direkt im Bahnhof Trelleborg C ein; Shuttlebus zum Schiff rund 45 Min. vor Abfahrt. Bahnhof von 02:00 bis 04:30 geschlossen."
+  },
+  "nach": {
+   "ort": "Świnoujście",
+   "land": "PL",
+   "terminal": "Fährterminal, ul. Dworcowa 1",
+   "lat": 53.90487,
+   "lon": 14.26649,
+   "tz": "Europe/Warsaw",
+   "bahnhof": {
+    "name": "Świnoujście",
+    "lat": 53.90444,
+    "lon": 14.26602
+   },
+   "transferMin": 5,
+   "transferText": "Das Terminal liegt direkt beim Bahnhof (bis rund 500 m zu Fuss)."
+  },
+  "abfahrten": [
+   {
+    "tage": [
+     7
+    ],
+    "ab": "07:30",
+    "an": "14:00",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "09:30",
+    "an": "16:30",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "15:00",
+    "an": "23:15",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "17:00",
+    "an": "23:10",
+    "anTag": 0,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "23:00",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2026-12-28",
+    "bis": "2027-01-03"
+   },
+   {
+    "tage": [
+     2
+    ],
+    "ab": "07:00",
+    "an": "13:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     5,
+     7
+    ],
+    "ab": "07:00",
+    "an": "14:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "07:30",
+    "an": "14:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     6
+    ],
+    "ab": "09:00",
+    "an": "16:30",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     3
+    ],
+    "ab": "09:30",
+    "an": "16:00",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     7
+    ],
+    "ab": "15:00",
+    "an": "23:15",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     2,
+     5
+    ],
+    "ab": "17:00",
+    "an": "23:10",
+    "anTag": 0,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     4
+    ],
+    "ab": "22:00",
+    "an": "05:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   },
+   {
+    "tage": [
+     1
+    ],
+    "ab": "23:55",
+    "an": "07:00",
+    "anTag": 1,
+    "von": "2027-01-04",
+    "bis": null
+   }
+  ],
+  "fusspassagiere": true,
+  "checkinMin": 60,
+  "kabine": "unbekannt",
+  "quellen": [
+   {
+    "titel": "McFerry Fahrplandatenbank",
+    "url": "https://www.mcferry.eu/strecken/schweden/trelleborg-swinoujscie-tt-line/index.html"
+   },
+   {
+    "titel": "Direct Ferries",
+    "url": "https://www.directferries.com/swinoujscie_trelleborg_ferry.htm"
+   }
+  ],
+  "beleg": "zweitquelle",
+  "bemerkung": "Bis 03.01.2027 Feiertagsfahrplan (Direct Ferries), danach: Muster aus einer Beispielwoche (ab 05.10.2026) einer Fahrplandatenbank; einzelne Tage 2027 können abweichen. Kabinenregel nicht belegt. Die Abfahrt Do 02:45 fehlt, weil der Bahnhof mit dem Check-in dann geschlossen ist."
+ }
+]
