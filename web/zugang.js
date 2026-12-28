@@ -3,6 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const el = (art, klasse, ...inhalt) => { const e = document.createElement(art); if (klasse) e.className = klasse; e.append(...inhalt); return e; };
 const knopf = (text, klasse, tun) => { const k = el('button', klasse, text); k.type = 'button'; k.addEventListener('click', tun); return k; };
+const zahl = (n) => n.toLocaleString('de-CH');
 const tagText = (ms) => new Date(ms).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
 
 async function ruf(methode, weg, inhalt) {
@@ -56,6 +57,22 @@ function zeigePersonen(personen) {
   }));
 }
 
+/** Wie viele Abfragen an Transitous gehen. Das Tool sperrt nichts, es zeigt nur, wann eine Nachricht an Transitous fällig ist. */
+function zeigeAbfragen({ tage, hoechster, richtwert }) {
+  const kurz = (tag) => new Date(`${tag}T12:00`).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.,', '');
+  const viel = hoechster.verbindungen > richtwert;
+  $('abfragenstand').className = `stand ${viel ? 'vielleicht' : 'offen'}`;
+  $('abfragenstand').textContent = viel ? `Am ${new Date(`${hoechster.tag}T12:00`).toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })} gingen ${zahl(hoechster.verbindungen)} Abfragen nach Verbindungen hinaus. Kommt das öfter vor, schreib Transitous.`
+    : `Alles im Rahmen. Erst ab rund ${zahl(richtwert)} Abfragen nach Verbindungen am Tag bittet Transitous um eine Nachricht.`;
+  $('abfragentage').replaceChildren(...[...tage].reverse().map((t, i) => {
+    const kopf = el('th', '', i ? kurz(t.tag) : 'Heute'); kopf.scope = 'row';
+    return el('tr', t.verbindungen > richtwert ? 'viel' : '', kopf, el('td', '', zahl(t.verbindungen)), el('td', '', zahl(t.uebrige)));
+  }));
+  const regeln = el('a', '', 'Regeln von Transitous'); Object.assign(regeln, { href: 'https://transitous.org/api/', target: '_blank', rel: 'noopener' });
+  $('abfragenmehr').replaceChildren('Eine Suche braucht meist 2 bis 6 Abfragen, mit Fähre bis etwa 18. Gezählt wird nur die Menge, nicht wer sucht. Gesperrt wird nichts. ', regeln);
+  $('abfragen').hidden = false;
+}
+
 $('einladen').addEventListener('submit', (e) => {
   e.preventDefault();
   mach(async () => {
@@ -78,6 +95,7 @@ mach(async () => {
     $('satz').textContent = 'Lade ein, wer «Ohne Flug» mitbenutzen darf. Jede Person sieht nur ihre eigenen Reisen.';
     $('einladen').hidden = false;
     zeigePersonen(r.personen);
+    zeigeAbfragen(r.abfragen);
   } else if (r.rolle === 'gast') {
     $('satz').textContent = `Du bist als ${r.name} angemeldet. Deine gemerkten Reisen siehst nur du.`;
     $('abmelden').hidden = false;

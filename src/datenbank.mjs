@@ -15,6 +15,7 @@ export function richteEin(sql) {
   sql.exec('CREATE TABLE IF NOT EXISTS passkey (id TEXT PRIMARY KEY, gast TEXT NOT NULL, schluessel TEXT NOT NULL, art INTEGER NOT NULL, zaehler INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS sitzung (summe TEXT PRIMARY KEY, gast TEXT NOT NULL, bis INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS verbraucht (zahl TEXT PRIMARY KEY, bis INTEGER NOT NULL)');
+  sql.exec('CREATE TABLE IF NOT EXISTS abfragen (tag TEXT PRIMARY KEY, verbindungen INTEGER NOT NULL, uebrige INTEGER NOT NULL)');
 }
 
 export const speicherInDatenbank = (sql) => ({
@@ -28,6 +29,15 @@ export const speicherInDatenbank = (sql) => ({
     if (b.byteLength > HOECHSTENS_BYTES) return;
     sql.exec('INSERT OR REPLACE INTO antwort (schluessel, bis, daten) VALUES (?, ?, ?)', schluessel, Date.now() + HALTBAR_MS, b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
   },
+});
+
+/** Zahlen je Tag, siehe zaehler.mjs. */
+export const zaehlerInDatenbank = (sql) => ({
+  zaehle(tag, { verbindungen, uebrige }, behalteAb) {
+    sql.exec('INSERT INTO abfragen (tag, verbindungen, uebrige) VALUES (?, ?, ?) ON CONFLICT (tag) DO UPDATE SET verbindungen = verbindungen + excluded.verbindungen, uebrige = uebrige + excluded.uebrige', tag, verbindungen, uebrige);
+    sql.exec('DELETE FROM abfragen WHERE tag < ?', behalteAb);
+  },
+  tage: () => sql.exec('SELECT tag, verbindungen, uebrige FROM abfragen ORDER BY tag').toArray().map((z) => ({ ...z })),
 });
 
 /** Jede angemeldete Person hat ihre eigene Liste. */

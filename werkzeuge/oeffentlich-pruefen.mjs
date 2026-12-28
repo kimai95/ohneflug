@@ -2,7 +2,7 @@
 // Aufruf: PORT=4394 WRANGLER=<Pfad zu wrangler> node werkzeuge/oeffentlich-pruefen.mjs
 // Mit «--luecke» prüft es nur, dass ohne vollständige Angaben nichts öffentlich wird.
 import assert from 'node:assert/strict';
-import { basis, beende, gast, haus, raeumeAuf, ruf, starte, suchen } from './dienst-starten.mjs';
+import { basis, beende, gast, haus, mass, raeumeAuf, ruf, starte, suchen } from './dienst-starten.mjs';
 import { staedteZu } from '../src/orte.mjs';
 
 const angaben = ['KONTAKT_NAME:Mara Muster', 'KONTAKT_ADRESSE:Beispielweg 1|3000 Bern', 'KONTAKT_MAIL:mara@example.org', 'QUELLCODE:https://code.example.org/x'];
@@ -53,13 +53,17 @@ async function pruefe() {
   const alsAnna = { cookie: herein.cookie.split(';')[0] };
   assert.equal((await ruf('GET', '/api/gemerkt', null, alsAnna)).daten.length, 1); // seine Reisen hängen an der Person, nicht an der Sitzung
   assert.equal((await ruf('GET', '/api/zugang', null, alsAnna)).daten.rolle, 'betreiber');
+  // Der Zähler zeigt dem Betreiber genau so viele Abfragen, wie beim Fahrplandienst angekommen sind
+  const { abfragen } = (await ruf('GET', '/api/zugang', null, alsAnna)).daten;
+  assert.equal(abfragen.tage.reduce((n, t) => n + t.verbindungen, 0), mass.abfragen);
+  assert.ok(mass.abfragen > 0 && abfragen.richtwert === 720);
   assert.equal((await gast('GET', '/api/gemerkt', null, alsAnna)).status, 401); // auf der Adresse für Gäste gilt sie nichts
   assert.equal((await ruf('POST', '/anmelden/abmelden', {}, alsAnna)).status, 200);
   assert.equal((await ruf('GET', '/api/gemerkt', null, alsAnna)).status, 401);
   // Gäste kommen weiterhin auf ihrer Adresse hinein, auf der Hauptadresse gilt ihre Anmeldung nichts
   const nochEine = (await ruf('POST', '/api/zugang', { name: 'Mara' }, anna)).daten.link.split('#')[1];
   const marke = { cookie: (await gast('POST', '/anmelden/ohne', { einladung: nochEine })).cookie };
-  assert.equal((await gast('GET', '/api/zugang', null, marke)).daten.name, 'Mara');
+  assert.deepEqual((await gast('GET', '/api/zugang', null, marke)).daten, { rolle: 'gast', name: 'Mara' }); // keine Zahlen für Gäste
   assert.equal((await ruf('GET', '/api/zugang', null, marke)).daten.rolle, 'besuch');
   // Bremse: viele Suchen in kurzer Zeit warten, die angemeldete Person nicht
   let zuViel = 0; for (let i = 0; i < 20; i += 1) zuViel += (await ruf('POST', '/api/suche', frage('07:00'))).status === 429;

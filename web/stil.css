@@ -443,6 +443,12 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
 .text h2 { margin: 28px 0 8px; font-size: var(--h3); }
 .text p + p { margin-top: 10px; }
 .text address { margin: 12px 0; font-style: normal; }
+#abfragenstand { position: relative; padding-left: 20px; }
+.zahlen { width: 100%; max-width: 30rem; margin: 12px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.zahlen :is(th, td) { padding: 9px 0 9px 12px; border-bottom: 1px solid var(--linie); text-align: right; font-weight: 400; vertical-align: bottom; }
+.zahlen :is(th, td):first-child { padding-left: 0; text-align: left; white-space: nowrap; }
+.zahlen thead th { font-size: .875rem; color: var(--leise); }
+.zahlen .viel td:nth-child(2) { font-weight: 700; color: var(--gelb); }
 .tueren { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .ablageort { margin: 4px 2px 12px; }
 

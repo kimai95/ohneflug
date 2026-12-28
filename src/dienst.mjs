@@ -2,11 +2,12 @@
 import { DurableObject } from 'cloudflare:workers';
 import { werIst } from './anmeldung.mjs';
 import { antworte, json, SCHUTZ } from './anwendung.mjs';
-import { richteEin, speicherInDatenbank, merklisteInDatenbank, meldeablageInDatenbank, zugangInDatenbank } from './datenbank.mjs';
+import { richteEin, speicherInDatenbank, merklisteInDatenbank, meldeablageInDatenbank, zaehlerInDatenbank, zugangInDatenbank } from './datenbank.mjs';
 import { kontaktAus, mitKontakt } from './kontakt.mjs';
 import { melderMit } from './melder.mjs';
 import { merklisteMit } from './merkliste.mjs';
 import { nimmSpeicher } from './speicher.mjs';
+import { abfragen, nimmZaehler } from './zaehler.mjs';
 import { antworteZugang, cookie, FRIST, markeAus, zugangMit } from './zugang.mjs';
 
 /** Es gibt genau ein Exemplar. So laufen auch bei zwei Suchen gleichzeitig die Abfragen beim Fahrplandienst nacheinander. */
@@ -15,6 +16,7 @@ export class Zugsuche extends DurableObject {
     super(ctx, env);
     richteEin(ctx.storage.sql);
     nimmSpeicher(speicherInDatenbank(ctx.storage.sql));
+    nimmZaehler(zaehlerInDatenbank(ctx.storage.sql));
     this.liste = (person) => merklisteMit(merklisteInDatenbank(ctx.storage.sql, person));
     this.zugang = zugangMit(zugangInDatenbank(ctx.storage.sql));
     this.melder = melderMit(meldeablageInDatenbank(ctx.storage.sql), { reisen: (person, heute) => this.liste(person).alle(heute), wecke: () => ctx.waitUntil(this.stelleWecker(Date.now() + 2000)) });
@@ -41,7 +43,7 @@ export class Zugsuche extends DurableObject {
   fetch(request) {
     const [person, rolle, name] = ['x-person', 'x-rolle', 'x-name'].map((k) => decodeURIComponent(request.headers.get(k) ?? '') || null);
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) return antworteZugang(request, { zugang: this.zugang, rolle, name, gasthaus: this.env.GASTHAUS });
+    if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) return antworteZugang(request, { zugang: this.zugang, rolle, name, gasthaus: this.env.GASTHAUS, abfragen });
     if (rolle === 'besuch') return antworte(request, { besuch: netz(request) });
     if (!person) return json({ fehler: 'Du bist nicht angemeldet. Lade die Seite neu.' }, 401);
     return antworte(request, { merkliste: this.liste(person), melder: this.melder, person });

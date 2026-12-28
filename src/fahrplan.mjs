@@ -1,9 +1,10 @@
 // Zugriff auf Transitous (MOTIS). Bedingungen: https://transitous.org/api/
 // Nicht kommerziell, Quellcode offen, Kontakt im User-Agent (ZUGSUCHE_KONTAKT). Ab 720 Abfragen pro Tag bittet der Dienst um Rücksprache.
-// Das Tool zählt und sperrt bewusst nicht. Ohne Anmeldung begrenzt der Dienst nur, wie viele Suchen gleichzeitig laufen (anwendung.mjs).
+// Das Tool zählt mit (zaehler.mjs) und sperrt bewusst nicht. Ohne Anmeldung begrenzt der Dienst nur, wie viele Suchen gleichzeitig laufen (anwendung.mjs).
 import { lies, schreibe, HALTBAR_MS } from './speicher.mjs';
 import { pruefeFilter, istAktiv, bahnarten, OHNE_SCHNELLZUG } from './filter.mjs';
 import { ortszeit, ortszeitNachUtc, datumPlus } from './zeit.mjs';
+import { zaehle } from './zaehler.mjs';
 
 const KEIN_FILTER = pruefeFilter();
 
@@ -23,7 +24,7 @@ function einreihen(arbeit) {
 }
 
 async function frage(url, frist = 30000) {
-  const holen = () => fetch(url, { headers: kopf, signal: AbortSignal.timeout(frist) });
+  const holen = () => { zaehle(url); return fetch(url, { headers: kopf, signal: AbortSignal.timeout(frist) }); };
   const antwort = await holen();
   if (antwort.status !== 429) return antwort;
   const sekunden = Math.min(Number(antwort.headers.get('retry-after')) || 2, 10);

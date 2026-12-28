@@ -172,7 +172,7 @@ export const markeAus = (request) => new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]{43
 const mitCookie = (daten, wert) => { const r = json(daten); r.headers.append('set-cookie', wert); return r; };
 
 /** Beantwortet /anmelden/… auf der Adresse für Gäste (offen für alle) und /api/zugang… */
-export async function antworteZugang(request, { zugang, rolle, name, gasthaus }) {
+export async function antworteZugang(request, { zugang, rolle, name, gasthaus, abfragen }) {
   const url = new URL(request.url);
   const weg = `${request.method} ${url.pathname}`;
   const ort = { host: url.hostname, origin: url.origin };
@@ -188,7 +188,7 @@ export async function antworteZugang(request, { zugang, rolle, name, gasthaus })
     if (request.method === 'POST' && offen) return mitCookie({ an: true }, cookie(await zugang[offen](await koerper(request, 10000), ort), 400 * 86400));
     if (weg === 'POST /anmelden/abmelden') { await zugang.meldeAb(markeAus(request)); return mitCookie({ an: false }, cookie('', 0)); }
 
-    if (weg === 'GET /api/zugang') return json(rolle === 'betreiber' ? { rolle, personen: zugang.personen() } : { rolle, name });
+    if (weg === 'GET /api/zugang') return json(rolle === 'betreiber' ? { rolle, personen: zugang.personen(), abfragen: abfragen() } : { rolle, name });
     if (url.pathname.startsWith('/api/zugang') && rolle !== 'betreiber') return json({ fehler: 'Das kann nur, wer dich eingeladen hat.' }, 403);
     const mitLink = ({ einladung, bis }) => json({ link: `${gasthaus}/anmelden#${einladung}`, bis, personen: zugang.personen() });
     if (weg === 'POST /api/zugang') return mitLink(await zugang.ladeEin((await koerper(request, 1000)).name));

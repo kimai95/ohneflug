@@ -77,6 +77,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `server.mjs`, `src/platte.mjs` | Eigener Rechner: Webserver, Ablage in Dateien |
 | `src/dienst.mjs`, `src/anmeldung.mjs`, `src/datenbank.mjs` | Cloudflare: Dienst, Anmeldung, Ablage in der Datenbank |
 | `src/speicher.mjs` | Antworten des Fahrplandiensts 24 Stunden behalten |
+| `src/zaehler.mjs` | Abfragen pro Tag zählen, 30 Tage lang. Nur Zahlen, keine Angaben zu Personen oder Suchen |
 | `src/merkliste.mjs` | Gemerkte Reisen, Verkaufsstand von heute, Kalendereintrag |
 | `src/wohin.mjs`, `web/wohin.js` | Karte «Wohin?»: Antwort lesen und verkleinern, Ziele nach Reisezeit ordnen |
 | `daten/ziele.txt`, `daten/ziele.json` | 217 Reiseziele mit Merkmalen und einem Satz, gebaut mit `node werkzeuge/ziele-bauen.mjs daten/ziele.txt` |
@@ -114,7 +115,7 @@ Transitous (https://transitous.org/api/) ist frei, aber mit Regeln:
 - Quellcode der ganzen Anwendung unter einer offenen Lizenz veröffentlichen
 - sichtbarer Link auf die Quellen, steht im Seitenfuss
 - Kontaktangabe im User-Agent: vor regelmässigem Gebrauch `ZUGSUCHE_KONTAKT` setzen (E-Mail oder Website)
-- bei mehr als 720 Verbindungsabfragen pro Tag vorher absprechen. Das Tool zählt und sperrt nicht. Eine Suche braucht 2 bis 6, mit Fähre oder Übernachtung bis etwa 18. Mit Rückfahrt ist es das Doppelte. Genau gleiche Suchen kosten 24 Stunden lang nichts, auch nach einem Neustart. «Wohin?» braucht eine Abfrage, der Reisetag je Zug eine pro Minute rund um Abfahrt und Ankunft, sonst alle fünf Minuten, und nur solange die Seite offen und sichtbar ist.
+- bei mehr als 720 Verbindungsabfragen pro Tag vorher absprechen. Das Tool zählt mit (`src/zaehler.mjs`) und zeigt dem Betreiber die Zahlen der letzten Tage unter «Zugang». Es sperrt nichts. Eine Suche braucht 2 bis 6, mit Fähre oder Übernachtung bis etwa 18. Mit Rückfahrt ist es das Doppelte. Genau gleiche Suchen kosten 24 Stunden lang nichts, auch nach einem Neustart. «Wohin?» braucht eine Abfrage, der Reisetag je Zug eine pro Minute rund um Abfahrt und Ankunft, sonst alle fünf Minuten, und nur solange die Seite offen und sichtbar ist.
 
 ## Lange Suchen
 
