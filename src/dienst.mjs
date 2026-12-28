@@ -19,8 +19,9 @@ export class Zugsuche extends DurableObject {
     nimmSpeicher(speicherInDatenbank(ctx.storage.sql));
     nimmZaehler(zaehlerInDatenbank(ctx.storage.sql));
     nimmGrenzen({ tag: env.BESUCH_TAG, stunde: env.BESUCH_STUNDE });
-    this.liste = (person) => merklisteMit(merklisteInDatenbank(ctx.storage.sql, person));
-    this.zugang = zugangMit(zugangInDatenbank(ctx.storage.sql));
+    this.liste = (person, wie) => merklisteMit(merklisteInDatenbank(ctx.storage.sql, person), wie);
+    this.zugang = zugangMit(zugangInDatenbank(ctx.storage.sql), { kontenProTag: istOeffentlich(env) ? Number(env.KONTEN_TAG) || 0 : 0 });
+    this.zugang.raeumeAuf(); // der Dienst schläft nach jeder Pause ein und kommt darum oft hier vorbei
     this.melder = melderMit(meldeablageInDatenbank(ctx.storage.sql), { reisen: (person, heute) => this.liste(person).alle(heute), wecke: () => ctx.waitUntil(this.stelleWecker(Date.now() + 2000)) });
   }
 
@@ -38,7 +39,7 @@ export class Zugsuche extends DurableObject {
     if (wieder) await this.stelleWecker(Math.max(wieder, Date.now() + 30e3));
   }
 
-  /** Wer gehört zu dieser Marke aus dem Cookie? { rolle: 'gast' oder 'betreiber', person, name } oder null */
+  /** Wer gehört zu dieser Marke aus dem Cookie? { rolle: 'gast', 'konto' oder 'betreiber', person, name } oder null */
   wer(marke) { return this.zugang.wer(marke); }
   /** Öffnet eine Sitzung für den Betreiber, der sich bei Cloudflare Access ausgewiesen hat. */
   betreiber(person) { return this.zugang.betreiber(person); }
@@ -47,9 +48,13 @@ export class Zugsuche extends DurableObject {
     vergiss();
     const [person, rolle, name] = ['x-person', 'x-rolle', 'x-name'].map((k) => decodeURIComponent(request.headers.get(k) ?? '') || null);
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) return antworteZugang(request, { zugang: this.zugang, rolle, name, gasthaus: this.env.GASTHAUS, abfragen: () => ({ ...abfragen(), grenzeBesuch: istOeffentlich(this.env) ? grenzeTag() : null }) });
+    if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) {
+      const offen = istOeffentlich(this.env); // dann gibt es nur noch eine Adresse für alle
+      return antworteZugang(request, { zugang: this.zugang, rolle, person, name, gasthaus: offen ? this.env.HAUPTHAUS : this.env.GASTHAUS, netz: netz(request), abfragen: () => ({ ...abfragen(), grenzeBesuch: offen ? grenzeTag() : null }) });
+    }
     if (rolle === 'besuch') return alsBesuch(netz(request), () => antworte(request, { besuch: netz(request) }));
     if (!person) return json({ fehler: 'Du bist nicht angemeldet. Lade die Seite neu.' }, 401);
+    if (rolle === 'konto') return alsBesuch(netz(request), () => antworte(request, { merkliste: this.liste(person, { begrenzt: true }), person, besuch: netz(request) }));
     return antworte(request, { merkliste: this.liste(person), melder: this.melder, person });
   }
 }
@@ -100,12 +105,16 @@ export default {
     // Aus einer Meldung aufs Handy: Die Reise soll nach der Anmeldung aufgehen
     const reise = /^\?(reise|gemerkt)=[0-9a-f]{16}$/.test(url.search) ? url.search : '';
 
-    // Eingeladene Personen: eigene Adresse, eigene Anmeldung (zugang.mjs)
+    const anmelden = async () => {
+      const { success } = await env.ANMELDEGRENZE.limit({ key: netz(request) });
+      return success ? weiter({ rolle: 'offen' }) : zuViel('Das waren viele Versuche. Warte eine Minute.');
+    };
+
+    // Eingeladene Personen: eigene Adresse, eigene Anmeldung (zugang.mjs). Ist die Hauptadresse öffentlich, melden sich alle dort an.
     if (env.GASTHAUS && url.host === new URL(env.GASTHAUS).host) {
-      if (url.pathname.startsWith('/anmelden/')) {
-        const { success } = await env.ANMELDEGRENZE.limit({ key: netz(request) });
-        return success ? weiter({ rolle: 'offen' }) : zuViel('Das waren viele Versuche. Warte eine Minute.');
-      }
+      // Eine Einladung steht hinter dem #. Der Browser nimmt diesen Teil beim Umleiten von selbst mit.
+      if (istOeffentlich(env)) return schnittstelle || request.method !== 'GET' ? json({ fehler: `Diese Adresse ist umgezogen: ${env.HAUPTHAUS}` }, 410) : umleiten(env.HAUPTHAUS + url.pathname + url.search);
+      if (url.pathname.startsWith('/anmelden/')) return anmelden();
       if (OFFEN.has(url.pathname) || PFLICHT.has(url.pathname)) return datei(request, env);
       const marke = markeAus(request);
       const gast = marke && await haus.wer(marke);
@@ -116,24 +125,24 @@ export default {
 
     // Ist die Hauptadresse öffentlich, schützt Cloudflare Access nur noch /betreiber, und wer sich dort ausweist, bekommt eine eigene Sitzung.
     if (istOeffentlich(env)) {
-      if (url.pathname === '/anmelden') return umleiten(`${env.GASTHAUS}/anmelden${reise}`);
       const ausgewiesen = async () => { try { return await werIst(request, env); } catch (e) { console.warn('Anmeldung abgewiesen', e.status ?? 500, e.message); return null; } };
       if (url.pathname === '/betreiber') {
         const person = await ausgewiesen();
         return person ? umleiten(`/${reise}`, { 'set-cookie': cookie(await haus.betreiber(person), FRIST.betreiber / 1000) }) : hinweis(401, 'Bitte anmelden', 'Diese Seite ist nur für den Betreiber. <a href="/">Zur Suche</a>');
       }
-      if (url.pathname === '/anmelden/abmelden') return weiter({ rolle: 'offen' });
+      if (url.pathname.startsWith('/anmelden/')) return anmelden();
       if (!schnittstelle) return datei(request, env);
       const marke = markeAus(request);
       const wer = marke && await haus.wer(marke);
-      if (wer?.rolle === 'betreiber') return weiter(wer);
+      if (wer && wer.rolle !== 'konto') return weiter(wer);
       // Solange Access noch vor der ganzen Adresse steht, weist sich der Betreiber bei jedem Aufruf aus
-      if (request.headers.has('cf-access-jwt-assertion') || (env.NUR_LOKAL === 'ja' && request.headers.has('x-test-person'))) { const person = await ausgewiesen(); if (person) return weiter({ person, rolle: 'betreiber' }); }
-      if (request.method === 'GET' && url.pathname === '/api/zugang') return json({ rolle: 'besuch', gasthaus: env.GASTHAUS });
-      const sucht = request.method === 'POST' && /^\/api\/(suche|wohin|geraet\/unterwegs)$/.test(url.pathname);
+      if (!wer && (request.headers.has('cf-access-jwt-assertion') || (env.NUR_LOKAL === 'ja' && request.headers.has('x-test-person')))) { const person = await ausgewiesen(); if (person) return weiter({ person, rolle: 'betreiber' }); }
+      if (!wer && request.method === 'GET' && url.pathname === '/api/zugang') return json({ rolle: 'besuch' });
+      // Ein Konto merkt sich Reisen. Beim Suchen gelten die gleichen Grenzen wie ohne Anmeldung.
+      const sucht = (request.method === 'POST' && /^\/api\/(suche|wohin|geraet\/unterwegs)$/.test(url.pathname)) || url.pathname.startsWith('/api/unterwegs/');
       const grenzen = await Promise.all([env.BESUCHSGRENZE, sucht && env.SUCHGRENZE].filter(Boolean).map((g) => g.limit({ key: netz(request) })));
       if (grenzen.some((g) => !g.success)) return zuViel('Das waren viele Anfragen in kurzer Zeit. Warte eine Minute.');
-      return weiter({ rolle: 'besuch' });
+      return weiter(wer || { rolle: 'besuch' });
     }
 
     let person;

@@ -58,7 +58,7 @@ test('Zähler: zählt, was wirklich hinausgeht, auch den zweiten Versuch, aber k
 });
 
 test('Zähler: Nur der Betreiber sieht die Zahlen', async () => {
-  const frage = (rolle) => antworteZugang(new Request('https://a.example.org/api/zugang'), { zugang: { personen: () => [] }, rolle, name: 'Mara', abfragen: () => 'Zahlen' }).then((r) => r.json());
+  const frage = (rolle) => antworteZugang(new Request('https://a.example.org/api/zugang'), { zugang: { personen: () => [], selbst: () => null }, rolle, name: 'Mara', abfragen: () => 'Zahlen' }).then((r) => r.json());
   assert.equal((await frage('betreiber')).abfragen, 'Zahlen');
   for (const rolle of ['gast', 'offen', 'besuch', null]) assert.equal((await frage(rolle)).abfragen, undefined);
 });

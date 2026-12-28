@@ -8,11 +8,11 @@ import { Andrang, starte, verwirf } from '../src/auftrag.mjs';
 import { richteEin, zugangInDatenbank } from '../src/datenbank.mjs';
 import { analysieren } from '../src/empfehlung.mjs';
 import { kontaktAus, mitKontakt } from '../src/kontakt.mjs';
-import { kennung, merklisteAus } from '../src/merkliste.mjs';
+import { kennung, merklisteAus, merklisteMit } from '../src/merkliste.mjs';
 import { staedteZu } from '../src/orte.mjs';
 import { ortszeit } from '../src/zeit.mjs';
 import { FRIST, zugangMit } from '../src/zugang.mjs';
-import { imBrowser } from '../web/ablage.js';
+import { imBrowser, zieheUm } from '../web/ablage.js';
 
 const [von, nach] = ['Zürich', 'Barcelona'].map((n) => staedteZu(n)[0]);
 const muster = JSON.parse(fs.readFileSync(new URL('./muster-zuerich-barcelona.json', import.meta.url)));
@@ -151,4 +151,59 @@ test('Betreiber: eigene Sitzung für 30 Tage, getrennt von den Gästen', async (
   assert.equal((await z.wer(gast)).rolle, 'gast');
   sql.exec('DELETE FROM gast');
   assert.equal(await z.wer(gast), null);
+});
+
+/** Ein Dienst und ein Browser, beide nur im Speicher. liste: die Reisen im Konto */
+function kontoWelt(t, { stoerung = () => null } = {}) {
+  const drin = new Map(); const im = new Map();
+  const liste = merklisteMit({ lies: () => [...drin.values()], setze: (e) => drin.set(e.id, e), entferne: (id) => drin.delete(id) }, { begrenzt: true });
+  t.mock.method(globalThis, 'fetch', async (weg, init = {}) => {
+    const kaputt = stoerung(weg, init); if (kaputt) throw kaputt;
+    return antworte(new Request(basis + weg, init), { merkliste: liste, person: 'konto:x', besuch: '192.0.2.9' });
+  });
+  return { drin, liste, browser: { getItem: (k) => im.get(k) ?? null, setItem: (k, w) => im.set(k, w), removeItem: (k) => im.delete(k) }, im };
+}
+
+test('Konto: Reisen aus dem Browser ziehen um, mit Preis und Merktag', async (t) => {
+  const w = kontoWelt(t);
+  const hier = imBrowser(w.browser);
+  const [a, b] = [reise(0), reise(1)];
+  const nr = a.verbindung.kaeufe[0].nr;
+  await hier.merke({ ...a, gemerktAm: '2026-12-01', preise: { [nr]: { betrag: 99, waehrung: 'CHF', am: '2026-12-01' } } }); await hier.merke(b);
+  assert.deepEqual(await zieheUm(w.browser), { umgezogen: 2, geblieben: 0, grund: '' });
+  assert.equal(w.im.size, 0);
+  const da = w.drin.get(kennung(a.verbindung, reisende));
+  assert.deepEqual([w.drin.size, da.gemerktAm, da.preise[nr].betrag], [2, '2026-12-01', 99]);
+  // Ist die Reise schon im Konto, gilt ihr Preis dort
+  await hier.merke({ ...a, preise: { [nr]: { betrag: 1, waehrung: 'CHF', am: '2026-12-02' } } });
+  assert.equal((await zieheUm(w.browser)).umgezogen, 1);
+  assert.equal(w.drin.get(da.id).preise[nr].betrag, 99);
+  assert.deepEqual(await zieheUm(w.browser), { umgezogen: 0, geblieben: 0, grund: '' });
+});
+
+test('Konto: Was keinen Platz hat oder nicht ankommt, bleibt im Browser', async (t) => {
+  let weg = false;
+  const w = kontoWelt(t, { stoerung: (pfad, { method }) => (weg && pfad === '/api/gemerkt' && method === 'POST' ? new TypeError('weg') : null) });
+  const hier = imBrowser(w.browser);
+  await hier.merke(reise(0));
+  weg = true;
+  assert.deepEqual(await zieheUm(w.browser), { umgezogen: 0, geblieben: 1, grund: 'Die Verbindung ist abgebrochen.' });
+  assert.equal((await hier.alle()).length, 1);
+  weg = false;
+  for (let i = 0; i < 30; i += 1) w.liste.merke({ ...reise(1), frage: { ...reise(1).frage, reisende: { ohne: i + 1 } } }, heute);
+  const voll = await zieheUm(w.browser);
+  assert.equal(voll.geblieben, 1);
+  assert.match(voll.grund, /Mehr als 30 Reisen/);
+  assert.equal((await hier.alle()).length, 1);
+  w.liste.merke({ ...reise(1), frage: { ...reise(1).frage, reisende: { ohne: 1 } } }, heute); // eine schon gemerkte darf sich ändern
+  assert.throws(() => w.liste.merke({ ...reise(0), verbindung: { ...reise(0).verbindung, ballast: 'x'.repeat(70000) } }, heute), /nicht merken/);
+});
+
+test('Konto: Meldungen und stummgeschaltete Reisen gibt es nur für Eingeladene', async (t) => {
+  const { liste } = kontoWelt(t);
+  const id = liste.merke(reise(0), heute)[0].id;
+  for (const [m, weg, i] of [['GET', '/api/meldungen'], ['POST', '/api/meldungen', {}], ['POST', '/api/meldungen/probe', {}], ['PUT', `/api/gemerkt/${id}/meldungen`, { an: false }]]) {
+    assert.equal((await fetch(weg, { method: m, headers: { 'content-type': 'application/json' }, body: i && JSON.stringify(i) })).status, 403, `${m} ${weg}`);
+  }
+  assert.equal((await (await fetch('/api/gemerkt')).json()).length, 1);
 });

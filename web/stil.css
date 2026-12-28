@@ -433,6 +433,7 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
 .tuer .textknopf { display: block; margin: 8px auto 0; }
 .tuer .klein { margin-top: 10px; text-align: center; text-wrap: balance; }
 .tuer .klein .nebenknopf { display: flex; margin-top: 10px; font-size: 1rem; }
+.tuer a.textknopf { display: flex; align-items: center; justify-content: center; }
 .tuer .textknopf + .klein { margin-top: 2px; }
 .einladen, #abmelden { margin-top: 18px; }
 .einladung-link { margin-top: 10px; padding: 10px 14px; border-radius: var(--rad3); background: var(--mulde); font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; user-select: all; }
@@ -451,6 +452,8 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
 .zahlen .viel td:nth-child(2) { font-weight: 700; color: var(--gelb); }
 .tueren { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .ablageort { margin: 4px 2px 12px; }
+.ablageort + .nebenknopf { display: flex; margin: -2px 0 12px; }
+#sicher, #nachsatz { margin-top: 14px; }
 
 @media (hover: hover) {
   .beispiel:hover, .zielkarte:hover { border-color: var(--akzent); }

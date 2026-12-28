@@ -11,5 +11,5 @@
     { "name": "BESUCHSGRENZE", "namespace_id": "4392", "simple": { "limit": 300, "period": 60 } },
     { "name": "SUCHGRENZE", "namespace_id": "4393", "simple": { "limit": 15, "period": 60 } }
   ],
-  "vars": { "NUR_LOKAL": "ja", "GASTHAUS": "http://localhost:4393", "ZUGSUCHE_API": "http://127.0.0.1:4999" }
+  "vars": { "NUR_LOKAL": "ja", "HAUPTHAUS": "http://127.0.0.1:4393", "GASTHAUS": "http://localhost:4393", "KONTEN_TAG": "50", "ZUGSUCHE_API": "http://127.0.0.1:4999" }
 }

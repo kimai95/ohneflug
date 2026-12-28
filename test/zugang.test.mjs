@@ -9,12 +9,12 @@ const origin = 'https://mit.example.org';
 const ort = { origin, host: 'mit.example.org' };
 const TAG = 86400e3;
 
-function neu() {
+function neu(kontenProTag = 0) {
   const db = new DatabaseSync(':memory:');
   const sql = { exec: (frage, ...werte) => { const zeilen = db.prepare(frage).all(...werte); return { toArray: () => zeilen, one: () => zeilen[0], [Symbol.iterator]: () => zeilen[Symbol.iterator]() }; } };
   richteEin(sql);
   const uhr = { jetzt: Date.parse('2027-01-01T08:00:00Z') };
-  return { sql, uhr, zugang: zugangMit(zugangInDatenbank(sql), { jetzt: () => uhr.jetzt }) };
+  return { sql, uhr, zugang: zugangMit(zugangInDatenbank(sql), { jetzt: () => uhr.jetzt, kontenProTag }) };
 }
 const eingerichtet = async (z, geraet = neuerPasskey(origin)) => {
   const { einladung } = await z.ladeEin('Mara');
@@ -83,7 +83,7 @@ test('Zugang: ein kopierter Schlüssel fällt am Zähler auf', async () => {
   const { zugang: z } = neu();
   const geraet = neuerPasskey(origin, { zaehler: 5 });
   await eingerichtet(z, geraet);
-  await weist(z.meldeAn(geraet.anmelden(await z.aufgabe()), ort), /neue Einladung/);
+  await weist(z.meldeAn(geraet.anmelden(await z.aufgabe()), ort), /anderen Gerät/);
   geraet.setzeZaehler(6);
   await z.meldeAn(geraet.anmelden(await z.aufgabe()), ort);
 });
@@ -163,4 +163,97 @@ test('Zugang: Schnittstelle', async () => {
   assert.equal((await ruf('POST', '/anmelden/ohne', { einladung })).status, 410);
   assert.match((await ruf('POST', '/anmelden/abmelden', {})).cookie, /^__Host-ohneflug=; .*Max-Age=0/);
   assert.equal((await ruf('GET', '/anmelden/aufgabe')).status, 404);
+});
+
+let netz = 0;
+const konto = async (z, geraet = neuerPasskey(origin), woher = `192.0.2.${netz += 1}`) => ({ geraet, marke: await z.legeAn(geraet.einrichten(await z.aufgabe()), ort, woher) });
+
+test('Konto: selbst einrichten, anmelden, löschen, ohne Namen', async () => {
+  for (const art of [-7, -257]) {
+    const { zugang: z, sql } = neu(10);
+    const { geraet, marke } = await konto(z, neuerPasskey(origin, { art }));
+    const wer = await z.wer(marke);
+    assert.deepEqual({ ...wer, person: '' }, { rolle: 'konto', person: '', name: '' });
+    assert.match(wer.person, /^konto:[\w-]{16}$/);
+    assert.equal((await z.wer(await z.meldeAn(geraet.anmelden(await z.aufgabe()), ort))).person, wer.person);
+    assert.deepEqual(z.personen(), []); // der Betreiber sieht nur die Zahl
+    assert.deepEqual(z.konten(), { alle: 1, neu: 1 });
+    await weist(konto(z, geraet), /schon eingerichtet/);
+    sql.exec("INSERT INTO reise (person, id, eintrag) VALUES (?, 'a', '{}')", wer.person);
+    z.entferne(wer.person);
+    assert.equal(await z.wer(marke), null);
+    for (const t of ['konto', 'passkey', 'sitzung', 'reise']) assert.deepEqual(sql.exec(`SELECT * FROM ${t}`).toArray(), [], t);
+  }
+});
+
+test('Konto: prüft das Gerät so streng wie bei einer Einladung', async () => {
+  const { zugang: z } = neu(10);
+  const g = neuerPasskey(origin);
+  const mit = async (dazu, wie) => z.legeAn({ ...g.einrichten(await z.aufgabe(), wie), ...dazu }, ort, '192.0.2.200');
+  await weist(mit({}, { von: 'https://boese.example' }), /anderen Seite/);
+  await weist(mit({}, { flaggen: 0x41 }), /nicht erkannt/);
+  await weist(mit({ schluessel: 'AAAA' }), /kann das leider nicht/);
+  await weist(mit({ schluessel: { x: 1 } }), /kann das leider nicht/);
+  await weist(mit({ art: 'constructor' }), /kann das leider nicht/);
+  const einmal = g.einrichten(await z.aufgabe());
+  await z.legeAn(einmal, ort, '192.0.2.201');
+  await weist(z.legeAn(einmal, ort, '192.0.2.201'), /nochmals/); // die gleiche Antwort gilt nicht zweimal
+  assert.equal(z.konten().alle, 1);
+});
+
+test('Konto: Grenzen am Tag und je Anschluss, 0 schaltet es aus', async () => {
+  const { zugang: z, uhr } = neu(3);
+  for (let i = 0; i < 3; i += 1) { assert.deepEqual(z.selbst(), { voll: false }); await konto(z); }
+  assert.deepEqual(z.selbst(), { voll: true });
+  await weist(konto(z), /morgen wieder/);
+  uhr.jetzt += TAG + 1000;
+  await konto(z);
+  const { zugang: viel } = neu(100);
+  for (let i = 0; i < 5; i += 1) await konto(viel, undefined, '198.51.100.7');
+  await weist(konto(viel, undefined, '198.51.100.7'), /morgen wieder/);
+  await konto(viel, undefined, '198.51.100.8');
+  assert.equal(neu(0).zugang.selbst(), null);
+});
+
+test('Konto: ein Jahr ohne Benutzung, dann ist es samt Reisen weg', async () => {
+  const { zugang: z, uhr, sql } = neu(10);
+  const alt = await konto(z); const benutzt = await konto(z);
+  const { person } = await z.wer(benutzt.marke);
+  const mara = await eingerichtet(z);
+  sql.exec("INSERT INTO reise (person, id, eintrag) VALUES (?, 'a', '{}')", (await z.wer(alt.marke)).person);
+  for (let i = 0; i < 4; i += 1) { uhr.jetzt += 80 * TAG; assert.ok(await z.wer(benutzt.marke)); } // jeder Besuch zählt
+  z.raeumeAuf();
+  assert.equal(z.konten().alle, 2);
+  uhr.jetzt += 46 * TAG;
+  z.raeumeAuf();
+  assert.deepEqual(sql.exec('SELECT id FROM konto').toArray().map((k) => k.id), [person]);
+  assert.deepEqual(sql.exec('SELECT * FROM reise').toArray(), []);
+  await weist(z.meldeAn(alt.geraet.anmelden(await z.aufgabe()), ort), /nicht bekannt/);
+  assert.ok(await z.meldeAn(mara.geraet.anmelden(await z.aufgabe()), ort)); // Eingeladene bleiben
+  // Eine Anmeldung zählt auch als Benutzung
+  uhr.jetzt += 300 * TAG;
+  await z.meldeAn(benutzt.geraet.anmelden(await z.aufgabe()), ort);
+  uhr.jetzt += 300 * TAG;
+  z.raeumeAuf();
+  assert.equal(z.konten().alle, 1);
+});
+
+test('Konto: Schnittstelle zum Einrichten und Löschen', async () => {
+  const ruf = async (z, methode, weg, inhalt, dazu = {}) => {
+    const r = await antworteZugang(new Request(origin + weg, { method: methode, headers: { 'content-type': 'application/json' }, body: inhalt && JSON.stringify(inhalt) }), { zugang: z, rolle: 'offen', gasthaus: origin, abfragen: () => null, netz: '203.0.113.9', ...dazu });
+    return { status: r.status, cookie: r.headers.get('set-cookie'), daten: await r.json() };
+  };
+  const { zugang: zu } = neu(0);
+  assert.equal((await ruf(zu, 'POST', '/anmelden/aufgabe', {})).daten.selbst, undefined);
+  assert.equal((await ruf(zu, 'POST', '/anmelden/neu', neuerPasskey(origin).einrichten(await zu.aufgabe()))).status, 404);
+  assert.equal((await ruf(zu, 'GET', '/api/zugang', null, { rolle: 'betreiber' })).daten.konten, undefined);
+  const { zugang: z } = neu(5);
+  const drin = await ruf(z, 'POST', '/anmelden/neu', neuerPasskey(origin).einrichten(await z.aufgabe()));
+  const { person } = await z.wer(/=([\w-]{43});/.exec(drin.cookie)[1]);
+  assert.deepEqual((await ruf(z, 'GET', '/api/zugang', null, { rolle: 'betreiber' })).daten.konten, { alle: 1, neu: 1 });
+  for (const rolle of ['offen', 'besuch', 'betreiber', null]) assert.notEqual((await ruf(z, 'DELETE', '/api/zugang', null, { rolle, person })).status, 200, `${rolle}`);
+  assert.equal((await ruf(z, 'DELETE', `/api/zugang/${person}`, null, { rolle: 'konto', person: 'konto:aaaaaaaaaaaaaaaa' })).status, 403); // niemand löscht andere
+  assert.equal(z.konten().alle, 1);
+  assert.match((await ruf(z, 'DELETE', '/api/zugang', null, { rolle: 'konto', person })).cookie, /Max-Age=0/);
+  assert.equal(z.konten().alle, 0);
 });

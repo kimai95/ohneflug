@@ -11,6 +11,7 @@ export function richteEin(sql) {
   sql.exec('CREATE TABLE IF NOT EXISTS gemeldet (person TEXT NOT NULL, id TEXT NOT NULL, stand TEXT NOT NULL, PRIMARY KEY (person, id))');
   sql.exec('CREATE TABLE IF NOT EXISTS eigenes (name TEXT PRIMARY KEY, wert TEXT NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS gast (id TEXT PRIMARY KEY, name TEXT NOT NULL, seit INTEGER NOT NULL)');
+  sql.exec('CREATE TABLE IF NOT EXISTS konto (id TEXT PRIMARY KEY, seit INTEGER NOT NULL, zuletzt INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS einladung (summe TEXT PRIMARY KEY, gast TEXT NOT NULL, bis INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS passkey (id TEXT PRIMARY KEY, gast TEXT NOT NULL, schluessel TEXT NOT NULL, art INTEGER NOT NULL, zaehler INTEGER NOT NULL)');
   sql.exec('CREATE TABLE IF NOT EXISTS sitzung (summe TEXT PRIMARY KEY, gast TEXT NOT NULL, bis INTEGER NOT NULL)');
@@ -60,7 +61,7 @@ export const meldeablageInDatenbank = (sql) => ({
   raeume: (person, ids) => { for (const { id } of sql.exec('SELECT id FROM gemeldet WHERE person = ?', person).toArray()) if (!ids.includes(id)) sql.exec('DELETE FROM gemeldet WHERE person = ? AND id = ?', person, id); },
 });
 
-/** Eingeladene Personen, siehe zugang.mjs. Wer entfernt wird, verliert auch seine Reisen und Meldungen. */
+/** Eingeladene Personen und selbst eingerichtete Konten, siehe zugang.mjs. Wer entfernt wird, verliert auch seine Reisen und Meldungen. */
 export function zugangInDatenbank(sql) {
   const eine = (frage, ...werte) => sql.exec(frage, ...werte).toArray()[0] ?? null;
   return {
@@ -69,11 +70,16 @@ export function zugangInDatenbank(sql) {
     verbrauche: (zahl, bis, jetzt) => { sql.exec('DELETE FROM verbraucht WHERE bis <= ?', jetzt); return Boolean(eine('INSERT OR IGNORE INTO verbraucht (zahl, bis) VALUES (?, ?) RETURNING zahl', zahl, bis)); },
     setzeGast: (id, name, seit) => { sql.exec('INSERT INTO gast (id, name, seit) VALUES (?, ?, ?)', id, name, seit); },
     personen: (jetzt) => sql.exec('SELECT id, name, (SELECT COUNT(*) FROM passkey WHERE gast = gast.id) AS geraete, (SELECT COUNT(*) FROM sitzung WHERE gast = gast.id AND bis > ?) AS offen, (SELECT MAX(bis) FROM einladung WHERE gast = gast.id AND bis > ?) AS eingeladen FROM gast ORDER BY seit', jetzt, jetzt).toArray().map((p) => ({ ...p })),
-    entferneGast: (id) => {
+    entferne: (id) => {
       for (const tafel of ['einladung', 'passkey', 'sitzung']) sql.exec(`DELETE FROM ${tafel} WHERE gast = ?`, id);
       for (const tafel of ['reise', 'geraet', 'gemeldet']) sql.exec(`DELETE FROM ${tafel} WHERE person = ?`, id);
-      sql.exec('DELETE FROM gast WHERE id = ?', id);
+      for (const tafel of ['gast', 'konto']) sql.exec(`DELETE FROM ${tafel} WHERE id = ?`, id);
     },
+    setzeKonto: (id, seit) => { sql.exec('INSERT INTO konto (id, seit, zuletzt) VALUES (?, ?, ?)', id, seit, seit); },
+    benutzt: (id, jetzt) => { sql.exec('UPDATE konto SET zuletzt = ? WHERE id = ?', jetzt, id); },
+    /** Zahl aller Konten und jener, die nach diesem Zeitpunkt entstanden sind. */
+    konten: (nach) => ({ ...eine('SELECT COUNT(*) AS alle, COALESCE(SUM(seit > ?), 0) AS neu FROM konto', nach) }),
+    ungenutzt: (vor) => sql.exec('SELECT id FROM konto WHERE zuletzt < ?', vor).toArray().map((z) => z.id),
     setzeEinladung: (summe, gast, bis) => { sql.exec('DELETE FROM einladung WHERE gast = ?', gast); sql.exec('INSERT INTO einladung (summe, gast, bis) VALUES (?, ?, ?)', summe, gast, bis); },
     einladung: (summe, jetzt) => { const z = eine('SELECT g.id, g.name FROM einladung e JOIN gast g ON g.id = e.gast WHERE e.summe = ? AND e.bis > ?', summe, jetzt); return z && { ...z }; },
     nimmEinladung: (summe, jetzt) => Boolean(eine('DELETE FROM einladung WHERE summe = ? AND bis > ? RETURNING gast', summe, jetzt)),
@@ -81,7 +87,7 @@ export function zugangInDatenbank(sql) {
     setzePasskey: (p) => { sql.exec('INSERT INTO passkey (id, gast, schluessel, art, zaehler) VALUES (?, ?, ?, ?, ?)', p.id, p.gast, p.schluessel, p.art, p.zaehler); },
     setzeZaehler: (id, zaehler) => Boolean(eine('UPDATE passkey SET zaehler = ? WHERE id = ? RETURNING id', zaehler, id)),
     setzeSitzung: (summe, gast, bis, jetzt) => { sql.exec('DELETE FROM sitzung WHERE bis <= ?', jetzt); sql.exec('INSERT INTO sitzung (summe, gast, bis) VALUES (?, ?, ?)', summe, gast, bis); },
-    sitzung: (summe, jetzt) => eine('SELECT s.gast, s.bis, g.name FROM sitzung s LEFT JOIN gast g ON g.id = s.gast WHERE s.summe = ? AND s.bis > ?', summe, jetzt),
+    sitzung: (summe, jetzt) => eine('SELECT s.gast, s.bis, g.name, k.id AS konto FROM sitzung s LEFT JOIN gast g ON g.id = s.gast LEFT JOIN konto k ON k.id = s.gast WHERE s.summe = ? AND s.bis > ?', summe, jetzt),
     verlaengere: (summe, bis) => { sql.exec('UPDATE sitzung SET bis = ? WHERE summe = ?', bis, summe); },
     schliesse: (summe) => { sql.exec('DELETE FROM sitzung WHERE summe = ?', summe); },
   };

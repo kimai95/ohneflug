@@ -42,10 +42,11 @@ async function nachfrage(a) {
 const kalender = (eintrag) => new Response(eintrag.inhalt, { headers: { ...SCHUTZ, 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': `attachment; filename="verkaufsstart.ics"; filename*=UTF-8''${encodeURIComponent(eintrag.name)}` } });
 
 /**
- * Beantwortet /api/…. merkliste: die Liste der Person, siehe merklisteMit. melder: siehe melderMit.
- * besuch: ohne Anmeldung, dann steht hier das Netz, aus dem die Anfrage kommt. Der Dienst speichert nichts zur Person, die Reisen liegen im Browser und kommen mit der Anfrage.
+ * Beantwortet /api/…. merkliste: die Liste der Person, siehe merklisteMit. melder: siehe melderMit, fehlt bei einem selbst eingerichteten Konto.
+ * besuch: ohne Einladung, dann steht hier das Netz, aus dem die Anfrage kommt, und es gelten die Grenzen für Besuche.
+ * Ohne merkliste speichert der Dienst nichts zur Person: Die Reisen liegen im Browser und kommen mit der Anfrage.
  */
-export async function antworte(request, { merkliste, melder, person, besuch = null }) {
+export async function antworte(request, { merkliste = null, melder = null, person, besuch = null }) {
   const grenze = besuch && { ...GRENZE, wer: besuch };
   const art = (was) => (besuch ? `${was} ${besuch}` : was); // eigene Aufträge je Anschluss: Wird einer gebremst, trifft es niemand anderen
   const url = new URL(request.url);
@@ -81,9 +82,10 @@ export async function antworte(request, { merkliste, melder, person, besuch = nu
       if (zug !== null && !e.verbindung.zuege[zug]) return json({ fehler: 'Diesen Zug gibt es in der Reise nicht.' }, 400);
       return json(zug === null ? await reisetag(e) : await planB(e, zug));
     }
-    if (besuch) return json({ fehler: 'Dafür brauchst du einen Zugang.' }, 401);
+    if (!merkliste) return json({ fehler: 'Dafür brauchst du einen Zugang.' }, 401);
+    if (!melder && /^\/api\/(meldungen|gemerkt\/[0-9a-f]{16}\/meldungen$)/.test(url.pathname)) return json({ fehler: 'Meldungen aufs Handy gibt es nur mit einer Einladung.' }, 403);
     if (weg === 'GET /api/gemerkt') return json(merkliste.alle(heute()));
-    if (weg === 'POST /api/gemerkt') { const liste = merkliste.merke(await koerper(request, 500000), heute()); melder.wecke(); return json(liste); }
+    if (weg === 'POST /api/gemerkt') { const liste = merkliste.merke(await koerper(request, 500000), heute()); melder?.wecke(); return json(liste); }
     const [, laut] = /^PUT \/api\/gemerkt\/([0-9a-f]{16})\/meldungen$/.exec(weg) ?? [];
     if (laut) { const liste = merkliste.setzeStumm(laut, (await koerper(request, 100)).an === false, heute()); melder.wecke(); return json(liste); }
     if (weg === 'GET /api/meldungen') return json({ schluessel: await melder.schluessel() });

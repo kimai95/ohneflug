@@ -1,4 +1,4 @@
-import { beimDienst, imBrowser, werBinIch } from './ablage.js';
+import { beimDienst, imBrowser, werBinIch, zieheUm } from './ablage.js';
 import { baueKarte } from './karte.js';
 import { WAEHRUNGEN, waehrungFuer, betragAus, betragText, schluessel, summe, summenText, guenstigste } from './preise.js';
 import { rueckplan } from './rueckplan.js';
@@ -392,9 +392,12 @@ function reisekarte(v, nr, frage) {
 let gemerkt = [];
 const istGemerkt = (kennung) => gemerkt.some((g) => g.id === kennung);
 
-let ablage = beimDienst; let rolle = null; let rolleUnterwegs = null;
+let ablage = beimDienst; let rolle = null; let rolleUnterwegs = null; let umzug = { umgezogen: 0, geblieben: 0, grund: '' };
 /** Ohne Zugang liegen die Reisen in diesem Browser. Das weiss die Seite erst, wenn der Dienst sagt, wer sie benutzt. */
-const holeRolle = () => (rolleUnterwegs ??= werBinIch().then((r) => { rolle = r.rolle; if (rolle === 'besuch') ablage = imBrowser(); }).catch((e) => { rolleUnterwegs = null; throw e; }));
+const holeRolle = () => (rolleUnterwegs ??= werBinIch().then(async (r) => {
+  rolle = r.rolle;
+  if (rolle === 'besuch') ablage = imBrowser(); else if (rolle !== 'lokal') umzug = await zieheUm().catch(() => umzug); // klappt es nicht, bleiben die Reisen im Browser
+}).catch((e) => { rolleUnterwegs = null; throw e; }));
 
 /** was: ein Schritt aus ablage.js, zum Beispiel merke oder vergiss */
 async function merkAnfrage(was, ...werte) {
@@ -978,16 +981,22 @@ navigator.serviceWorker?.addEventListener('message', (e) => { if (typeof e.data?
 
 const SAFARI = /^((?!chrome|chromium|crios|fxios|edgios|android).)*safari/i.test(navigator.userAgent);
 const alsApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-/** Meldungen gibt es nur mit Zugang. Ohne steht da, wo die Reisen liegen. */
+/** Meldungen gibt es nur für Eingeladene. Bei allen anderen steht da, wo die Reisen liegen. */
 function zeigeRolle() {
   const WAR_DRIN = 'zugsuche-betreiber';
   try {
-    if (rolle === 'betreiber') localStorage.setItem(WAR_DRIN, 'ja');
-    if (rolle === 'besuch' && localStorage.getItem(WAR_DRIN)) $('start').prepend(el('p', 'hinweis', el('b', '', 'Du bist nicht mehr angemeldet. '), 'Deine gemerkten Reisen siehst du erst wieder nach der Anmeldung. ', Object.assign(el('a', '', 'Neu anmelden'), { href: `/betreiber${ausMeldung ?? ''}` })));
+    if (['betreiber', 'konto', 'gast'].includes(rolle)) localStorage.setItem(WAR_DRIN, rolle);
+    const war = rolle === 'besuch' && localStorage.getItem(WAR_DRIN);
+    if (war) $('start').prepend(el('p', 'hinweis', el('b', '', 'Du bist nicht mehr angemeldet. '), 'Deine gemerkten Reisen siehst du erst wieder nach der Anmeldung. ', Object.assign(el('a', '', 'Neu anmelden'), { href: `${['konto', 'gast'].includes(war) ? '/anmelden' : '/betreiber'}${ausMeldung ?? ''}` })));
   } catch { /* ohne Speicher gibt es keinen Hinweis */ }
-  if (rolle !== 'besuch') { zeigeMeldungen(); return; }
-  $('meldungen').hidden = true;
-  $('merk-reisen').after(el('p', 'klein ablageort', `Diese Reisen liegen nur in diesem Browser.${SAFARI && !alsApp ? ' Safari löscht sie, wenn du die Seite eine Woche lang nicht benutzt. In der App auf dem Home-Bildschirm bleiben sie.' : ''}`));
+  const wo = [];
+  if (umzug.umgezogen) wo.push(umzug.umgezogen === 1 ? 'Eine Reise aus diesem Browser liegt jetzt in deinem Konto.' : `${umzug.umgezogen} Reisen aus diesem Browser liegen jetzt in deinem Konto.`);
+  if (umzug.geblieben) wo.push(`${umzug.geblieben === 1 ? 'Eine Reise liegt' : `${umzug.geblieben} Reisen liegen`} noch nur in diesem Browser. ${umzug.grund}`);
+  if (rolle === 'besuch') wo.push(`Diese Reisen liegen nur in diesem Browser.${SAFARI && !alsApp ? ' Safari löscht sie, wenn du die Seite eine Woche lang nicht benutzt. In der App auf dem Home-Bildschirm bleiben sie.' : ''}`);
+  if (['besuch', 'konto'].includes(rolle)) $('meldungen').hidden = true; else zeigeMeldungen();
+  const satz = el('p', 'klein ablageort', wo.join(' '));
+  if (satz.textContent) $('merk-reisen').after(satz);
+  if (rolle === 'besuch') satz.after(Object.assign(el('a', 'nebenknopf', 'Auf allen Geräten speichern'), { href: '/anmelden?neu' }));
 }
 holeRolle().then(zeigeRolle, () => {}); // scheitert es, steht der Grund bei der Merkliste
 merkAnfrage('alle').then(() => {

@@ -1,18 +1,23 @@
-// Eigene Anmeldung für eingeladene Personen, ohne Passwort und ohne Anmeldeseite von Cloudflare.
-// Der Betreiber erzeugt eine Einladung (einmal gültig). Damit richtet die Person einen Passkey ein (Face ID, Fingerabdruck
-// oder Gerätecode, Norm WebAuthn). Danach hält eine Sitzung im Cookie. Gespeichert werden nur Prüfsummen von Einladung und Sitzung.
+// Eigene Anmeldung ohne Passwort und ohne Anmeldeseite von Cloudflare, mit einem Passkey (Face ID, Fingerabdruck oder Gerätecode,
+// Norm WebAuthn). Danach hält eine Sitzung im Cookie. Gespeichert werden nur Prüfsummen von Einladung und Sitzung.
+// Zwei Wege führen dazu: Der Betreiber lädt jemanden ein (Link, einmal gültig), oder jemand richtet selbst ein Konto ein.
+// Ein Konto hat keinen Namen und speichert nur Reisen. Für Suchen gelten damit die gleichen Grenzen wie ohne Anmeldung.
 import { eigeneSeite, json, koerper } from './anwendung.mjs';
+import { neuesKonto } from './bremse.mjs';
 import { zuBytes, zuText } from './push.mjs';
 import { Eingabefehler } from './suche.mjs';
 
 const TAG = 86400e3;
-export const FRIST = { einladung: 7 * TAG, sitzung: 90 * TAG, betreiber: 30 * TAG, aufgabe: 5 * 60e3 };
+export const FRIST = { einladung: 7 * TAG, sitzung: 90 * TAG, betreiber: 30 * TAG, aufgabe: 5 * 60e3, konto: 365 * TAG };
 const BETREIBER = 'betreiber:'; // so beginnt in der Ablage die Sitzung des Betreibers, eine eingeladene Person beginnt mit «gast:»
+const KONTO = 'konto:'; // und so ein selbst eingerichtetes Konto
 const HOECHSTENS = 20; // Personen
+const HOECHSTENS_KONTEN = 2000;
 export const COOKIE = '__Host-ohneflug';
 
 export class Zugangsfehler extends Error { constructor(text, status = 401) { super(text); this.status = status; } }
 const VORBEI = 'Diese Einladung gilt nicht mehr. Bitte um eine neue.';
+const UNBEKANNT = 'Dieser Zugang ist hier nicht bekannt. Vielleicht wurde er gelöscht.';
 
 const text = new TextEncoder();
 const zufall = (n = 32) => zuText(crypto.getRandomValues(new Uint8Array(n)));
@@ -45,8 +50,11 @@ function ausDer(der) {
   return zusammen(r, teil());
 }
 
-/** ablage: siehe zugangInDatenbank. ort: { host, origin } der Seite, auf der sich die Person anmeldet. */
-export function zugangMit(ablage, { jetzt = () => Date.now() } = {}) {
+/**
+ * ablage: siehe zugangInDatenbank. ort: { host, origin } der Seite, auf der sich die Person anmeldet.
+ * kontenProTag: so viele Konten dürfen Fremde an einem Tag zusammen einrichten, 0 schaltet es aus.
+ */
+export function zugangMit(ablage, { jetzt = () => Date.now(), kontenProTag = 0 } = {}) {
   let siegel = null;
   async function siegelschluessel() {
     let roh = ablage.siegel();
@@ -84,6 +92,18 @@ export function zugangMit(ablage, { jetzt = () => Date.now() } = {}) {
     ablage.setzeSitzung(await summeVon(marke), gast, jetzt() + FRIST.sitzung, jetzt());
     return marke;
   }
+  const istVoll = () => { const { alle, neu } = ablage.konten(jetzt() - TAG); return neu >= kontenProTag || alle >= HOECHSTENS_KONTEN; };
+  /** Prüft ein Gerät, das neu dazukommt. Gibt den Passkey zurück, so wie er in die Ablage gehört, noch ohne Person. */
+  async function neuesGeraet({ id, schluessel, art, ...antwort }, ort) {
+    if (!Object.hasOwn(ARTEN, String(art)) || !/^[\w-]{16,1400}$/.test(id ?? '')) throw new Zugangsfehler('Dieses Gerät kann das leider nicht.', 400);
+    const { daten, zaehler } = await pruefeGeraet(antwort, 'webauthn.create', ort);
+    const laenge = daten.length > 55 ? daten[53] * 256 + daten[54] : 0;
+    if (!laenge || zuText(daten.slice(55, 55 + laenge)) !== id) throw new Zugangsfehler('Die Anmeldung ist nicht lesbar.', 400);
+    if (!/^[\w-]{40,1400}$/.test(schluessel ?? '')) throw new Zugangsfehler('Dieses Gerät kann das leider nicht.', 400);
+    try { await ladeSchluessel(schluessel, art); } catch { throw new Zugangsfehler('Dieses Gerät kann das leider nicht.', 400); }
+    if (ablage.passkey(id)) throw new Zugangsfehler('Dieses Gerät ist schon eingerichtet. Melde dich an.', 409);
+    return { id, schluessel, art, zaehler };
+  }
   async function gastZu(einladung) {
     const gast = /^[\w-]{43}$/.test(einladung ?? '') ? ablage.einladung(await summeVon(einladung), jetzt()) : null;
     if (!gast) throw new Zugangsfehler(VORBEI, 410);
@@ -102,17 +122,23 @@ export function zugangMit(ablage, { jetzt = () => Date.now() } = {}) {
 
   return {
     aufgabe, gastZu,
-    async richteEin({ einladung, id, schluessel, art, ...antwort }, ort) {
+    async richteEin({ einladung, ...antwort }, ort) {
       const gast = await gastZu(einladung);
-      if (!Object.hasOwn(ARTEN, String(art)) || !/^[\w-]{16,1400}$/.test(id ?? '')) throw new Zugangsfehler('Dieses Gerät kann das leider nicht.', 400);
-      const { daten, zaehler } = await pruefeGeraet(antwort, 'webauthn.create', ort);
-      const laenge = daten.length > 55 ? daten[53] * 256 + daten[54] : 0;
-      if (!laenge || zuText(daten.slice(55, 55 + laenge)) !== id) throw new Zugangsfehler('Die Anmeldung ist nicht lesbar.', 400);
-      try { await ladeSchluessel(schluessel, art); } catch { throw new Zugangsfehler('Dieses Gerät kann das leider nicht.', 400); }
-      if (ablage.passkey(id)) throw new Zugangsfehler('Dieses Gerät ist schon eingerichtet. Melde dich an.', 409);
+      const geraet = await neuesGeraet(antwort, ort);
       await loeseEin(einladung);
-      ablage.setzePasskey({ id, gast: gast.id, schluessel, art, zaehler });
+      ablage.setzePasskey({ ...geraet, gast: gast.id });
       return oeffne(gast.id);
+    },
+    /** Kann jemand selbst ein Konto einrichten? null: nein, sonst ob heute noch Platz ist */
+    selbst: () => (kontenProTag > 0 ? { voll: istVoll() } : null),
+    /** Ein Konto ohne Einladung. netz: der Anschluss, von dem die Anfrage kommt. */
+    async legeAn(antwort, ort, netz) {
+      const geraet = await neuesGeraet(antwort, ort);
+      if (istVoll() || !neuesKonto(netz, jetzt())) throw new Zugangsfehler('Im Moment kommen sehr viele neue Konten dazu. Versuch es morgen wieder. Deine Reisen bleiben solange in diesem Browser.', 429);
+      const konto = KONTO + zufall(12);
+      ablage.setzeKonto(konto, jetzt());
+      ablage.setzePasskey({ ...geraet, gast: konto });
+      return oeffne(konto);
     },
     /** Für Geräte ohne Passkey: Die Einladung öffnet nur diesen Browser. */
     async ohnePasskey({ einladung }) {
@@ -122,13 +148,14 @@ export function zugangMit(ablage, { jetzt = () => Date.now() } = {}) {
     },
     async meldeAn({ id, unterschrift, ...antwort }, ort) {
       const p = ablage.passkey(String(id));
-      if (!p) throw new Zugangsfehler('Dieser Zugang ist hier nicht bekannt. Bitte um eine neue Einladung.');
+      if (!p) throw new Zugangsfehler(UNBEKANNT);
       const { daten, zaehler } = await pruefeGeraet(antwort, 'webauthn.get', ort);
       const a = ARTEN[p.art];
       const echt = await crypto.subtle.verify(a.pruefe, await ladeSchluessel(p.schluessel, p.art), a.unterschrift(zuBytes(unterschrift)), zusammen(daten, await summe(zuBytes(antwort.angaben))));
       if (!echt) throw new Zugangsfehler('Die Anmeldung hat nicht geklappt. Versuch es nochmals.');
-      if (zaehler && zaehler <= p.zaehler) throw new Zugangsfehler('Die Anmeldung hat nicht geklappt. Bitte um eine neue Einladung.');
-      if (!ablage.setzeZaehler(id, zaehler)) throw new Zugangsfehler('Dieser Zugang ist hier nicht bekannt. Bitte um eine neue Einladung.');
+      if (zaehler && zaehler <= p.zaehler) throw new Zugangsfehler('Die Anmeldung hat nicht geklappt. Versuch es mit einem anderen Gerät.');
+      if (!ablage.setzeZaehler(id, zaehler)) throw new Zugangsfehler(UNBEKANNT);
+      ablage.benutzt(p.gast, jetzt());
       return oeffne(p.gast);
     },
     /** Wer gehört zu dieser Marke? Eine benutzte Sitzung verlängert sich. */
@@ -138,9 +165,9 @@ export function zugangMit(ablage, { jetzt = () => Date.now() } = {}) {
       const s = ablage.sitzung(h, jetzt());
       if (!s) return null;
       if (s.gast.startsWith(BETREIBER)) return { rolle: 'betreiber', person: s.gast.slice(BETREIBER.length), name: '' };
-      if (!s.name) return null;
-      if (s.bis - jetzt() < FRIST.sitzung - TAG) ablage.verlaengere(h, jetzt() + FRIST.sitzung);
-      return { rolle: 'gast', person: s.gast, name: s.name };
+      if (!s.name && !s.konto) return null;
+      if (s.bis - jetzt() < FRIST.sitzung - TAG) { ablage.verlaengere(h, jetzt() + FRIST.sitzung); ablage.benutzt(s.gast, jetzt()); }
+      return s.konto ? { rolle: 'konto', person: s.gast, name: '' } : { rolle: 'gast', person: s.gast, name: s.name };
     },
     /** Der Betreiber hat sich bei Cloudflare Access ausgewiesen (anmeldung.mjs). Seine Sitzung verlängert sich nicht von selbst. */
     async betreiber(person) {
@@ -163,7 +190,11 @@ export function zugangMit(ablage, { jetzt = () => Date.now() } = {}) {
       if (!ablage.personen(jetzt()).some((p) => p.id === gast)) throw new Eingabefehler('Diese Person gibt es nicht mehr.');
       return neueEinladung(gast);
     },
-    entferne: (gast) => ablage.entferneGast(gast),
+    entferne: (person) => ablage.entferne(person),
+    /** Zahl der Konten und wie viele davon in den letzten sieben Tagen entstanden sind */
+    konten: () => ablage.konten(jetzt() - 7 * TAG),
+    /** Löscht Konten, die ein Jahr lang niemand benutzt hat. */
+    raeumeAuf() { for (const id of ablage.ungenutzt(jetzt() - FRIST.konto)) ablage.entferne(id); },
   };
 }
 
@@ -171,11 +202,15 @@ export const cookie = (marke, sekunden) => `${COOKIE}=${marke}; Path=/; Max-Age=
 export const markeAus = (request) => new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]{43})(?:;|$)`).exec(request.headers.get('cookie') ?? '')?.[1] ?? null;
 const mitCookie = (daten, wert) => { const r = json(daten); r.headers.append('set-cookie', wert); return r; };
 
-/** Beantwortet /anmelden/… auf der Adresse für Gäste (offen für alle) und /api/zugang… */
-export async function antworteZugang(request, { zugang, rolle, name, gasthaus, abfragen }) {
+/**
+ * Beantwortet /anmelden/… (offen für alle) und /api/zugang…
+ * gasthaus: Adresse für neue Einladungen. netz: woher die Anfrage kommt.
+ */
+export async function antworteZugang(request, { zugang, rolle, person = null, name, gasthaus, abfragen, netz = '' }) {
   const url = new URL(request.url);
   const weg = `${request.method} ${url.pathname}`;
   const ort = { host: url.hostname, origin: url.origin };
+  const selbst = zugang.selbst();
   try {
     if (!eigeneSeite(request, url)) return json({ fehler: 'Nicht erlaubt.' }, 403);
     if (request.method === 'POST' && !(request.headers.get('content-type') ?? '').startsWith('application/json')) return json({ fehler: 'Nicht erlaubt.' }, 415);
@@ -183,12 +218,15 @@ export async function antworteZugang(request, { zugang, rolle, name, gasthaus, a
     if (weg === 'POST /anmelden/aufgabe') {
       const { einladung } = await koerper(request, 500);
       const gast = einladung ? await zugang.gastZu(einladung) : null;
-      return json({ aufgabe: await zugang.aufgabe(), ...(gast && { gast }) });
+      return json({ aufgabe: await zugang.aufgabe(), ...(gast && { gast }), ...(selbst && { selbst }) });
     }
+    if (weg === 'POST /anmelden/neu' && selbst) return mitCookie({ an: true }, cookie(await zugang.legeAn(await koerper(request, 10000), ort, netz), 400 * 86400));
     if (request.method === 'POST' && offen) return mitCookie({ an: true }, cookie(await zugang[offen](await koerper(request, 10000), ort), 400 * 86400));
     if (weg === 'POST /anmelden/abmelden') { await zugang.meldeAb(markeAus(request)); return mitCookie({ an: false }, cookie('', 0)); }
 
-    if (weg === 'GET /api/zugang') return json(rolle === 'betreiber' ? { rolle, personen: zugang.personen(), abfragen: abfragen() } : { rolle, name });
+    if (weg === 'GET /api/zugang') return json(rolle === 'betreiber' ? { rolle, personen: zugang.personen(), ...(selbst && { konten: zugang.konten() }), abfragen: abfragen() } : { rolle, ...(name && { name }) });
+    // Wer nicht der Betreiber ist, kann den eigenen Zugang samt Reisen löschen
+    if (weg === 'DELETE /api/zugang' && ['gast', 'konto'].includes(rolle) && person) { zugang.entferne(person); return mitCookie({ an: false }, cookie('', 0)); }
     if (url.pathname.startsWith('/api/zugang') && rolle !== 'betreiber') return json({ fehler: 'Das kann nur, wer dich eingeladen hat.' }, 403);
     const mitLink = ({ einladung, bis }) => json({ link: `${gasthaus}/anmelden#${einladung}`, bis, personen: zugang.personen() });
     if (weg === 'POST /api/zugang') return mitLink(await zugang.ladeEin((await koerper(request, 1000)).name));

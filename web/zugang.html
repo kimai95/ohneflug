@@ -16,7 +16,7 @@
     <p><a class="nebenknopf" href="/">Zurück zur Suche</a></p>
     <h1>Zugang</h1>
     <p id="satz" role="status">Einen Moment …</p>
-    <div id="tueren" class="taten tueren" hidden><a id="gasttuer" class="nebenknopf">Ich bin eingeladen</a> <a class="nebenknopf" href="/betreiber">Ich betreibe diese Seite</a></div>
+    <div id="tueren" class="taten tueren" hidden><a class="nebenknopf jetzt" href="/anmelden?neu">Konto einrichten</a> <a class="nebenknopf" href="/anmelden">Anmelden</a> <a class="nebenknopf" href="/betreiber">Ich betreibe diese Seite</a></div>
     <form id="einladen" class="gemerkt einladen" hidden>
       <div class="feld"><label for="name">Wen lädst du ein?</label><input id="name" type="text" maxlength="40" autocomplete="off" placeholder="Vorname" required></div>
       <button type="submit" class="los">Einladung erstellen</button>
@@ -24,13 +24,20 @@
     <p id="fehler" class="formfehler" role="alert"></p>
     <section id="einladung" class="gemerkt" tabindex="-1" hidden></section>
     <section id="personen" hidden><h2>Eingeladen</h2><div id="liste"></div></section>
+    <section id="konten" hidden><h2>Selbst eingerichtete Konten</h2><p id="kontenstand"></p></section>
     <section id="abfragen" hidden>
       <h2>Abfragen beim Fahrplandienst</h2>
       <p id="abfragenstand" class="stand"></p>
       <table class="zahlen"><thead><tr><th scope="col">Tag</th><th scope="col">Verbindungen</th><th scope="col">Zeiten und Orte</th></tr></thead><tbody id="abfragentage"></tbody></table>
       <p id="abfragenmehr" class="klein"></p>
     </section>
-    <p><button type="button" id="abmelden" class="nebenknopf" hidden>Auf diesem Gerät abmelden</button></p>
+    <div id="eigenes" class="taten tueren" hidden><button type="button" id="abmelden" class="nebenknopf">Auf diesem Gerät abmelden</button> <button type="button" id="loeschen" class="nebenknopf">Zugang löschen</button></div>
+    <section id="sicher" class="gemerkt" tabindex="-1" hidden>
+      <h3 id="sicherfrage"></h3>
+      <p>Auch deine gemerkten Reisen werden gelöscht, auf allen Geräten. Das lässt sich nicht rückgängig machen.</p>
+      <div class="taten"><button type="button" id="behalten" class="nebenknopf">Behalten</button> <button type="button" id="weg" class="nebenknopf">Ja, löschen</button></div>
+    </section>
+    <p id="nachsatz" class="klein"></p>
   </main>
   <script type="module" src="zugang.js"></script>
 </body>

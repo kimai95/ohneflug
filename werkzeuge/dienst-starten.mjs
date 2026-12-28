@@ -44,7 +44,7 @@ export const PORT = Number(process.env.PORT || 4393);
 export const basis = `http://127.0.0.1:${PORT}`;
 export const haus = `http://localhost:${PORT}`; // die Adresse für eingeladene Personen
 export const starte = async (...dazu) => {
-  const p = spawn(process.env.WRANGLER || 'wrangler', ['dev', '-c', 'wrangler.lokal.json', '--port', String(PORT), '--inspector-port', String(PORT + 5000), '--ip', '127.0.0.1', '--persist-to', ordner, '--var', `GASTHAUS:${haus}`, '--var', `ZUGSUCHE_API:http://127.0.0.1:${fahrplan.address().port}`, '--var', `ZUGSUCHE_MELDEDIENST:http://127.0.0.1:${fahrplan.address().port}`, '--var', `ZUGSUCHE_KURSE:http://127.0.0.1:${fahrplan.address().port}/kurse`, '--show-interactive-dev-session=false', ...dazu.flatMap((v) => ['--var', v])],
+  const p = spawn(process.env.WRANGLER || 'wrangler', ['dev', '-c', 'wrangler.lokal.json', '--port', String(PORT), '--inspector-port', String(PORT + 5000), '--ip', '127.0.0.1', '--persist-to', ordner, '--var', `HAUPTHAUS:${basis}`, '--var', `GASTHAUS:${haus}`, '--var', `ZUGSUCHE_API:http://127.0.0.1:${fahrplan.address().port}`, '--var', `ZUGSUCHE_MELDEDIENST:http://127.0.0.1:${fahrplan.address().port}`, '--var', `ZUGSUCHE_KURSE:http://127.0.0.1:${fahrplan.address().port}/kurse`, '--show-interactive-dev-session=false', ...dazu.flatMap((v) => ['--var', v])],
     { cwd: HIER, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' }, detached: true });
   let ausgabe = '';
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { ausgabe += d; });

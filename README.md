@@ -22,14 +22,17 @@ Der gleiche Code läuft als Worker `zugsuche` (`src/dienst.mjs`, `wrangler.json`
 | Wer | Adresse | Was der Dienst speichert |
 |---|---|---|
 | Besuch, ohne Konto | Hauptadresse | nichts zur Person. Gemerkte Reisen liegen im Browser (`web/ablage.js`) und kommen mit der Anfrage |
-| Eingeladene Person | `GASTHAUS` | Name, Passkey, Reisen, Geräte für Meldungen |
+| Konto, selbst eingerichtet | Hauptadresse, Anmeldung unter `/anmelden` | Passkey, Reisen, Tag der Einrichtung und der letzten Benutzung. Kein Name |
+| Eingeladene Person | Hauptadresse. Solange sie geschlossen ist: `GASTHAUS` | Name, Passkey, Reisen, Geräte für Meldungen |
 | Betreiber | Hauptadresse, Anmeldung unter `/betreiber` | Reisen, Geräte für Meldungen |
 
 **Besuch.** Alle Suchen teilen sich eine Schlange beim Fahrplandienst. Darum laufen ohne Anmeldung höchstens sechs Suchen gleichzeitig, zwei davon aus dem gleichen Netz (`GRENZE` in `src/anwendung.mjs`). Dazu kommt eine Bremse je Netz und Minute (`BESUCHSGRENZE`, `SUCHGRENZE` in `wrangler.json`).
 
-**Notbremse.** Damit niemand den Fahrplandienst überlastet, auch kein Programm, gehen für Besuche ohne Anmeldung am Tag höchstens 600 Verbindungsabfragen hinaus (`BESUCH_TAG` in `wrangler.json`), alle zusammen, und je Netz höchstens 100 in der Stunde (`BESUCH_STUNDE`). Das letzte Sechstel des Tages bleibt für Plan B am Reisetag frei. Abfragen nach Zeiten und Orten sind leichter, davon gehen fünfmal so viele. Was schon gespeichert ist, kommt weiterhin. Betreiber und Eingeladene kennen keine Grenze.
+**Notbremse.** Damit niemand den Fahrplandienst überlastet, auch kein Programm, gehen für Besuche und Konten am Tag höchstens 600 Verbindungsabfragen hinaus (`BESUCH_TAG` in `wrangler.json`), alle zusammen, und je Netz höchstens 100 in der Stunde (`BESUCH_STUNDE`). Das letzte Sechstel des Tages bleibt für Plan B am Reisetag frei. Abfragen nach Zeiten und Orten sind leichter, davon gehen fünfmal so viele. Was schon gespeichert ist, kommt weiterhin. Betreiber und Eingeladene kennen keine Grenze.
 
-**Eingeladene.** Der Betreiber erzeugt unter «Zugang» einen Link (einmal gültig, sieben Tage). Die Person richtet damit einen Passkey ein (Face ID, Fingerabdruck oder Gerätecode) und ist danach 90 Tage ab dem letzten Besuch angemeldet (`src/zugang.mjs`, `web/anmelden.*`). Gespeichert sind nur Prüfsummen von Einladung und Sitzung. Ohne Anmeldung gibt es auf dieser Adresse nur die Dateien aus der Liste `OFFEN` in `src/dienst.mjs`, dazu Kontakt und Datenschutz.
+**Konto.** Wer Reisen auf allen Geräten haben will, richtet unter `/anmelden?neu` selbst einen Passkey ein, ohne Namen und E-Mail-Adresse. Die Reisen aus dem Browser ziehen dabei um (`zieheUm` in `web/ablage.js`). Ein Konto speichert höchstens 30 Reisen und bekommt keine Meldungen. Beim Suchen gelten die Grenzen für Besuche. Neue Konten gibt es höchstens `KONTEN_TAG` am Tag (`wrangler.json`, 0 schaltet sie aus), fünf je Netz und Stunde und 2000 im Ganzen. Die Person löscht ihr Konto selbst unter «Zugang». Nach einem Jahr ohne Benutzung löscht es der Dienst.
+
+**Eingeladene.** Der Betreiber erzeugt unter «Zugang» einen Link (einmal gültig, sieben Tage). Die Person richtet damit einen Passkey ein (Face ID, Fingerabdruck oder Gerätecode) und ist danach 90 Tage ab dem letzten Besuch angemeldet (`src/zugang.mjs`, `web/anmelden.*`). Gespeichert sind nur Prüfsummen von Einladung und Sitzung. Auf der Adresse `GASTHAUS` gibt es ohne Anmeldung nur die Dateien aus der Liste `OFFEN` in `src/dienst.mjs`, dazu Kontakt und Datenschutz. Ist die Hauptadresse öffentlich, führt `GASTHAUS` dorthin, auch mit einem alten Einladungslink. Ein Passkey gilt nur auf der Adresse, auf der er entstanden ist: Wer sich schon auf `GASTHAUS` eingerichtet hat, braucht dann eine neue Einladung und behält die Reisen.
 
 **Betreiber.** Er weist sich bei Cloudflare Access aus. Der Dienst prüft die Marke (`src/anmeldung.mjs`) und gibt ihm eine Sitzung für 30 Tage. Nötig sind `ACCESS_TEAM` (Name des Zero-Trust-Teams) und `ACCESS_AUD` (Application Audience Tag der Access-Anwendung).
 
@@ -80,7 +83,8 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `src/dienst.mjs`, `src/anmeldung.mjs`, `src/datenbank.mjs` | Cloudflare: Dienst, Anmeldung, Ablage in der Datenbank |
 | `src/speicher.mjs` | Antworten des Fahrplandiensts 24 Stunden behalten |
 | `src/zaehler.mjs` | Abfragen pro Tag zählen, 30 Tage lang. Nur Zahlen, keine Angaben zu Personen oder Suchen |
-| `src/bremse.mjs` | Notbremse für Besuche ohne Anmeldung |
+| `src/bremse.mjs` | Notbremse für Besuche und Konten |
+| `src/zugang.mjs`, `web/anmelden.*`, `web/zugang.*` | Einladungen, Konten, Passkeys und Sitzungen |
 | `src/merkliste.mjs` | Gemerkte Reisen, Verkaufsstand von heute, Kalendereintrag |
 | `src/wohin.mjs`, `web/wohin.js` | Karte «Wohin?»: Antwort lesen und verkleinern, Ziele nach Reisezeit ordnen |
 | `daten/ziele.txt`, `daten/ziele.json` | 217 Reiseziele mit Merkmalen und einem Satz, gebaut mit `node werkzeuge/ziele-bauen.mjs daten/ziele.txt` |

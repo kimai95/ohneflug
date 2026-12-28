@@ -1,5 +1,5 @@
-// Seite «Zugang»: Wer das Tool betreibt, lädt hier Personen ein. Eingeladene sehen nur ihren Namen und können sich abmelden.
-// Wer ohne Zugang sucht, erfährt, dass es keinen braucht.
+// Seite «Zugang»: Wer das Tool betreibt, lädt hier Personen ein. Alle anderen melden sich hier ab oder löschen ihren Zugang.
+// Wer ohne Zugang sucht, erfährt, dass es keinen braucht und was ein Konto bringt.
 const $ = (id) => document.getElementById(id);
 const el = (art, klasse, ...inhalt) => { const e = document.createElement(art); if (klasse) e.className = klasse; e.append(...inhalt); return e; };
 const knopf = (text, klasse, tun) => { const k = el('button', klasse, text); k.type = 'button'; k.addEventListener('click', tun); return k; };
@@ -69,7 +69,7 @@ function zeigeAbfragen({ tage, hoechster, richtwert, grenzeBesuch }) {
     return el('tr', t.verbindungen > richtwert ? 'viel' : '', kopf, el('td', '', zahl(t.verbindungen)), el('td', '', zahl(t.uebrige)));
   }));
   const regeln = el('a', '', 'Regeln von Transitous'); Object.assign(regeln, { href: 'https://transitous.org/api/', target: '_blank', rel: 'noopener' });
-  $('abfragenmehr').replaceChildren(`Eine Suche braucht meist 2 bis 6 Abfragen, mit Fähre bis etwa 18. ${grenzeBesuch === null ? '' : `Besucher ohne Anmeldung haben heute zusammen ${zahl(tage.at(-1).besuch)} von höchstens ${zahl(grenzeBesuch)} gebraucht. `}Für dich und deine Eingeladenen gibt es keine Grenze. Gezählt wird nur die Menge, nicht wer sucht. `, regeln);
+  $('abfragenmehr').replaceChildren(`Eine Suche braucht meist 2 bis 6 Abfragen, mit Fähre bis etwa 18. ${grenzeBesuch === null ? '' : `Alle ohne Einladung haben heute zusammen ${zahl(tage.at(-1).besuch)} von höchstens ${zahl(grenzeBesuch)} gebraucht. `}Für dich und deine Eingeladenen gibt es keine Grenze. Gezählt wird nur die Menge, nicht wer sucht. `, regeln);
   $('abfragen').hidden = false;
 }
 
@@ -83,11 +83,25 @@ $('einladen').addEventListener('submit', (e) => {
     zeigeEinladung(name, r);
   });
 });
-$('abmelden').addEventListener('click', () => mach(async () => {
-  await ruf('POST', '/anmelden/abmelden', {});
+const hinaus = (danach, ...anfrage) => mach(async () => {
+  await ruf(...anfrage);
   try { localStorage.removeItem('zugsuche-betreiber'); } catch { /* nichts gespeichert */ }
-  location.replace('/');
-}));
+  danach();
+});
+$('abmelden').addEventListener('click', () => hinaus(() => location.replace('/'), 'POST', '/anmelden/abmelden', {}));
+$('loeschen').addEventListener('click', () => { $('sicher').hidden = false; $('eigenes').hidden = true; $('sicher').focus(); });
+$('behalten').addEventListener('click', () => { $('sicher').hidden = true; $('eigenes').hidden = false; $('loeschen').focus(); });
+$('weg').addEventListener('click', () => hinaus(() => {
+  $('sicher').hidden = true;
+  $('satz').textContent = 'Gelöscht, samt allen Reisen. In der Passwortliste deines Geräts steht vielleicht noch ein Eintrag «Ohne Flug». Er öffnet nichts mehr, du kannst ihn dort entfernen.';
+  $('nachsatz').textContent = '';
+}, 'DELETE', '/api/zugang'));
+/** Abmelden und löschen, für Eingeladene und für Konten */
+function zeigeEigenes(was) {
+  $('loeschen').textContent = `${was} löschen`;
+  $('sicherfrage').textContent = `${was} löschen?`;
+  $('eigenes').hidden = false;
+}
 
 mach(async () => {
   const r = await ruf('GET', '/api/zugang');
@@ -96,12 +110,20 @@ mach(async () => {
     $('einladen').hidden = false;
     zeigePersonen(r.personen);
     zeigeAbfragen(r.abfragen);
+    if (r.konten) {
+      $('kontenstand').textContent = r.konten.alle ? `${r.konten.alle === 1 ? 'Ein Konto' : `${zahl(r.konten.alle)} Konten`}, davon ${zahl(r.konten.neu)} aus den letzten sieben Tagen. Wem sie gehören, weiss das Tool nicht.` : 'Noch hat niemand ein Konto eingerichtet.';
+      $('konten').hidden = false;
+    }
   } else if (r.rolle === 'gast') {
     $('satz').textContent = `Du bist als ${r.name} angemeldet. Deine gemerkten Reisen siehst nur du.`;
-    $('abmelden').hidden = false;
+    zeigeEigenes('Zugang');
+  } else if (r.rolle === 'konto') {
+    $('satz').textContent = 'Du bist mit deinem Konto angemeldet. Melde dich auch auf deinen anderen Geräten an, dann hast du deine gemerkten Reisen überall.';
+    $('nachsatz').textContent = 'Benutzt du das Konto ein Jahr lang nicht, wird es samt Reisen gelöscht.';
+    zeigeEigenes('Konto');
   } else if (r.rolle === 'besuch') {
-    $('satz').textContent = 'Für die Suche brauchst du keinen Zugang. Mit einer Einladung behält das Tool deine gemerkten Reisen auf allen Geräten und schickt dir Meldungen aufs Handy, zum Beispiel bei Verspätung.';
-    $('gasttuer').href = `${r.gasthaus}/anmelden`;
+    $('satz').textContent = 'Zum Suchen brauchst du keinen Zugang. Mit einem Konto hast du deine gemerkten Reisen auf allen Geräten.';
+    $('nachsatz').textContent = 'Hast du eine Einladung bekommen, öffne den Link darin. Danach genügt «Anmelden».';
     $('tueren').hidden = false;
   } else $('satz').textContent = 'Auf diesem Rechner braucht es keine Anmeldung.';
 });

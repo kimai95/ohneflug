@@ -1,4 +1,5 @@
 // Wo die gemerkten Reisen liegen: beim Dienst (mit Zugang) oder nur in diesem Browser (ohne). Beide können dasselbe.
+// Meldet sich jemand an, ziehen die Reisen aus dem Browser um.
 const PLATZ = 'zugsuche-reisen';
 const HOECHSTENS = 30;
 
@@ -8,7 +9,7 @@ async function ruf(methode, weg, inhalt) {
   if (!antwort.ok) throw new Error(r.fehler);
   return r;
 }
-/** Wer benutzt die Seite? rolle: betreiber, gast, besuch (ohne Zugang) oder lokal (eigener Rechner) */
+/** Wer benutzt die Seite? rolle: betreiber, gast, konto (selbst eingerichtet), besuch (ohne Zugang) oder lokal (eigener Rechner) */
 export const werBinIch = () => ruf('GET', '/api/zugang');
 
 /** Reisen beim Dienst. Jeder Schritt gibt die ganze Liste zurück. */
@@ -56,4 +57,25 @@ export function imBrowser(speicher = localStorage) {
       return new File([await antwort.blob()], `Verkaufsstart ${g.frage.von.name} – ${g.frage.nach.name}.ics`, { type: 'text/calendar' });
     },
   };
+}
+
+/**
+ * Nach der Anmeldung: Reisen aus diesem Browser zum Dienst bringen. Erst wenn eine dort angekommen ist, verschwindet sie hier.
+ * Gibt zurück, wie viele umgezogen sind, wie viele hierbleiben und warum.
+ */
+export async function zieheUm(speicher = localStorage) {
+  const hier = imBrowser(speicher);
+  const offen = await hier.alle();
+  let umgezogen = 0; let grund = '';
+  const dort = offen.length ? await beimDienst.alle() : [];
+  for (const g of offen) {
+    const schon = dort.find((x) => x.id === g.id);
+    try {
+      if (!schon) await beimDienst.merke({ frage: g.frage, verbindung: g.verbindung, gemerktAm: g.gemerktAm, preise: g.preise });
+      else if (!Object.keys(schon.preise).length && Object.keys(g.preise).length) await beimDienst.setzePreise(g.id, g.preise);
+    } catch (e) { grund = e instanceof TypeError ? 'Die Verbindung ist abgebrochen.' : e.message; continue; } // sie bleibt hier und kommt beim nächsten Mal wieder dran
+    await hier.vergiss(g.id);
+    umgezogen += 1;
+  }
+  return { umgezogen, geblieben: offen.length - umgezogen, grund };
 }

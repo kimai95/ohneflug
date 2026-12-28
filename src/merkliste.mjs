@@ -106,7 +106,8 @@ function alsKalender(e, jetzt) {
   };
 }
 
-const HOECHSTENS_AUF_GERAET = 30;
+const HOECHSTENS_REISEN = 30; // im Browser und in einem Konto
+const ZU_VIELE = `Mehr als ${HOECHSTENS_REISEN} Reisen gehen nicht. Entfern zuerst eine alte.`;
 /**
  * Reisen, die nur im Browser liegen: Die Seite schickt sie mit, nichts wird gespeichert.
  * neu: diese Reise kommt dazu. Was nicht mehr lesbar ist, fällt weg.
@@ -114,17 +115,19 @@ const HOECHSTENS_AUF_GERAET = 30;
 export function merklisteAus({ eintraege, neu } = {}, heute) {
   const liste = new Map();
   if (!Array.isArray(eintraege)) throw new Eingabefehler('Die Anfrage ist nicht lesbar.');
-  for (const e of eintraege.slice(0, HOECHSTENS_AUF_GERAET)) try { const g = pruefe(e ?? {}, heute); liste.set(g.id, g); } catch { /* fällt weg */ }
+  for (const e of eintraege.slice(0, HOECHSTENS_REISEN)) try { const g = pruefe(e ?? {}, heute); liste.set(g.id, g); } catch { /* fällt weg */ }
   if (neu) {
     const g = pruefe(neu, heute);
-    if (!liste.has(g.id) && liste.size >= HOECHSTENS_AUF_GERAET) throw new Eingabefehler(`Mehr als ${HOECHSTENS_AUF_GERAET} Reisen gehen nicht. Entfern zuerst eine alte.`);
+    if (!liste.has(g.id) && liste.size >= HOECHSTENS_REISEN) throw new Eingabefehler(ZU_VIELE);
     liste.set(g.id, g);
   }
   return merklisteMit({ lies: () => [...liste.values()] });
 }
 
-/** ablage: { lies() → Einträge, setze(eintrag), entferne(id) } */
-export function merklisteMit(ablage) {
+const HOECHSTENS_ZEICHEN = 60000; // so viel braucht auch eine Reise mit vielen Zügen nicht
+
+/** ablage: { lies() → Einträge, setze(eintrag), entferne(id) }. begrenzt: für Konten, die jede Person selbst einrichten kann */
+export function merklisteMit(ablage, { begrenzt = false } = {}) {
   /** Nach Reisetag geordnet, vergangene Reisen zuletzt. */
   const alle = (heute) => {
     const wann = (e) => `${e.verbindung.ab.datum < heute ? 1 : 0}${e.verbindung.ab.datum}${e.verbindung.ab.zeit}`;
@@ -132,7 +135,16 @@ export function merklisteMit(ablage) {
   };
   return {
     alle,
-    merke: (angaben, heute) => { ablage.setze(pruefe(angaben ?? {}, heute)); return alle(heute); },
+    merke(angaben, heute) {
+      const g = pruefe(angaben ?? {}, heute);
+      if (begrenzt) {
+        if (JSON.stringify(g).length > HOECHSTENS_ZEICHEN) throw new Eingabefehler('Diese Reise lässt sich nicht merken. Such sie nochmals und versuch es dann wieder.');
+        const da = ablage.lies();
+        if (da.length >= HOECHSTENS_REISEN && !da.some((e) => e.id === g.id)) throw new Eingabefehler(ZU_VIELE);
+      }
+      ablage.setze(g);
+      return alle(heute);
+    },
     setzePreise(id, preise, heute) {
       const e = ablage.lies().find((x) => x.id === id);
       if (!e) throw new Eingabefehler('Diese Reise ist nicht mehr gemerkt.');
