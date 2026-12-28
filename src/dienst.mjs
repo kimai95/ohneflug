@@ -2,6 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { werIst } from './anmeldung.mjs';
 import { antworte, json, SCHUTZ } from './anwendung.mjs';
+import { alsBesuch, grenzeTag, nimmGrenzen, vergiss } from './bremse.mjs';
 import { richteEin, speicherInDatenbank, merklisteInDatenbank, meldeablageInDatenbank, zaehlerInDatenbank, zugangInDatenbank } from './datenbank.mjs';
 import { kontaktAus, mitKontakt } from './kontakt.mjs';
 import { melderMit } from './melder.mjs';
@@ -17,6 +18,7 @@ export class Zugsuche extends DurableObject {
     richteEin(ctx.storage.sql);
     nimmSpeicher(speicherInDatenbank(ctx.storage.sql));
     nimmZaehler(zaehlerInDatenbank(ctx.storage.sql));
+    nimmGrenzen({ tag: env.BESUCH_TAG, stunde: env.BESUCH_STUNDE });
     this.liste = (person) => merklisteMit(merklisteInDatenbank(ctx.storage.sql, person));
     this.zugang = zugangMit(zugangInDatenbank(ctx.storage.sql));
     this.melder = melderMit(meldeablageInDatenbank(ctx.storage.sql), { reisen: (person, heute) => this.liste(person).alle(heute), wecke: () => ctx.waitUntil(this.stelleWecker(Date.now() + 2000)) });
@@ -30,6 +32,7 @@ export class Zugsuche extends DurableObject {
 
   /** Cloudflare weckt den Dienst, auch wenn niemand die Seite offen hat. */
   async alarm() {
+    vergiss();
     let wieder = Date.now() + 15 * 60e3; // nach einem Fehler darf der Wecker nicht für immer schweigen
     try { wieder = await this.melder.laufe(); } catch (e) { console.error('Rundgang', e); }
     if (wieder) await this.stelleWecker(Math.max(wieder, Date.now() + 30e3));
@@ -41,17 +44,21 @@ export class Zugsuche extends DurableObject {
   betreiber(person) { return this.zugang.betreiber(person); }
 
   fetch(request) {
+    vergiss();
     const [person, rolle, name] = ['x-person', 'x-rolle', 'x-name'].map((k) => decodeURIComponent(request.headers.get(k) ?? '') || null);
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) return antworteZugang(request, { zugang: this.zugang, rolle, name, gasthaus: this.env.GASTHAUS, abfragen });
-    if (rolle === 'besuch') return antworte(request, { besuch: netz(request) });
+    if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) return antworteZugang(request, { zugang: this.zugang, rolle, name, gasthaus: this.env.GASTHAUS, abfragen: () => ({ ...abfragen(), grenzeBesuch: istOeffentlich(this.env) ? grenzeTag() : null }) });
+    if (rolle === 'besuch') return alsBesuch(netz(request), () => antworte(request, { besuch: netz(request) }));
     if (!person) return json({ fehler: 'Du bist nicht angemeldet. Lade die Seite neu.' }, 401);
     return antworte(request, { merkliste: this.liste(person), melder: this.melder, person });
   }
 }
 
-/** Das Netz, aus dem eine Anfrage kommt: Bei IPv6 gehört einer Person ein ganzer Block. Dient nur als Zähler und wird nicht gespeichert. */
+/** Das Netz, aus dem eine Anfrage kommt: Bei IPv6 gehört einer Person ein ganzer Block. Dient nur zum Bremsen und kommt nicht in die Datenbank. */
 const netz = (request) => { const ip = request.headers.get('cf-connecting-ip') ?? 'unbekannt'; return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip; };
+
+/** Öffentlich ist die Hauptadresse erst, wenn es ausdrücklich so eingestellt ist und Kontakt und Quellcode angegeben sind. */
+const istOeffentlich = (env) => env.OEFFENTLICH === 'ja' && Boolean(kontaktAus(env));
 
 const hinweis = (status, titel, satz) => new Response(`<!doctype html><html lang="de-CH"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ohne Flug</title><h1>${titel}</h1><p>${satz}</p></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SCHUTZ } });
 
@@ -107,9 +114,8 @@ export default {
       return umleiten(`/anmelden${reise}`);
     }
 
-    // Öffentlich ist die Hauptadresse erst, wenn es ausdrücklich so eingestellt ist und Kontakt und Quellcode angegeben sind.
-    // Dann schützt Cloudflare Access nur noch /betreiber, und wer sich dort ausweist, bekommt eine eigene Sitzung.
-    if (env.OEFFENTLICH === 'ja' && kontaktAus(env)) {
+    // Ist die Hauptadresse öffentlich, schützt Cloudflare Access nur noch /betreiber, und wer sich dort ausweist, bekommt eine eigene Sitzung.
+    if (istOeffentlich(env)) {
       if (url.pathname === '/anmelden') return umleiten(`${env.GASTHAUS}/anmelden${reise}`);
       const ausgewiesen = async () => { try { return await werIst(request, env); } catch (e) { console.warn('Anmeldung abgewiesen', e.status ?? 500, e.message); return null; } };
       if (url.pathname === '/betreiber') {

@@ -1,7 +1,8 @@
 // Die Schnittstelle der Zugsuche, gleich für den eigenen Rechner (server.mjs) und für Cloudflare (dienst.mjs).
 import { vorschlaege } from './orte.mjs';
 import { suche, Eingabefehler } from './suche.mjs';
-import { Fahrplanfehler } from './fahrplan.mjs';
+import { gebremst } from './bremse.mjs';
+import { Fahrplanfehler, Pause } from './fahrplan.mjs';
 import { kennung, merklisteAus } from './merkliste.mjs';
 import { wohin } from './wohin.mjs';
 import { reisetag, planB } from './unterwegs.mjs';
@@ -46,6 +47,7 @@ const kalender = (eintrag) => new Response(eintrag.inhalt, { headers: { ...SCHUT
  */
 export async function antworte(request, { merkliste, melder, person, besuch = null }) {
   const grenze = besuch && { ...GRENZE, wer: besuch };
+  const art = (was) => (besuch ? `${was} ${besuch}` : was); // eigene Aufträge je Anschluss: Wird einer gebremst, trifft es niemand anderen
   const url = new URL(request.url);
   const weg = `${request.method} ${url.pathname}`;
   try {
@@ -54,15 +56,16 @@ export async function antworte(request, { merkliste, melder, person, besuch = nu
     if (weg === 'GET /api/orte') return json(await vorschlaege((url.searchParams.get('q') ?? '').slice(0, 80)));
     if (weg === 'POST /api/suche') {
       const frage = await koerper(request, 10000);
-      return json(...await nachfrage(starte('suche', frage, async (schritt) => {
+      return json(...await nachfrage(starte(art('suche'), frage, async (schritt) => {
         const r = await suche(frage, { schritt });
+        if (gebremst()) throw new Pause(gebremst()); // lieber keine Antwort als eine, der still etwas fehlt
         for (const v of r.verbindungen) v.kennung = kennung(v, r.reisende);
         return r;
       }, grenze)));
     }
     if (weg === 'POST /api/wohin') {
       const frage = await koerper(request, 5000);
-      return json(...await nachfrage(starte('wohin', frage, () => wohin(frage), grenze)));
+      return json(...await nachfrage(starte(art('wohin'), frage, () => wohin(frage), grenze)));
     }
     const [, wie, auftrag] = /^(GET|DELETE) \/api\/auftrag\/([0-9a-f]{16})$/.exec(weg) ?? [];
     if (wie === 'DELETE') { verwirf(auftrag); return json({}); }
@@ -102,6 +105,7 @@ export async function antworte(request, { merkliste, melder, person, besuch = nu
   } catch (e) {
     if (e instanceof Eingabefehler) return json({ fehler: e.message }, 400);
     if (e instanceof Andrang) return json({ fehler: e.message }, 503);
+    if (e instanceof Pause) return json({ fehler: e.message }, 429);
     if (e instanceof Fahrplanfehler) return json({ fehler: e.message }, 502);
     console.error(e);
     return json({ fehler: 'Im Programm ist ein Fehler passiert. Versuch es nochmals.' }, 500);

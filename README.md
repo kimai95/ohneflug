@@ -25,7 +25,9 @@ Der gleiche Code läuft als Worker `zugsuche` (`src/dienst.mjs`, `wrangler.json`
 | Eingeladene Person | `GASTHAUS` | Name, Passkey, Reisen, Geräte für Meldungen |
 | Betreiber | Hauptadresse, Anmeldung unter `/betreiber` | Reisen, Geräte für Meldungen |
 
-**Besuch.** Alle Suchen teilen sich eine Schlange beim Fahrplandienst. Darum laufen ohne Anmeldung höchstens sechs Suchen gleichzeitig, zwei davon aus dem gleichen Netz (`GRENZE` in `src/anwendung.mjs`). Dazu kommt eine Bremse je Netz und Minute (`BESUCHSGRENZE`, `SUCHGRENZE` in `wrangler.json`). Eine Grenze pro Tag gibt es nicht.
+**Besuch.** Alle Suchen teilen sich eine Schlange beim Fahrplandienst. Darum laufen ohne Anmeldung höchstens sechs Suchen gleichzeitig, zwei davon aus dem gleichen Netz (`GRENZE` in `src/anwendung.mjs`). Dazu kommt eine Bremse je Netz und Minute (`BESUCHSGRENZE`, `SUCHGRENZE` in `wrangler.json`).
+
+**Notbremse.** Damit niemand den Fahrplandienst überlastet, auch kein Programm, gehen für Besuche ohne Anmeldung am Tag höchstens 600 Verbindungsabfragen hinaus (`BESUCH_TAG` in `wrangler.json`), alle zusammen, und je Netz höchstens 100 in der Stunde (`BESUCH_STUNDE`). Das letzte Sechstel des Tages bleibt für Plan B am Reisetag frei. Abfragen nach Zeiten und Orten sind leichter, davon gehen fünfmal so viele. Was schon gespeichert ist, kommt weiterhin. Betreiber und Eingeladene kennen keine Grenze.
 
 **Eingeladene.** Der Betreiber erzeugt unter «Zugang» einen Link (einmal gültig, sieben Tage). Die Person richtet damit einen Passkey ein (Face ID, Fingerabdruck oder Gerätecode) und ist danach 90 Tage ab dem letzten Besuch angemeldet (`src/zugang.mjs`, `web/anmelden.*`). Gespeichert sind nur Prüfsummen von Einladung und Sitzung. Ohne Anmeldung gibt es auf dieser Adresse nur die Dateien aus der Liste `OFFEN` in `src/dienst.mjs`, dazu Kontakt und Datenschutz.
 
@@ -78,6 +80,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `src/dienst.mjs`, `src/anmeldung.mjs`, `src/datenbank.mjs` | Cloudflare: Dienst, Anmeldung, Ablage in der Datenbank |
 | `src/speicher.mjs` | Antworten des Fahrplandiensts 24 Stunden behalten |
 | `src/zaehler.mjs` | Abfragen pro Tag zählen, 30 Tage lang. Nur Zahlen, keine Angaben zu Personen oder Suchen |
+| `src/bremse.mjs` | Notbremse für Besuche ohne Anmeldung |
 | `src/merkliste.mjs` | Gemerkte Reisen, Verkaufsstand von heute, Kalendereintrag |
 | `src/wohin.mjs`, `web/wohin.js` | Karte «Wohin?»: Antwort lesen und verkleinern, Ziele nach Reisezeit ordnen |
 | `daten/ziele.txt`, `daten/ziele.json` | 217 Reiseziele mit Merkmalen und einem Satz, gebaut mit `node werkzeuge/ziele-bauen.mjs daten/ziele.txt` |
@@ -115,7 +118,7 @@ Transitous (https://transitous.org/api/) ist frei, aber mit Regeln:
 - Quellcode der ganzen Anwendung unter einer offenen Lizenz veröffentlichen
 - sichtbarer Link auf die Quellen, steht im Seitenfuss
 - Kontaktangabe im User-Agent: vor regelmässigem Gebrauch `ZUGSUCHE_KONTAKT` setzen (E-Mail oder Website)
-- bei mehr als 720 Verbindungsabfragen pro Tag vorher absprechen. Das Tool zählt mit (`src/zaehler.mjs`) und zeigt dem Betreiber die Zahlen der letzten Tage unter «Zugang». Es sperrt nichts. Eine Suche braucht 2 bis 6, mit Fähre oder Übernachtung bis etwa 18. Mit Rückfahrt ist es das Doppelte. Genau gleiche Suchen kosten 24 Stunden lang nichts, auch nach einem Neustart. «Wohin?» braucht eine Abfrage, der Reisetag je Zug eine pro Minute rund um Abfahrt und Ankunft, sonst alle fünf Minuten, und nur solange die Seite offen und sichtbar ist.
+- bei mehr als 720 Verbindungsabfragen pro Tag vorher absprechen. Das Tool zählt mit (`src/zaehler.mjs`) und zeigt dem Betreiber die Zahlen der letzten Tage unter «Zugang». Eine Grenze gibt es nur für Besuche ohne Anmeldung, siehe «Notbremse» unter [Bei Cloudflare](#bei-cloudflare). Eine Suche braucht 2 bis 6, mit Fähre oder Übernachtung bis etwa 18. Mit Rückfahrt ist es das Doppelte. Genau gleiche Suchen kosten 24 Stunden lang nichts, auch nach einem Neustart. «Wohin?» braucht eine Abfrage, der Reisetag je Zug eine pro Minute rund um Abfahrt und Ankunft, sonst alle fünf Minuten, und nur solange die Seite offen und sichtbar ist.
 
 ## Lange Suchen
 

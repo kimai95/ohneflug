@@ -8,6 +8,7 @@ import { antworteZugang } from '../src/zugang.mjs';
 
 const PLAN = 'https://x/api/v6/plan?a=1'; const ORT = 'https://x/api/v1/geocode?text=plan?';
 const um = (t) => Date.parse(t);
+const KEIN_BESUCH = { besuch: 0, besuchUebrige: 0 };
 function neu() {
   const db = new DatabaseSync(':memory:');
   const sql = { exec: (frage, ...werte) => { const zeilen = db.prepare(frage).all(...werte); return { toArray: () => zeilen }; } };
@@ -20,14 +21,14 @@ test('Zähler: Verbindungen und Übriges getrennt, der Tag wechselt um Mitternac
   for (const url of [PLAN, 'https://x/api/v1/one-to-all?b=2', ORT, 'https://x/api/v5/trip?c=3']) zaehle(url, um('2027-01-04T22:59:00Z'));
   zaehle(PLAN, um('2027-01-04T23:01:00Z'));
   const r = abfragen(um('2027-01-05T10:00:00Z'));
-  assert.deepEqual(r.tage, [{ tag: '2027-01-04', verbindungen: 2, uebrige: 2 }, { tag: '2027-01-05', verbindungen: 1, uebrige: 0 }]);
+  assert.deepEqual(r.tage, [{ tag: '2027-01-04', verbindungen: 2, uebrige: 2, ...KEIN_BESUCH }, { tag: '2027-01-05', verbindungen: 1, uebrige: 0, ...KEIN_BESUCH }]);
   assert.equal(r.hoechster.tag, '2027-01-04');
   assert.equal(r.richtwert, RICHTWERT);
 });
 
 test('Zähler: sieben Tage mit Lücken, nichts vor dem ersten Tag, nach 30 Tagen gelöscht', () => {
   const sql = neu();
-  assert.deepEqual(abfragen(um('2027-01-05T10:00:00Z')).tage, [{ tag: '2027-01-05', verbindungen: 0, uebrige: 0 }]);
+  assert.deepEqual(abfragen(um('2027-01-05T10:00:00Z')).tage, [{ tag: '2027-01-05', verbindungen: 0, uebrige: 0, ...KEIN_BESUCH }]);
   zaehle(PLAN, um('2027-01-01T10:00:00Z')); zaehle(PLAN, um('2027-01-01T11:00:00Z')); zaehle(PLAN, um('2027-01-04T10:00:00Z'));
   assert.deepEqual(abfragen(um('2027-01-05T10:00:00Z')).tage.map((t) => t.verbindungen), [2, 0, 0, 1, 0]);
   const spaeter = abfragen(um('2027-01-20T10:00:00Z'));

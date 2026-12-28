@@ -57,8 +57,8 @@ function zeigePersonen(personen) {
   }));
 }
 
-/** Wie viele Abfragen an Transitous gehen. Das Tool sperrt nichts, es zeigt nur, wann eine Nachricht an Transitous fällig ist. */
-function zeigeAbfragen({ tage, hoechster, richtwert }) {
+/** Wie viele Abfragen an Transitous gehen, wann eine Nachricht an Transitous fällig ist und wie nah die Notbremse für Besuche ist. */
+function zeigeAbfragen({ tage, hoechster, richtwert, grenzeBesuch }) {
   const kurz = (tag) => new Date(`${tag}T12:00`).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.,', '');
   const viel = hoechster.verbindungen > richtwert;
   $('abfragenstand').className = `stand ${viel ? 'vielleicht' : 'offen'}`;
@@ -69,7 +69,7 @@ function zeigeAbfragen({ tage, hoechster, richtwert }) {
     return el('tr', t.verbindungen > richtwert ? 'viel' : '', kopf, el('td', '', zahl(t.verbindungen)), el('td', '', zahl(t.uebrige)));
   }));
   const regeln = el('a', '', 'Regeln von Transitous'); Object.assign(regeln, { href: 'https://transitous.org/api/', target: '_blank', rel: 'noopener' });
-  $('abfragenmehr').replaceChildren('Eine Suche braucht meist 2 bis 6 Abfragen, mit Fähre bis etwa 18. Gezählt wird nur die Menge, nicht wer sucht. Gesperrt wird nichts. ', regeln);
+  $('abfragenmehr').replaceChildren(`Eine Suche braucht meist 2 bis 6 Abfragen, mit Fähre bis etwa 18. ${grenzeBesuch === null ? '' : `Besucher ohne Anmeldung haben heute zusammen ${zahl(tage.at(-1).besuch)} von höchstens ${zahl(grenzeBesuch)} gebraucht. `}Für dich und deine Eingeladenen gibt es keine Grenze. Gezählt wird nur die Menge, nicht wer sucht. `, regeln);
   $('abfragen').hidden = false;
 }
 

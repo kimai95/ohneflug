@@ -1,10 +1,11 @@
 // Zugriff auf Transitous (MOTIS). Bedingungen: https://transitous.org/api/
 // Nicht kommerziell, Quellcode offen, Kontakt im User-Agent (ZUGSUCHE_KONTAKT). Ab 720 Abfragen pro Tag bittet der Dienst um Rücksprache.
-// Das Tool zählt mit (zaehler.mjs) und sperrt bewusst nicht. Ohne Anmeldung begrenzt der Dienst nur, wie viele Suchen gleichzeitig laufen (anwendung.mjs).
+// Das Tool zählt mit (zaehler.mjs). Eine Grenze gibt es bewusst nur für Besuche ohne Anmeldung (bremse.mjs).
 import { lies, schreibe, HALTBAR_MS } from './speicher.mjs';
 import { pruefeFilter, istAktiv, bahnarten, OHNE_SCHNELLZUG } from './filter.mjs';
 import { ortszeit, ortszeitNachUtc, datumPlus } from './zeit.mjs';
 import { zaehle } from './zaehler.mjs';
+import { bremse } from './bremse.mjs';
 
 const KEIN_FILTER = pruefeFilter();
 
@@ -35,6 +36,10 @@ async function frage(url, frist = 30000) {
 const cache = new Map();
 
 export class Fahrplanfehler extends Error {}
+/** Die Notbremse für Besuche ohne Anmeldung hat gegriffen. */
+export class Pause extends Fahrplanfehler {}
+/** Muss sofort entscheiden, nicht erst in der Schlange: Sonst bekäme jemand mit der gleichen Abfrage die Absage eines anderen. */
+function darfHinaus(url, dringend = false) { const satz = bremse(url, { dringend }); if (satz) throw new Pause(satz); }
 
 // Gleiche Abfragen teilen sich eine Antwort, auch wenn die erste noch unterwegs ist
 function hole(pfad, params, haltbarMs, frisch = false) {
@@ -59,11 +64,16 @@ async function gelungen(unterwegs) {
 }
 
 /** Eine grosse Antwort als Datenstrom, damit sie nie ganz im Speicher liegt. */
-export const strom = async (pfad, params) => (await gelungen(einreihen(() => frage(`${BASIS}${pfad}?${new URLSearchParams(params)}`, 60000)))).body;
+export async function strom(pfad, params) {
+  const url = `${BASIS}${pfad}?${new URLSearchParams(params)}`;
+  darfHinaus(url);
+  return (await gelungen(einreihen(() => frage(url, 60000)))).body;
+}
 
 async function laden(pfad, url, frisch) {
   const alt = pfad.includes('/plan') && !frisch && lies(url);
   if (alt) return alt;
+  darfHinaus(url, frisch);
   const antwort = await gelungen(pfad.includes('/plan') ? einreihen(() => frage(url)) : frage(url));
   const daten = await antwort.json();
   if (pfad.includes('/plan') && !frisch) schreibe(url, daten);
@@ -114,7 +124,7 @@ const MODI = (gebiet, bus, filter = KEIN_FILTER) => (gebiet === 'KONTINENT' ? (b
 export const sucheLand = (gebiet, bus, filter) => ({ von, nach, zeit, ankunft = false }) => plan({
   fromPlace: ortText(von), toPlace: ortText(nach), time: zeit.toISOString(), arriveBy: String(ankunft),
   transitModes: MODI(gebiet, bus, filter), numItineraries: '3', searchWindow: '14400', minTransferTime: '10',
-}).catch((e) => { if (/genug Abfragen|ausgelastet/.test(e.message)) throw e; return []; });
+}).catch((e) => { if (e instanceof Pause || /ausgelastet/.test(e.message)) throw e; return []; });
 
 /** Teilstrecke für bessere Umstiege: die nächsten Züge ab einer Zeit oder die letzten bis zu einer Zeit. */
 export const sucheTeil = ({ von, nach, zeit, ankunft, bus, filter = KEIN_FILTER }) => plan({

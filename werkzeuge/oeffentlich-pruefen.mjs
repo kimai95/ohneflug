@@ -1,6 +1,6 @@
 // Prüft den Dienst mit «OEFFENTLICH»: Suche ohne Anmeldung, Kontakt, Betreiber unter /betreiber, Bremse.
 // Aufruf: PORT=4394 WRANGLER=<Pfad zu wrangler> node werkzeuge/oeffentlich-pruefen.mjs
-// Mit «--luecke» prüft es nur, dass ohne vollständige Angaben nichts öffentlich wird.
+// Mit «--luecke» prüft es nur, dass ohne vollständige Angaben nichts öffentlich wird, mit «--notbremse» nur die Grenze pro Tag für Besuche.
 import assert from 'node:assert/strict';
 import { basis, beende, gast, haus, mass, raeumeAuf, ruf, starte, suchen } from './dienst-starten.mjs';
 import { staedteZu } from '../src/orte.mjs';
@@ -9,16 +9,42 @@ const angaben = ['KONTAKT_NAME:Mara Muster', 'KONTAKT_ADRESSE:Beispielweg 1|3000
 const anna = { 'x-test-person': 'anna@example.org' };
 const [von, nach] = ['Zürich', 'Barcelona'].map((n) => staedteZu(n)[0]);
 const frage = (zeit) => ({ von, nach, datum: '2027-01-20', zeit, reisende: { ohne: 2 } });
-const luecke = process.argv.includes('--luecke');
+const [luecke, notbremse] = ['--luecke', '--notbremse'].map((w) => process.argv.includes(w));
 
-const dienst = await starte('OEFFENTLICH:ja', ...(luecke ? angaben.slice(1) : angaben));
+const dienst = await starte('OEFFENTLICH:ja', ...(luecke ? angaben.slice(1) : angaben), ...(notbremse ? ['BESUCH_TAG:6'] : []));
 try {
-  if (luecke) assert.equal((await ruf('GET', '/api/zugang')).daten.rolle, 'betreiber', 'Ohne Namen darf die Seite nicht öffentlich werden');
+  if (luecke) {
+    const { rolle, abfragen } = (await ruf('GET', '/api/zugang')).daten;
+    assert.equal(rolle, 'betreiber', 'Ohne Namen darf die Seite nicht öffentlich werden');
+    assert.equal(abfragen.grenzeBesuch, null); // ohne Besuche keine Grenze, die man zeigen müsste
+  } else if (notbremse) await pruefeNotbremse();
   else await pruefe();
-  console.log(luecke ? 'Ohne vollständige Angaben bleibt der Dienst geschlossen: gut.' : 'Öffentlicher Dienst geprüft: alles gut.');
+  console.log(luecke ? 'Ohne vollständige Angaben bleibt der Dienst geschlossen: gut.' : notbremse ? 'Notbremse geprüft: alles gut.' : 'Öffentlicher Dienst geprüft: alles gut.');
 } finally {
   await beende(dienst);
   raeumeAuf();
+}
+
+// Höchstens 6 Abfragen am Tag, davon 5 für Suchen und die letzte nur für Plan B
+async function pruefeNotbremse() {
+  const gut = []; let zu = null;
+  for (let h = 6; h < 12 && !zu; h += 1) {
+    const r = await suchen('/api/suche', frage(`0${h}:00`.slice(-5)));
+    if (r.status === 200) gut.push(h); else zu = r;
+  }
+  assert.ok(gut.length > 0, 'Schon die erste Suche ist gebremst');
+  assert.equal(zu?.status, 429, 'Die Notbremse greift nicht');
+  assert.match(zu.daten.fehler, /erst morgen weiter/);
+  for (let i = 0; i < 30 && mass.abfragen < 5; i += 1) await new Promise((r) => { setTimeout(r, 100); }); // was vor der Bremse noch erlaubt war, steht vielleicht noch in der Schlange
+  await new Promise((r) => { setTimeout(r, 800); });
+  assert.equal(mass.abfragen, 5, 'Es gingen mehr Abfragen hinaus als erlaubt'); // was gebremst ist, kommt beim Fahrplandienst nicht an
+  assert.equal((await suchen('/api/suche', frage(`0${gut[0]}:00`.slice(-5)))).status, 200, 'Gespeichertes muss weiterhin kommen');
+  assert.equal(mass.abfragen, 5);
+  // Wer angemeldet ist, sucht weiter, auch genau das, was beim Besuch gebremst wurde
+  assert.equal((await suchen('/api/suche', frage(`0${gut.at(-1) + 1}:00`.slice(-5)), anna)).status, 200);
+  assert.ok(mass.abfragen > 5);
+  const { abfragen } = (await ruf('GET', '/api/zugang', null, anna)).daten;
+  assert.deepEqual([abfragen.grenzeBesuch, abfragen.tage.at(-1).besuch, abfragen.tage.at(-1).verbindungen], [6, 5, mass.abfragen]);
 }
 
 async function pruefe() {
