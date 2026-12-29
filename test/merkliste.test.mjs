@@ -13,21 +13,25 @@ const { merklisteAufPlatte } = await import('../src/platte.mjs');
 const { alle: merkliste, merke, vergiss, kalendereintrag } = merklisteMit(merklisteAufPlatte(datei));
 const { suche, Eingabefehler } = await import('../src/suche.mjs');
 const { staedteZu } = await import('../src/orte.mjs');
+const { ortszeitNachUtc } = await import('../src/zeit.mjs');
 const { server } = await import('../server.mjs');
 after(() => { server.close(); fs.rmSync(ordner, { recursive: true, force: true }); });
 
 // Das Muster ist vom 20.1.2027. F체r andere Reisetage alle Zeiten um ganze Tage verschieben.
 const roh = fs.readFileSync(new URL('./muster-zuerich-stockholm.json', import.meta.url), 'utf8');
 const musterAm = (datum) => {
-  const plus = Date.parse(datum) - Date.parse('2027-01-20');
+  const mittag = (tag) => +ortszeitNachUtc(tag, '12:00', 'Europe/Zurich'); // auch im Sommer die gleiche Ortszeit
+  const plus = mittag(datum) - mittag('2027-01-20');
   return JSON.parse(roh.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/g, (t) => new Date(Date.parse(t) + plus).toISOString().replace('.000Z', 'Z')));
 };
+/** Antwortet wie der Fahrplandienst: f체r den gefragten Tag, auch wenn das eine fr체here Woche ist. */
+const amGefragten = async (f) => musterAm(f.zeit.toISOString().slice(0, 10));
 const [von, nach] = ['Z체rich', 'Stockholm'].map((n) => staedteZu(n)[0]);
 const HEUTE = '2026-12-26';
 const reisende = { ohne: 2, halbtax: 0, ga: 0 };
 /** Reise weit voraus: Der Verkauf ist beim Merken noch zu. */
 const angaben = async (datum = '2027-09-08', heute = HEUTE) => {
-  const r = await suche({ von, nach, datum, reisende }, { jetzt: new Date(`${heute}T10:00:00Z`), hole: async () => musterAm(datum), teil: async () => [] });
+  const r = await suche({ von, nach, datum, reisende }, { jetzt: new Date(`${heute}T10:00:00Z`), hole: amGefragten, teil: async () => [] });
   return { verbindung: { ...r.verbindungen[0], geschaetzt: r.geschaetzt }, frage: { von, nach, datum, zeit: '07:00', reisende, rueckfahrt: { richtung: 'hin', datum: '2027-09-20' } } };
 };
 
@@ -56,7 +60,7 @@ test('Verkaufsstand: l채uft mit dem Datum mit und stimmt mit einer neuen Suche �
   const datum = '2027-09-08';
   // An jedem Tag muss die gemerkte Reise das Gleiche sagen wie eine frische Suche
   for (const tag of ['2027-01-15', '2027-03-20', '2027-05-01', '2027-06-20', '2027-07-20', '2027-09-01']) {
-    const r = await suche({ von, nach, datum, reisende }, { jetzt: new Date(`${tag}T10:00:00Z`), hole: async () => musterAm(datum), teil: async () => [] });
+    const r = await suche({ von, nach, datum, reisende }, { jetzt: new Date(`${tag}T10:00:00Z`), hole: amGefragten, teil: async () => [] });
     const neu = r.verbindungen.find((v) => kennung(v, reisende) === id);
     assert.deepEqual(am(tag).verbindung.kaeufe.map((k) => k.verkauf.stufe), neu.kaeufe.map((k) => k.verkauf.stufe), tag);
     assert.equal(am(tag).verbindung.plan, neu.plan, tag);

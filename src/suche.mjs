@@ -1,10 +1,11 @@
 import { sucheVerbindungen, sucheTeil, sucheLand } from './fahrplan.mjs';
 import { sucheMitFaehre, schiffsluecke } from './faehren.mjs';
 import { naechsteStadt } from './orte.mjs';
-import { gebietVon, distanzKm, griechisch } from './land.mjs';
+import { gebietVon, distanzKm, griechisch, LANDNAMEN } from './land.mjs';
 import { sucheMitNacht } from './uebernachtung.mjs';
 import { analysieren, auswaehlen, reparaturen } from './empfehlung.mjs';
 import { ortszeitNachUtc, ortszeit, tageZwischen, datumPlus, fahrplanwechsel } from './zeit.mjs';
+import { vergleichstag, inWoche, langeVoraus, GESICHERT_TAGE, VORAUS_TAGE, KURZ_VORAUS } from './woche.mjs';
 import { Fahrplanfehler } from './fahrplan.mjs';
 import { pruefeReisende, Reisendenfehler, EINE_PERSON } from './reisende.mjs';
 import { pruefeFilter, istAktiv, passt, Filterfehler } from './filter.mjs';
@@ -17,21 +18,11 @@ function pruefeOrt(o, feld) {
   }
 }
 
-// Messung vom 26.12.2026: SNCF, Renfe und PKP liefern ihren Fahrplan nur rund vier Wochen voraus,
-// die übrigen Bahnen etwa elf Wochen. Danach fehlen Züge, ohne dass der Dienst es meldet.
-const GESICHERT_TAGE = 27;
-const VORAUS_TAGE = 77;
-const KURZ_VORAUS = new Set(['FR', 'ES', 'PL']);
+export { vergleichstag };
 // Griechenland und die Türkei waren am 26.12.2026 nur bis Ende Jahr geladen: Dort hilft höchstens die laufende Woche
 const NUR_DIESE_WOCHE = new Set(['GR', 'TR']);
 const WOCHE_TAGE = 6;
 const HOECHSTENS_TAGE = 365;
-
-/** Gleicher Wochentag innerhalb der gesicherten Zeit. */
-export function vergleichstag(datum, heute, gesichert = GESICHERT_TAGE) {
-  const zuViel = tageZwischen(heute, datum) - gesichert;
-  return zuViel <= 0 ? datum : datumPlus(datum, -7 * Math.ceil(zuViel / 7));
-}
 
 /**
  * Was zu Zeiten von einem anderen Tag zu sagen ist. fern: Für das Reisedatum gibt es noch gar keinen Fahrplan, die Zeiten sind nur ein Richtwert.
@@ -45,7 +36,24 @@ export function schaetzung(datum, heute, stammtVom, vorausTage = VORAUS_TAGE) {
 function vorausTage({ meer, verbindungen }) {
   const laender = new Set(verbindungen.flatMap((v) => v.laender));
   if ([...NUR_DIESE_WOCHE].some((l) => laender.has(l))) return WOCHE_TAGE;
-  return meer || [...KURZ_VORAUS].some((l) => laender.has(l)) ? GESICHERT_TAGE : VORAUS_TAGE;
+  const beide = (z) => [[z.ab, z.weg[0]], [z.an, z.weg.at(-1)]].every(([p, w]) => w && langeVoraus({ land: p.land, lat: w[0], lon: w[1] }));
+  if (meer) return verbindungen.every((v) => v.zuege.every((z) => z.faehre || beide(z))) ? VORAUS_TAGE : GESICHERT_TAGE;
+  return [...KURZ_VORAUS].some((l) => laender.has(l)) ? GESICHERT_TAGE : VORAUS_TAGE;
+}
+
+/**
+ * Von welchem Tag die Züge stammen. tag: der abgefragte Reisetag. Ein Teilstück kann aus einer noch früheren Woche kommen (zurueck),
+ * etwa die Busse in Island. aeltere nennt dann, wo das ist.
+ */
+function herkunft(verbindungen, tag, datum) {
+  const zuege = verbindungen.flatMap((v) => v.zuege).filter((z) => !z.faehre);
+  const zurueck = zuege.map((z) => z.zurueck ?? 0);
+  const [min, max] = [Math.min(...zurueck), Math.max(...zurueck)];
+  if (!zuege.length || (tag === datum && !max)) return { geschaetzt: tag === datum ? null : tag };
+  if (tag === datum && !min) return { geschaetzt: datumPlus(tag, -max) };
+  const alt = new Map();
+  for (const z of zuege) if ((z.zurueck ?? 0) - min > 14 && !alt.has(z.ab.land)) alt.set(z.ab.land, datumPlus(z.ab.datum, tageZwischen(datum, tag) - z.zurueck));
+  return { geschaetzt: datumPlus(tag, -min), ...(alt.size ? { aeltere: [...alt].map(([land, vom]) => ({ land: LANDNAMEN[land] ?? land, vom })) } : {}) };
 }
 
 /**
@@ -122,6 +130,7 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
   const nurFaehre = meer && ![gebiet, gebietVon(nach)].every((g) => UEBER_LAND.has(g));
   // Zwischen griechischen Häfen kennt der Fahrplandienst für die nächsten Tage auch Schiffe, die in der Tabelle fehlen
   const inGriechenland = [gebiet, gebietVon(nach)].every(griechisch);
+  const nurMeer = nurFaehre && !inGriechenland;
   // Start oder Ziel hat vielleicht keinen Bahnhof: Linienbus und kleine Fähre gehören von Anfang an dazu
   const linienbus = Boolean(von.linienbus || nach.linienbus);
 
@@ -132,7 +141,7 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
     const ctx = { heute, versatzTage: tageZwischen(tag, datum), ankunft, wunschzeit: wunsch.toISOString(), vonStadt: von.art === 'stadt' && !von.linienbus, nachStadt: nach.art === 'stadt' && !nach.linienbus, linienbus: alles,
       orte: { Start: von.linienbus && von, Ziel: nach.linienbus && nach }, reisende, rueckfahrt };
     const heikel = (i) => (analysieren(i, ctx)?.umstiege.some((u) => u.stufe === 'kritisch') ? 1 : 0);
-    const mitFaehre = (mitBus = bus, weit = false) => { schritt(weit ? 'Mit dem Zug komme ich nicht zum Hafen. Ich suche auch mit dem Bus.' : 'Ich prüfe Fähren und die Züge zum Hafen.'); return sucheMitFaehre({ von, nach, zeit: wunsch, ankunft, versatz: ctx.versatzTage, fahrt: (f) => land(gebietVon(f.von), mitBus, filter)(weit ? { ...f, von: { ...f.von, linienbus: true } } : f), heikel }); };
+    const mitFaehre = (mitBus = bus, weit = false) => { schritt(weit ? 'Mit dem Zug komme ich nicht zum Hafen. Ich suche auch mit dem Bus.' : 'Ich prüfe Fähren und die Züge zum Hafen.'); return sucheMitFaehre({ von, nach, zeit: wunsch, ankunft, versatz: ctx.versatzTage, fahrt: inWoche(heute, (f) => land(gebietVon(f.von), mitBus, filter)(weit ? { ...f, von: { ...f.von, linienbus: true } } : f)), heikel }); };
     let schiffe = meer || faehre ? await mitFaehre() : [];
     if (nurFaehre && !schiffe.length && !gefiltert) schiffe = await mitFaehre(true, true);
     let roh = meer ? [] : await hole({ von, nach, zeit: wunsch, ankunft, bus, gebiet, filter, linienbus });
@@ -149,23 +158,27 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
     // Der Dienst schaut manchmal auch vor der gewünschten Abfahrt. Das zählt nur, wenn es sonst nichts gibt.
     const puenktlich = alle.filter((f) => ankunft || Date.parse(f.v.abIso) >= wunsch.getTime());
     const faelle = puenktlich.length ? puenktlich : alle;
-    await verbessere(faelle, { von, nach, bus: bus || ersatzBus, wunsch, ankunft, ctx, teil, filter, linienbus: alles });
+    await verbessere(faelle, { von, nach, bus: bus || ersatzBus, wunsch, ankunft, ctx, teil: nurMeer ? inWoche(heute, teil) : teil, filter, linienbus: alles });
     return auswaehlen(faelle.map((f) => f.v), { mitFaehre: faehre });
   };
 
-  const ersatz = vergleichstag(datum, heute);
+  // Mit Schiff wählt jedes Teilstück seine Woche selbst
+  const spaeteste = vergleichstag(datum, heute, VORAUS_TAGE);
+  const ersatz = nurMeer ? spaeteste : vergleichstag(datum, heute);
   let verbindungen = await lauf(ersatz);
   let geschaetzt = ersatz === datum ? null : ersatz;
-  // Ausserhalb der Länder mit kurzem Vorlauf ist der echte Tag besser, solange er geladen ist
-  if (geschaetzt && !meer && !verbindungen.some((v) => v.laender.some((l) => KURZ_VORAUS.has(l)))) {
-    const echt = await lauf(datum).catch((e) => { if (e instanceof Fahrplanfehler) return []; throw e; });
-    if (echt.length) { verbindungen = echt; geschaetzt = null; }
+  let aeltere;
+  if (nurMeer) ({ geschaetzt, aeltere } = herkunft(verbindungen, ersatz, datum));
+  // Ausserhalb der Länder mit kurzem Vorlauf ist der echte Tag besser, solange er geladen ist. Sonst der letzte Tag, der es ist: Er liegt am nächsten.
+  if (geschaetzt && !meer && spaeteste !== ersatz && !verbindungen.some((v) => v.laender.some((l) => KURZ_VORAUS.has(l)))) {
+    const spaeter = await lauf(spaeteste).catch((e) => { if (e instanceof Fahrplanfehler) return []; throw e; });
+    if (spaeter.length) { verbindungen = spaeter; geschaetzt = spaeteste === datum ? null : spaeteste; }
   }
   if (!verbindungen.length && dieseWoche.hilft && [von, nach].some((o) => NUR_DIESE_WOCHE.has(o.land))) {
     const nah = vergleichstag(datum, heute, WOCHE_TAGE);
     if (nah !== ersatz) { verbindungen = await lauf(nah); geschaetzt = nah; dieseWoche.hilft = verbindungen.length > 0; }
   }
-  return { von: von.name, nach: nach.name, datum, zeit, ankunft, bus, nurFaehre, ersatzBus, linienbus, meer, filter, gefiltert, geschaetzt: verbindungen.length ? geschaetzt : null, luecke: verbindungen.length ? null : lueckeZu({ von, nach, datum, meer }), verbindungen };
+  return { von: von.name, nach: nach.name, datum, zeit, ankunft, bus, nurFaehre, ersatzBus, linienbus, meer, filter, gefiltert, geschaetzt: verbindungen.length ? geschaetzt : null, ...(aeltere && verbindungen.length ? { aeltere } : {}), luecke: verbindungen.length ? null : lueckeZu({ von, nach, datum, meer }), verbindungen };
 }
 
 /** Findet das Tool nichts, soll es sagen, woran es liegt und was stattdessen geht. */

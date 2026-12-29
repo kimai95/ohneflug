@@ -130,8 +130,9 @@ const MODI = (gebiet, bus, filter = KEIN_FILTER, linienbus = false) => (gebiet !
 const FUSSWEG = { maxPreTransitTime: '2400', maxPostTransitTime: '2400' };
 const zuFuss = (linienbus) => (linienbus ? FUSSWEG : {});
 
-// In Island fahren die Überlandbusse nur an einzelnen Tagen: Der Weg quer durchs Land braucht zwei Nächte
-const LANGSAM = { maxTravelTime: '4320', searchWindow: '43200' };
+// In Island fahren die Überlandbusse nur an einzelnen Tagen: Der Weg quer durchs Land braucht zwei Nächte.
+// Die Höchstdauer zählt ab dem Start der Suche, darum fünf Tage. Sonst findet, wer am falschen Wochentag startet, gar nichts.
+const LANGSAM = { maxTravelTime: '7200', searchWindow: '43200' };
 
 /** Landstrecke vor oder nach einer Fähre. Fehler gelten als «nichts gefunden», damit die übrigen Linien weiterlaufen. */
 export const sucheLand = (gebiet, bus, filter) => ({ von, nach, zeit, ankunft = false }) => plan({

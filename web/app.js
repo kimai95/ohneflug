@@ -324,7 +324,7 @@ function reise(v) {
       zub('Nacht');
     } else if (u) {
       const h = Math.floor(u.minuten / 60);
-      const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck((h >= 48 ? [`${Math.floor(h / 24)} Tage`, h % 24 && `${h % 24} Std.`] : [h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`]).filter(Boolean).join(' '))} ${mitWeg ? 'bis zum nächsten Schiff, dieser Weg eingerechnet' : 'zum Umsteigen'}. `), u.text);
+      const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck((h >= 48 ? [`${Math.floor(h / 24)} Tage`, h % 24 && `${h % 24} Std.`] : [h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`]).filter(Boolean).join(' '))} ${mitWeg ? 'bis zum nächsten Schiff, dieser Weg eingerechnet' : u.stufe === 'nacht' ? 'Aufenthalt' : 'zum Umsteigen'}. `), u.text);
       u.quellen.forEach((q) => li.append(' ', link(q.titel, q.url)));
       ol.append(li);
     }
@@ -349,7 +349,7 @@ function richtwert(v) {
 function schaetzhinweis(r, was) {
   const { fern, echtAb } = r.schaetzung ?? {};
   const [tag, vom] = [datumText(r.datum), datumText(r.geschaetzt)];
-  const wieder = echtAb ? ` Die echten Zeiten gibt es etwa ab dem ${datumText(echtAb)}.` : '';
+  const wieder = (r.aeltere ?? []).map((a) => ` Die Zeiten in ${a.land} stammen vom ${datumText(a.vom)}.`).join('') + (echtAb ? ` Die echten Zeiten gibt es etwa ab dem ${datumText(echtAb)}.` : '');
   return el('p', 'schaetzung', ...(fern
     ? [el('b', '', `Für den ${tag} gibt es noch keinen Zugfahrplan. `), `Du siehst als Richtwert die ${was} vom gleichen Wochentag, dem ${vom}. An deinem Tag können andere Züge fahren.${wieder}`]
     : [el('b', '', 'Fahrplan geschätzt. '), `Für den ${tag} sind noch nicht alle Züge bekannt. Du siehst die ${was} vom gleichen Wochentag, dem ${vom}. Zeiten und Zugnummern können abweichen.${wieder}`]));
@@ -385,7 +385,8 @@ const zuTickets = (v) => v.ticketzahl > 0 && knopf('Zu den Tickets', (e) => e.ta
 function reisekarte(v, nr, frage) {
   const nacht = v.uebernachtung;
   const etiketten = el('span', 'etiketten', ...v.etiketten.map((t) => el('span', `etikett${t === 'Empfohlen' ? ' haupt' : ''}`, t)), v.warnung && el('span', 'etikett warn', 'Umstieg zu knapp'));
-  if (v.umstiege.some((u) => u.stufe === 'nacht')) etiketten.lastChild.textContent = 'Übernachtung nötig';
+  const naechte = v.umstiege.reduce((n, u) => n + (u.stufe === 'nacht' ? u.naechte ?? 1 : 0), 0);
+  if (naechte) etiketten.lastChild.textContent = naechte > 1 ? `${naechte} Übernachtungen nötig` : 'Übernachtung nötig';
   if (v.ab.datum !== frage.datum) etiketten.append(el('span', 'etikett tag', `Abfahrt am ${datumText(v.ab.datum)}`)); // etwa wenn die Fähre erst am nächsten Tag fährt
   const billig = el('span', 'etikett billig', 'Günstigste Tickets'); billig.hidden = true; etiketten.append(billig);
   const wert = richtwert(v); if (wert) etiketten.append(el('span', 'etikett tag', wert));

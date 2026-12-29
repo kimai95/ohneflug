@@ -328,8 +328,9 @@ Falsche Zeiten nimmt man mit `git revert` in `main` zurück oder korrigiert sie 
 
 ## Grenzen
 
-- SNCF, Renfe und PKP sind im Fahrplandienst nur rund vier Wochen voraus vollständig, die übrigen Bahnen rund elf Wochen (gemessen am 26.12.2026). Für spätere Daten zeigt das Tool die Züge vom gleichen Wochentag in der gesicherten Zeit und kennzeichnet sie als geschätzt. Weiter als elf Wochen voraus oder über den Fahrplanwechsel im Dezember hinweg heissen sie «nur Richtwert», und das Tool nennt den Tag, ab dem es die echten Zeiten etwa gibt. Fähren ohne belegten Fahrplan für den Tag tragen den gleichen Vermerk.
+- SNCF, Renfe und PKP sind im Fahrplandienst nur rund vier Wochen voraus vollständig, die übrigen Bahnen rund elf Wochen (gemessen am 26.12.2026). Für spätere Daten zeigt das Tool die Züge vom gleichen Wochentag der spätesten Woche, die geladen ist, und kennzeichnet sie als geschätzt. Bei Reisen mit Schiff gilt das je Teilstück (`src/woche.mjs`): Die Anreise nach Dänemark kommt aus der elften Woche, die Busse in Island aus der vierten. So verfälscht eine Baustelle in den nächsten Wochen möglichst wenig. Weiter als elf Wochen voraus oder über den Fahrplanwechsel im Dezember hinweg heissen sie «nur Richtwert», und das Tool nennt den Tag, ab dem es die echten Zeiten etwa gibt. Fähren ohne belegten Fahrplan für den Tag tragen den gleichen Vermerk.
 - Kaufregeln: Stand 26.12.2026. Nicht belegte Angaben sind im Tool gekennzeichnet.
+- Lange Wege zum Schiff und zurück (`src/naechte.mjs`): Niemand soll die Nacht auf Bahnsteigen verbringen oder länger als 17 Stunden am Stück reisen. Das Tool sucht dann einen Nachtzug oder eine Nacht in einer Stadt auf dem Weg, das braucht bis zu fünf zusätzliche Abfragen. Geht beides nicht, zeigt es die Reise durch die Nacht.
 - Umsteigezeiten sind eigene Richtwerte, ausser beim Bahnhofswechsel in Paris (Seat61).
 - Findet das Tool keine reine Zugverbindung, sucht es von selbst mit Fernbus weiter, etwa nach Lissabon, Tallinn oder Zadar.
 - Lücken im Fahrplandienst, gemessen am 26.12.2026 an den Abfahrtstafeln von über 70 Bahnhöfen in 38 Ländern:

@@ -4,6 +4,7 @@ import FAEHREN from '../daten/faehren.json' with { type: 'json' };
 import ANSCHLUSSLISTE from '../daten/anschluesse.json' with { type: 'json' };
 import { distanzKm, gebietVon, griechisch, LANDNAMEN } from './land.mjs';
 import { ortszeitNachUtc, ortszeit, datumPlus, tageZwischen } from './zeit.mjs';
+import { strapazen, muehe, brauchtHotel, ausgeruht, mitHotel, amMorgen } from './naechte.mjs';
 
 const MIN = 60000;
 const NAH_KM = 5;
@@ -25,7 +26,7 @@ export const VONBORD_MIN = 20;
 
 const punkt = (h) => ({ lat: h.lat, lon: h.lon, land: h.land });
 // Ohne Bahnhof beim Hafen führt der Weg mit dem Bus dorthin
-const halt = (h) => (h.bahnhof ? { ...h.bahnhof, land: h.land, ...(/bus/i.test(h.bahnhof.name) ? { linienbus: true } : {}) } : { name: h.ort, ...punkt(h), linienbus: true });
+const halt = (h) => (h.bahnhof ? { ...h.bahnhof, land: h.land, tz: h.tz, ...(/bus/i.test(h.bahnhof.name) ? { linienbus: true } : {}) } : { name: h.ort, ...punkt(h), tz: h.tz, linienbus: true });
 const gebiet = (h) => gebietVon(punkt(h));
 const fahrplan = (l) => l.abfahrten.length > 0;
 
@@ -272,6 +273,10 @@ const beginn = (i) => Date.parse(i.legs[0]?.startTime);
 const ende = (i) => Date.parse(i.legs.at(-1)?.endTime);
 // Spät losfahren ist gut, aber jeder Umstieg wiegt so viel wie eine Stunde
 const bequem = (i) => beginn(i) - 60 * MIN * (i.legs.filter((l) => l.mode !== 'WALK').length - 1);
+// Zuerst was sicher klappt, dann ohne Nacht auf Bahnsteigen, dann was bequem ist
+const nachRuhe = (heikel) => (a, b) => heikel(a) - heikel(b) || strapazen(a) - strapazen(b) || bequem(b) - bequem(a);
+const LANGE_WARTEN_MIN = 30 * 60; // mehr als eine Nacht im Hafenort ist zu viel
+const RESERVE_MIN = 120;
 const PUFFER_MIN = 60; // so viel Reserve vor dem Check-in ist erwünscht
 
 // Strecken, zu denen der Fahrplandienst nichts weiss, wohl aber eine andere Quelle: spart Abfragen
@@ -366,10 +371,21 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
     if (takt) legs.push(imTakt(l.von, von, 'hin', new Date(+f.ab - vorHafen)));
     if (!nah) {
       const spaetestens = +f.ab - vorHafen - PUFFER_MIN * MIN;
-      let wahl = angebote.filter((a) => ende(a) <= spaetestens).sort((a, b) => heikel(a) - heikel(b) || bequem(b) - bequem(a))[0] ?? frueheste;
+      const rechtzeitig = angebote.filter((a) => ende(a) <= spaetestens).sort(nachRuhe(heikel));
+      let wahl = rechtzeitig[0] ?? frueheste;
+      let spaeter = [];
       if (spaetestens - ende(wahl) > 180 * MIN) { // lieber später losfahren als lange am Hafen warten
-        const spaeter = (await fahrt({ von: ort, nach: ziel, zeit: new Date(spaetestens), ankunft: true })).filter((a) => beginn(a) >= +t);
-        if (spaeter.length) wahl = [...spaeter].sort((a, b) => heikel(a) - heikel(b) || bequem(b) - bequem(a))[0];
+        spaeter = (await fahrt({ von: ort, nach: ziel, zeit: new Date(spaetestens), ankunft: true })).filter((a) => beginn(a) >= +t).sort(nachRuhe(heikel));
+        if (spaeter.length && strapazen(spaeter[0]) <= strapazen(wahl)) wahl = spaeter[0]; // aber nicht auf Kosten einer Nacht
+      }
+      const zuFrueh = spaetestens - ende(wahl) > LANGE_WARTEN_MIN * MIN;
+      if (gebiet(l.von) === 'KONTINENT' && (strapazen(wahl) || zuFrueh || brauchtHotel(wahl))) {
+        // Fährt das Schiff nicht täglich, soll eine Verspätung unterwegs nicht die ganze Reise kosten
+        const bis = spaetestens - (new Set(l.abfahrten.flatMap((a) => a.tage)).size < 7 ? RESERVE_MIN * MIN : 0);
+        const gut = !strapazen(wahl) && !zuFrueh;
+        const ruhig = await ausgeruht({ von: { ...ort, tz: ort.tz ?? l.von.tz }, nach: ziel, fruehestens: +t, spaetestens: bis, fahrt, heikel });
+        if (gut) wahl = ruhig && muehe(ruhig) < muehe(wahl) ? ruhig : wahl;
+        else wahl = ruhig ?? await mitHotel([...rechtzeitig, ...spaeter], { nach: ziel, spaetestens: bis, fahrt }) ?? (zuFrueh && spaeter[0] ? spaeter[0] : wahl);
       }
       legs.push(...wahl.legs);
     }
@@ -382,9 +398,19 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
   const letzter = linien.at(-1).nach;
   const takt = imTakt(letzter, nach, 'her', t);
   if (takt) return [mitOffen({ legs: [...legs, takt] })];
-  const weiter = bekannt(letzter, nach) ? [] : await fahrt({ von: ort, nach, zeit: t });
+  const weiter = bekannt(letzter, nach) ? [] : await ruhigWeiter(ort, nach, t, fahrt);
   if (!weiter.length) return offen || zuWeit(ort) ? [] : [mitOffen({ legs }, offenAb(letzter, nach, 'Ziel', +t))];
   return weiter.slice(0, 2).map((w) => mitOffen({ legs: [...legs, ...w.legs] }));
+}
+
+/** Die Weiterreise nach dem Schiff. Geht sie nur mitten durch die Nacht, dann lieber am Hafen oder in einer Stadt auf dem Weg schlafen. */
+async function ruhigWeiter(ort, nach, zeit, fahrt) {
+  const weiter = [...await fahrt({ von: ort, nach, zeit })].sort((a, b) => strapazen(a) - strapazen(b));
+  if (!weiter.length || !strapazen(weiter[0])) return weiter;
+  const da = ortszeit(zeit.toISOString(), ort.tz);
+  const amHafen = () => amMorgen(ort, da.datum, { nach, fahrt });
+  const ruhig = da.zeit >= '17:00' ? await amHafen() ?? await mitHotel(weiter, { nach, fahrt }) : await mitHotel(weiter, { nach, fahrt }) ?? await amHafen();
+  return ruhig ? [ruhig] : weiter;
 }
 
 async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
@@ -408,7 +434,7 @@ async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) 
       t = new Date(+t - offen.minuten * MIN);
     } else if (!nah) {
       const angebote = !danach && bekannt(l.nach, nach) ? [] : await fahrt({ von: start, nach: ort, zeit: t, ankunft: true });
-      if (angebote.length) wahl = angebote.reduce((a, b) => (beginn(b) > beginn(a) ? b : a));
+      if (angebote.length) wahl = [...angebote].sort((a, b) => strapazen(a) - strapazen(b) || beginn(b) - beginn(a))[0];
       else if (!danach && !zuWeit(start)) { offen = offenAb(l.nach, nach); t = new Date(+t - offen.minuten * MIN); }
       else if (danach && !offen && distanzKm(start, ort) <= WEITERWEG_KM) { offen = { ...offenAb(l.nach, { ...ort, name: ohneKlammer(danach.von.ort) }, 'Mitte'), vor: danach.id }; t = new Date(+t - offen.minuten * MIN); }
       else return [];
@@ -423,10 +449,11 @@ async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) 
   if (distanzKm(von, ort) < NAH_KM) return [mitOffen({ legs })];
   const takt = imTakt(linien[0].von, von, 'hin', new Date(+t + PUFFER_MIN * MIN));
   if (takt) return [mitOffen({ legs: [takt, ...legs] })];
-  const anreise = await fahrt({ von, nach: ort, zeit: t, ankunft: true });
+  const anreise = [...await fahrt({ von, nach: ort, zeit: t, ankunft: true })].sort(nachRuhe(heikel));
   if (!anreise.length && zuFern(linien[0].von, von)) return [];
   if (!anreise.length && !offen) return [{ legs, offen: offenAb(linien[0].von, von, 'Start') }];
-  return [...anreise].sort((a, b) => heikel(a) - heikel(b) || bequem(b) - bequem(a)).slice(0, 2).map((w) => mitOffen({ legs: [...w.legs, ...legs] }));
+  const ruhig = anreise.length && strapazen(anreise[0]) ? await mitHotel(anreise, { nach: ort, spaetestens: +t, fahrt }) : null;
+  return (ruhig ? [ruhig] : anreise.slice(0, 2)).map((w) => mitOffen({ legs: [...w.legs, ...legs] }));
 }
 
 /**

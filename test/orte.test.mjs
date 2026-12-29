@@ -173,7 +173,7 @@ test('Die Abfrage verlangt alle Verkehrsmittel und einen längeren Weg zu Fuss',
   await sucheVerbindungen({ von: VON, nach: { ...NACH, lat: 46.6 }, zeit: jetzt });
   assert.deepEqual([letzte().get('transitModes'), letzte().get('maxPostTransitTime')], ['RAIL', null]);
   await sucheLand('IS', false)({ von: { lat: 65.26, lon: -14 }, nach: ort('Reykjavik'), zeit: jetzt });
-  assert.equal(letzte().get('maxTravelTime'), '4320');
+  assert.equal(letzte().get('maxTravelTime'), '7200');
 });
 
 test('Karte «Wohin?»: ab einem Ort ohne Bahn nennt sie eine Stadt mit Bahnhof', async () => {

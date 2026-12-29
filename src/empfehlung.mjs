@@ -7,6 +7,7 @@ import { shoplink, faehrlink, tagespreise, RUECKFAHRKARTE } from './shoplinks.mj
 import { aboFuer, EINE_PERSON } from './reisende.mjs';
 import { faehrtDurchDieNacht } from './filter.mjs';
 import { spanneVon } from './preise.mjs';
+import { SCHLAF_MIN } from './naechte.mjs';
 
 const WOCHENTAG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const runde = (grad) => Math.round(grad * 1000) / 1000;
@@ -55,7 +56,7 @@ function abschnittVon(leg) {
   const a = {
     modus: nightjetNummer(leg) ? 'NIGHT_RAIL' : leg.mode, zug: zugName(leg), betreiber: leg.agencyName || '', betreiberUrl: leg.agencyUrl || '',
     richtung: leg.headsign ? bahnhofName(leg.headsign) : '', von, nach, ab: leg.scheduledStartTime || leg.startTime, an: leg.scheduledEndTime || leg.endTime,
-    gleisAb: leg.from.scheduledTrack || leg.from.track || '', hochgerechnet: Boolean(leg.loopedCalendarSince) || leg.gesichert === false, vom: leg.vom ?? null, ausfall: Boolean(leg.cancelled), faehre: leg.faehre ?? null, hinweis: leg.hinweis ?? '',
+    gleisAb: leg.from.scheduledTrack || leg.from.track || '', hochgerechnet: Boolean(leg.loopedCalendarSince) || leg.gesichert === false, vom: leg.vom ?? null, ausfall: Boolean(leg.cancelled), faehre: leg.faehre ?? null, hinweis: leg.hinweis ?? '', ...(leg.zurueck ? { zurueck: leg.zurueck } : {}),
     halte: (leg.intermediateStops ?? []).map((s) => ({ ...ort(s), zeit: s.scheduledDeparture ?? s.departure ?? s.scheduledArrival ?? s.arrival })),
   };
   a.dauerMin = minutenZwischen(a.ab, a.an);
@@ -126,11 +127,13 @@ function shopsFuer(produkte) {
 
 // Der Rang zählt nach Fahrzeit: Der Shop des längsten Zuges hat Vorrang.
 /** Teilt die Züge in möglichst wenige Tickets auf. Mehr Schutz bei Verspätung, weniger Aufwand. */
-export function aufteilen(produkte) {
+/** schnitte: Stellen, an denen ein neues Ticket beginnt, etwa nach einer Nacht im Hotel. */
+export function aufteilen(produkte, schnitte = []) {
   const n = produkte.length;
   const best = [{ anzahl: 0, rang: 0, gruppen: [] }];
   for (let ende = 1; ende <= n; ende += 1) {
     for (let start = 0; start < ende; start += 1) {
+      if (schnitte.some((s) => s > start && s < ende)) continue;
       const stueck = produkte.slice(start, ende);
       let wahl = shopsFuer(stueck)[0];
       // Mehrere Linienbusse des gleichen Betreibers: ein Weg zum Ticket, auch ohne geprüften Shop
@@ -311,6 +314,9 @@ export function umsteigebedarf(x, y, { getrennt, zugbindung, wegMin }) {
 }
 
 const naechteText = (von, bis) => { const n = tageZwischen(von.datum, bis.datum); return n > 1 ? `${n} Übernachtungen` : 'eine Übernachtung'; };
+const naechte = (stufe, von, bis) => (stufe === 'nacht' ? { naechte: Math.max(1, tageZwischen(von.datum, bis.datum)) } : {});
+/** Eine Pause über Nacht, die lang genug ist, um zu schlafen. */
+const imHotel = (x, y) => minutenZwischen(x.an, y.ab) >= SCHLAF_MIN && ortszeit(x.an, x.nach.tz).datum !== ortszeit(y.ab, y.von.tz).datum;
 
 const TAEGLICH = 7;
 /** Umstieg zwischen Zug und Schiff: Weg zum Hafen, Check-in, Folgen einer Verspätung. */
@@ -330,13 +336,13 @@ function hafenwechsel(x, y, b, minuten, getrennt) {
     if (ab.zeit < '06:00') s.push('Das Schiff legt in der Nacht ab. Klär beim Kauf, ab wann du an Bord darfst.');
   }
   if (stufe === 'kritisch') s.push(`Zu knapp. Plan hier mindestens ${b.min} Minuten ein, besser ${b.gut}.`);
-  else if (stufe === 'nacht') s.push(`Hier brauchst du ${naechteText(an, ab)}.`);
+  else if (stufe === 'nacht') s.push(`Hier brauchst du ${naechteText(an, ab)}.${!aufsSchiff && minuten > 24 * 60 ? ' Vorher fährt nichts, das dich früher ans Ziel bringt.' : ''}`);
   else if (stufe === 'knapp') s.push(`Knapp. Besser wären ${b.gut} Minuten.`);
   if (getrennt && aufsSchiff && stufe !== 'nacht') {
     const tage = l ? new Set(l.abfahrten.flatMap((a) => a.tage)).size : TAEGLICH;
     s.push(`Verpasst du das Schiff, kann das Ticket verfallen.${tage < TAEGLICH ? ' Diese Linie fährt nicht jeden Tag.' : ''}`);
   }
-  return { ort: x.nach.name, nachOrt: null, minuten, stufe, getrennt, zugbindung: true, nachts: false, hafen: true, bedarf: b, text: s.join(' '), quellen: [] };
+  return { ort: x.nach.name, nachOrt: null, minuten, stufe, getrennt, zugbindung: true, nachts: false, hafen: true, bedarf: b, text: s.join(' '), quellen: [], ...naechte(stufe, an, ab) };
 }
 
 function umstiegVon(x, y, kaufX, kaufY, international) {
@@ -360,7 +366,8 @@ function umstiegVon(x, y, kaufX, kaufY, international) {
     const mitte = y.nahDavor.length ? `mit ${y.nahDavor.map((l) => l.zug).join(' und ')}` : 'zu Fuss';
     saetze.push(`Bahnhofswechsel ${mitte} nach ${y.von.name}.`);
   }
-  if (ueberNacht) { stufe = 'nacht'; saetze.push(`Der Anschluss fährt erst ${tageZwischen(anZeit.datum, abZeit.datum) > 1 ? `am ${WOCHENTAG[new Date(`${abZeit.datum}T00:00:00Z`).getUTCDay()]}` : abZeit.zeit < '11:00' ? 'am nächsten Morgen' : 'am nächsten Tag'}. Du brauchst ${naechteText(anZeit, abZeit)}.`); }
+  if (ueberNacht && imHotel(x, y) && tageZwischen(anZeit.datum, abZeit.datum) === 1 && abZeit.zeit < '12:00') { stufe = 'nacht'; saetze.push(`Hier übernachtest du. Am nächsten Morgen geht es um ${abZeit.zeit} weiter.`); }
+  else if (ueberNacht) { stufe = 'nacht'; saetze.push(`Der Anschluss fährt erst ${tageZwischen(anZeit.datum, abZeit.datum) > 1 ? `am ${WOCHENTAG[new Date(`${abZeit.datum}T00:00:00Z`).getUTCDay()]}` : abZeit.zeit < '11:00' ? 'am nächsten Morgen' : 'am nächsten Tag'}. Du brauchst ${naechteText(anZeit, abZeit)}.`); }
   else if (stufe === 'kritisch') saetze.push(`Zu knapp. Plan hier mindestens ${b.min} Minuten ein, besser ${b.gut}.`);
   else if (stufe === 'knapp' && getrennt && zugbindung) saetze.push(`Knapp für getrennte Tickets. Besser wären ${b.gut} Minuten.`);
   else if (stufe === 'knapp') saetze.push(minuten < b.min ? 'Sehr kurz, schon eine kleine Verspätung kann reichen.' : 'Kurz, aber im üblichen Rahmen.');
@@ -384,7 +391,7 @@ function umstiegVon(x, y, kaufX, kaufY, international) {
       if (kulanz) saetze.push('Beide Bahnen machen beim Abkommen zur Weiterreise mit. Lass dir die Verspätung im Zug bestätigen, dann darfst du meist den nächsten Zug nehmen. Das ist Kulanz, kein Anspruch.');
     }
   }
-  return { ort: x.nach.name, nachOrt: b.wechsel ? y.von.name : null, minuten, stufe, getrennt, zugbindung, nachts, bedarf: b, text: saetze.join(' '), quellen: [b.quelle, kulanz && 'ajc'].filter(Boolean).map((q) => QUELLEN[q]) };
+  return { ort: x.nach.name, nachOrt: b.wechsel ? y.von.name : null, minuten, stufe, getrennt, zugbindung, nachts, bedarf: b, text: saetze.join(' '), quellen: [b.quelle, kulanz && 'ajc'].filter(Boolean).map((q) => QUELLEN[q]), ...naechte(stufe, anZeit, abZeit) };
 }
 
 // ---------- Verbindung bewerten ----------
@@ -410,7 +417,9 @@ export function analysieren(itinerary, ctx) {
   const { zuege, vorlauf, nachlauf } = zerlegen(itinerary, ctx);
   if (!zuege.length) return null;
   for (const z of zuege) z.produkt = { gewicht: z.dauerMin, betreiber: z.betreiber, ...produktVon({ modus: z.modus, betreiber: z.betreiber, zug: z.zug, vonLand: z.von.land, nachLand: z.nach.land, dauerMin: z.dauerMin, faehre: z.faehre, klein: z.modus === 'FERRY' && !grosseFaehre(z) }) };
-  const gruppen = aufteilen(zuege.map((z) => z.produkt));
+  // Nach einer Nacht im Hotel beginnt ein neues Ticket: Ein durchgehendes schützt dort nicht, und so passt es zu «Übernachtung unterwegs»
+  const hotel = zuege.map((z, i) => i).filter((i) => i > 0 && !zuege[i].faehre && !zuege[i - 1].faehre && !(zuege[i].produkt.linienbus && zuege[i - 1].produkt.linienbus) && imHotel(zuege[i - 1], zuege[i]));
+  const gruppen = aufteilen(zuege.map((z) => z.produkt), hotel);
   const kaeufe = gruppen.map((g, i) => kaufVon(g, i + 1, zuege, ctx));
   const kaufIndex = zuege.map((_, i) => gruppen.findIndex((g) => i >= g.start && i < g.ende));
   const laender = [...new Set(zuege.flatMap((z) => [z.von.land, z.nach.land]).filter(Boolean))];
@@ -440,7 +449,7 @@ export function analysieren(itinerary, ctx) {
       zug: z.zug, betreiber: z.betreiber, richtung: z.richtung, art: z.produkt.art, bus: istBus(z), linienbus: Boolean(z.produkt.linienbus), schiff: z.modus === 'FERRY', faehre: Boolean(z.produkt.faehre), fern: FERN.has(z.modus),
       nacht: istNachtzug(z), nachtUnklar: istNachtzug(z) && !alsNachtzugGemeldet(z),
       ab: { ...zeitpunkt(z.ab, z.von), gleis: z.gleisAb }, an: zeitpunkt(z.an, z.nach), dauerMin: z.dauerMin, dauer: dauerText(z.dauerMin),
-      kauf: kaufIndex[i] + 1, hochgerechnet: z.hochgerechnet, vom: z.vom, ausfall: z.ausfall,
+      kauf: kaufIndex[i] + 1, hochgerechnet: z.hochgerechnet, vom: z.vom, ausfall: z.ausfall, ...(z.zurueck ? { zurueck: z.zurueck } : {}),
       weg: [z.von, ...z.halte, z.nach].filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map((p) => [runde(p.lat), runde(p.lon)]), // für die Karte
     })),
     offen: itinerary.offen ? { ...itinerary.offen, vorZug: itinerary.offen.vor ? zuege.findIndex((z) => z.faehre === itinerary.offen.vor) : null } : null, umstiege, kaeufe, ticketzahl: kaeufe.filter((k) => !k.frei).length, plan: kaufplan(kaeufe),
@@ -518,7 +527,7 @@ export function auswaehlen(liste, { max = 6, mitFaehre = false } = {}) {
   wahl.forEach((v, i) => {
     v.etiketten = [];
     if (i === 0 && !istKritisch(v)) v.etiketten.push('Empfohlen');
-    if (i === iSchnell) v.etiketten.push('Schnellste');
+    if (i === iSchnell && wahl.length > 1) v.etiketten.push('Schnellste');
     if (!v.umstiege.length) v.etiketten.push('Direkt');
     else if (i === iWenig) v.etiketten.push('Wenigste Umstiege');
     v.warnung = istKritisch(v);
@@ -542,7 +551,7 @@ export function reparaturen(itinerary, v) {
   const x = fahrten.findIndex((l) => gleich(l.endTime, v.zuege[i].an.iso));
   const y = fahrten.findIndex((l, n) => n > x && gleich(l.startTime, v.zuege[i + 1].ab.iso));
   if (x < 0 || y < 0) return [];
-  const punkt = (p) => ({ lat: p.lat, lon: p.lon });
+  const punkt = (p) => ({ lat: p.lat, lon: p.lon, tz: p.tz, land: landVon(p) });
   const minuten = v.umstiege[i].bedarf.gut;
   const mitSchiff = fahrten.some((l, n) => n >= y && l.faehre); // die Fähre bleibt, nur die Anreise ändert
   return [
