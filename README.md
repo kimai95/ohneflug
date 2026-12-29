@@ -100,7 +100,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `src/preise.mjs`, `daten/preise-frankreich.json` | Preisspannen der SNCF und Wechselkurse der Europäischen Zentralbank |
 | `web/preise.js`, `web/teilen.js` | Eingetragene Preise lesen, umrechnen und zusammenzählen, Reise als Text zum Verschicken |
 | `src/land.mjs`, `src/zeit.mjs`, `src/orte.mjs`, `src/bahnhoefe.mjs` | Land und Gebiet, Ortszeiten, Ortsvorschläge, Bahnhofsnummern |
-| `daten/faehren.json` | Fährfahrpläne, geprüft und geschrieben mit `node werkzeuge/faehren-zusammenfuehren.mjs daten/faehren-roh/*.json` |
+| `daten/faehren.json` | Fährfahrpläne, von Hand gelesen, nachgeführt nach [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md) |
 | `daten/anschluesse.json` | Buslinien ab Häfen, die der Fahrplandienst nicht kennt (Griechenland, Albanien) |
 | `daten/weitere-orte.json` | Ziele ohne Bahnhof, etwa Santorini oder Dubrovnik |
 | `daten/bahnhoefe.json` | 31'296 Bahnhöfe, erzeugt mit `werkzeuge/bahnhoefe-holen.mjs` aus der Liste von Trainline (ODbL) und Fintraffic (CC BY 4.0) |
@@ -283,7 +283,7 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 
 ## Fähren
 
-246 Linien je Richtung und Reederei, 220 davon mit Fahrplan (gelesen am 26.12.2026, Quellen stehen bei jeder Linie).
+246 Linien je Richtung und Reederei, 220 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
 
 - Ohne Landweg (Finnland, Irland, Griechenland, Sardinien, Korsika, Balearen und andere) sucht das Tool die Fähre von selbst. Sonst mit dem Häkchen «Fähren zeigen».
 - Für viele Linien sind erst die Fahrten bis Anfang Januar 2027 belegt. Danach nimmt das Tool den gleichen Wochentag der letzten belegten Woche und kennzeichnet die Fahrt als nicht bestätigt.
@@ -291,7 +291,7 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 - Einzelne Tage ohne Schiff stehen im Feld `ausfall` (bisher Stockholm–Turku von Silja im Januar 2027 und Kiel–Oslo von Color Line vom 10.01. bis 05.02.2027, dort fährt nur jeden zweiten Tag ein Schiff).
 - Ein Schiff, das den grössten Teil des Wegs abdeckt, etwa Kiel–Oslo, fällt bei der Vorauswahl nie weg.
 - Kein Fahrplan gefunden: Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
-- Die Tabelle veraltet. Vor der Saison neu lesen.
+- Die Tabelle veraltet. Darum liest man jede Woche die 40 dringendsten Linien neu, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
 
 ## Grenzen
 
