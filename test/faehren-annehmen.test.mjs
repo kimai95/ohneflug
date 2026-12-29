@@ -36,7 +36,8 @@ test('Ablauf mit echten Zweigen: übernehmen, zurückweisen, Alarm bei Stille', 
     // Ein kleiner Prüfsatz genügt hier, alle Tests laufen schon rundherum
     fs.writeFileSync(path.join(hier, 'package.json'), JSON.stringify({ type: 'module', scripts: { test: 'node -e "if(require(\'fs\').existsSync(\'rot\'))process.exit(1)"' } }));
     git(ordner, 'init', '-q', '--bare', '-b', 'main', fern); git(hier, 'init', '-q', '-b', 'main'); git(hier, 'add', '-A'); git(hier, 'commit', '-qm', 'Anfang'); git(hier, 'remote', 'add', 'origin', fern); git(hier, 'push', '-q', 'origin', 'main');
-    const liefere = (zweig, dateien) => { git(hier, 'fetch', '-q'); git(hier, 'checkout', '-qB', zweig, 'origin/main'); for (const [d, t] of Object.entries(dateien)) fs.writeFileSync(path.join(hier, d), t); git(hier, 'add', '-A'); git(hier, 'commit', '-qm', 'Lieferung'); git(hier, 'push', '-qf', 'origin', zweig); };
+    let uhr = Date.parse('2027-01-04T08:00:00Z') / 1000; // jede Lieferung eine Minute jünger, auch wenn der Rechner schnell ist
+    const liefere = (zweig, dateien) => { uhr += 60; env.GIT_COMMITTER_DATE = `${uhr} +0000`; git(hier, 'fetch', '-q'); git(hier, 'checkout', '-qB', zweig, 'origin/main'); for (const [d, t] of Object.entries(dateien)) fs.writeFileSync(path.join(hier, d), t); git(hier, 'add', '-A'); git(hier, 'commit', '-qm', 'Lieferung'); git(hier, 'push', '-qf', 'origin', zweig); };
     const nimmAn = (tag, ...dazu) => { fs.rmSync(lauf, { recursive: true, force: true }); git(ordner, 'clone', '-q', fern, lauf); const r = spawnSync(process.execPath, ['werkzeuge/faehren-annehmen.mjs', ...dazu], { cwd: lauf, env: { ...env, HEUTE: tag }, encoding: 'utf8' }); return [r.status, r.stdout]; };
     const zweige = () => git(fern, 'for-each-ref', '--format=%(refname:short)', 'refs/heads').split('\n');
     const gut = JSON.stringify([{ id: linien[0].id, stand: 'gleich' }]);
