@@ -3,7 +3,7 @@ import ROH from '../daten/bahnhoefe.json' with { type: 'json' };
 import { distanzKm } from './land.mjs';
 
 export const BAHNHOEFE = ROH;
-export const glatt = (t = '') => t.normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/gi, 'l').replace(/ø/gi, 'o').replace(/đ/gi, 'd').replace(/ß/g, 'ss').toLowerCase().replace(/[.\-–/'’(),]+/g, ' ').replace(/\s+/g, ' ').trim();
+export const glatt = (t = '') => t.normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/gi, 'l').replace(/ø/gi, 'o').replace(/[đð]/gi, 'd').replace(/þ/gi, 'th').replace(/æ/gi, 'ae').replace(/ß/g, 'ss').toLowerCase().replace(/[.\-–/'’(),]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 const UMKREIS_KM = 1.2;
 

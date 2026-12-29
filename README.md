@@ -103,7 +103,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `src/land.mjs`, `src/zeit.mjs`, `src/orte.mjs`, `src/bahnhoefe.mjs` | Land und Gebiet, Ortszeiten, Ortsvorschläge, Bahnhofsnummern |
 | `daten/faehren.json` | Fährfahrpläne, von Hand gelesen, nachgeführt nach [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md) |
 | `daten/anschluesse.json` | Bus und Metro ab Häfen, die der Fahrplandienst nicht kennt (Griechenland, Albanien) |
-| `daten/weitere-orte.json` | Ziele ohne Bahnhof, etwa Santorini oder Dubrovnik |
+| `daten/weitere-orte.json` | Ziele ohne Bahnhof, etwa Santorini oder Dubrovnik, und andere Namen dafür: «Nordkap» führt nach Honningsvåg. `"bus"` am Schluss heisst: Dorthin sucht das Tool auch mit Linienbus |
 | `daten/bahnhoefe.json` | 31'296 Bahnhöfe, erzeugt mit `werkzeuge/bahnhoefe-holen.mjs` aus der Liste von Trainline (ODbL) und Fintraffic (CC BY 4.0) |
 | `daten/staedte.json` | Städteliste, erzeugt mit `npm run staedte` |
 | `web/` | Oberfläche, `rueckplan.js` rät zur Kaufreihenfolge für Hin- und Rückfahrt |
@@ -134,6 +134,14 @@ Nach gut einem Dutzend Abfragen kurz nacheinander bremst der Fahrplandienst auf 
 - Die Suche läuft beim Dienst weiter, wenn die Verbindung abreisst, der Bildschirm sperrt oder die Seite neu lädt. Nach dem Neuladen nimmt die Seite sie einmal von selbst wieder auf.
 - Sucht die Seite etwas anderes, beendet `DELETE /api/auftrag/<nummer>` die alte Suche vor der nächsten Abfrage.
 - Die Aufträge liegen nur im Arbeitsspeicher. Nach einem Neustart beginnt die Suche neu, die schon geholten Antworten kommen aus der Ablage.
+
+## Orte ohne Bahnhof
+
+- `src/orte.mjs` schaut zuerst in die eigenen Listen. Ist noch unklar, was gemeint ist, fragt es den Fahrplandienst nach Ortschaften (OpenStreetMap). Das ist eine leichte Abfrage. Bei bekannten Städten fällt sie weg.
+- Solche Orte tragen `linienbus: true`. Die Suche nimmt dann Linienbus, Seilbahn und kleine Fähre von Anfang an dazu, bis 25 Minuten zu Fuss zur Haltestelle. Findet sie mit der Bahn allein nichts, tut sie das auch bei Bahnhöfen.
+- In einer solchen Reise zählt der Bus aufs Land als eigene Fahrt mit genauer Zeit, sonst wäre er nur Nahverkehr. Mehrere Linienbusse des gleichen Betreibers sind ein Ticket.
+- In Island fahren die Überlandbusse nur an einzelnen Tagen, darum sucht das Tool dort bis zu drei Tage weit.
+- Findet es nichts, sagt `luecke` in der Antwort, warum: `pause` (das Schiff fährt erst später wieder), `vorbei`, `ohne` (Linie ohne Fahrplan), `keins` (keine Fähre in der Tabelle) oder `ort` mit einer Stadt in der Nähe.
 
 ## In den Shops nachgeprüft
 

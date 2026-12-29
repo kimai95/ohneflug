@@ -153,6 +153,44 @@ export function ketten(von, nach, { max = 6, datum = '2027-01-20' } = {}) {
   return [...beste, ...brauchbar.filter((k) => !beste.includes(k))].slice(0, max);
 }
 
+const SUCHWOCHEN = 45;
+/**
+ * Warum es an diesem Datum ohne Schiff nicht geht. pause: bis das nächste fährt, vorbei: danach ist noch kein Fahrplan bekannt,
+ * ohne: die Linie steht in der Tabelle, aber ohne Fahrplan, keins: Zu dieser Insel steht keine Linie. null: Schiffe fahren, es liegt an etwas anderem.
+ */
+export function schiffsluecke(von, nach, datum) {
+  const kette = (tag) => ketten(von, nach, { max: 1, datum: tag })[0];
+  if (kette(datum)) return null;
+  const zeig = (l) => ({ reederei: l.reederei, von: ohneKlammer(l.von.ort), nach: ohneKlammer(l.nach.ort), url: l.buchung });
+  const [start, ziel] = [gebietVon(von), gebietVon(nach)];
+  for (const [ort, g, linien] of [[nach, ziel, LINIEN.filter((l) => gebiet(l.nach) === ziel)], [von, start, LINIEN.filter((l) => gebiet(l.von) === start)]]) {
+    if (g !== 'KONTINENT' && !linien.some(fahrplan)) return linien.length ? { art: 'ohne', ...zeig(linien[0]) } : { art: 'keins', ort: ort.name };
+  }
+  const [hinaus, hinein] = [LINIEN.filter((l) => gebiet(l.von) === start && gebiet(l.nach) !== start), LINIEN.filter((l) => gebiet(l.nach) === ziel && gebiet(l.von) !== ziel)];
+  const woche = (n) => { // erst schnell schauen, ob überhaupt etwas fährt
+    const tag = datumPlus(datum, 7 * n);
+    return [hinaus, hinein].every((liste) => liste.some((l) => Number.isFinite(schiffszeit(l, tag)))) ? kette(tag) : null;
+  };
+  const angabe = (k) => k.linien.find((l) => !Number.isFinite(schiffszeit(l, datum))) ?? k.linien[0];
+  const tagMit = (l, ab, schritt) => {
+    const tage = Array.from({ length: 36 }, (_, n) => datumPlus(ab, n * schritt));
+    return tage.find((t) => abfahrtenAm(l, t).some((a) => a.gesichert)) ?? tage.find((t) => abfahrtenAm(l, t).length);
+  };
+  for (let n = 1; n <= SUCHWOCHEN; n += 1) {
+    const k = woche(n);
+    if (!k) continue;
+    const l = angabe(k);
+    const ab = tagMit(l, datumPlus(datum, 7 * (n - 1)), 1);
+    const anreise = landweg(von, halt(k.linien[0].von)); // Minuten
+    return { art: 'pause', ...zeig(l), ab, bis: l.saisonBis && l.saisonBis > ab ? l.saisonBis : null, suchtag: datumPlus(ab, -(anreise < 180 ? 0 : Math.ceil(anreise / 720))) };
+  }
+  for (let n = 1; n <= SUCHWOCHEN; n += 1) {
+    const k = woche(-n);
+    if (k) { const l = angabe(k); return { art: 'vorbei', ...zeig(l), bis: tagMit(l, datumPlus(datum, -7 * (n - 1)), -1) }; }
+  }
+  return null;
+}
+
 // ---------- Verketten ----------
 
 const iso = (d) => new Date(d).toISOString();

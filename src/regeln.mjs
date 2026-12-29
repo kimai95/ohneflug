@@ -171,7 +171,8 @@ function faehrprodukt(l, betreiber) {
  * kern: Shops, für die dieser Zug zum eigenen Angebot gehört.
  * mit:  Shops, die ihn nur zusammen mit einem Kernzug verkaufen.
  */
-export function produktVon({ modus, betreiber = '', zug = '', vonLand, nachLand, dauerMin = 0, faehre = null }) {
+export function produktVon({ modus, betreiber = '', zug = '', vonLand, nachLand, dauerMin = 0, faehre = null, klein = false }) {
+  if (modus === 'FERRY' && klein) return p({ art: 'Kleine Fähre', kern: [], preis: 'fest', belegt: false, linienbus: true });
   if (modus === 'FERRY') return faehrprodukt(linieMit(faehre), betreiber);
   const b = betreiber.toLowerCase();
   const z = zug.trim();
@@ -186,6 +187,8 @@ export function produktVon({ modus, betreiber = '', zug = '', vonLand, nachLand,
   if (modus === 'COACH' || modus === 'BUS') {
     if (/flix/.test(b + z.toLowerCase())) return p({ art: 'FlixBus', kern: ['flix'], preis: 'dynamisch', reservierung: 'inbegriffen', belegt: false });
     if (/blabla/.test(b)) return p({ art: 'BlaBlaCar Bus', kern: ['blablacar'], preis: 'dynamisch', reservierung: 'inbegriffen', belegt: false });
+    // Das Postauto gehört in der Schweiz zum gleichen Tarif wie die Bahn
+    if (modus === 'BUS') return p({ art: 'Linienbus', kern: inland && vonLand === 'CH' ? ['sbb'] : [], preis: 'fest', reservierung: inland && vonLand === 'CH' ? 'keine' : 'unbekannt', belegt: false, linienbus: true });
     return p({ art: 'Bus', kern: [], belegt: false });
   }
 

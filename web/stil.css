@@ -310,6 +310,9 @@ main h2 { font-size: var(--h2); line-height: 1.08; }
 .stueck.besonders, .stueck:first-child:has(svg) { min-width: 26px; }
 .stueck svg { position: absolute; top: -11px; left: 0; width: 26px; height: 26px; padding: 3.500px; border: 1.8px solid var(--farbe); border-radius: 50%; background: var(--karte); color: var(--farbe); }
 .stueck.besonders svg { left: 50%; margin-left: -13px; }
+.strich.eng { gap: 2px; }
+.eng .stueck:not(.besonders) { min-width: 2px; }
+.eng .punkt { display: none; }
 .punkt { flex: none; width: 10px; height: 10px; margin-inline: 1px; border: 2.500px solid var(--leise); border-radius: 50%; }
 .punkt.kritisch, .punkt.nacht { width: 12px; height: 12px; border-color: var(--rot); background: var(--rot); }
 .punkt.hotel { width: 24px; height: 24px; display: grid; place-items: center; border-width: 1.5px; border-style: dashed; }

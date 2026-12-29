@@ -81,15 +81,17 @@ async function laden(pfad, url, frisch) {
 }
 
 export const sucheOrte = (text) => hole('/v1/geocode', { text, type: 'STOP', language: 'de' }, 24 * 3600e3);
+/** Haltestellen und Ortschaften zusammen. Zwanzig, weil auch Restaurants und Hotels mit diesem Namen kommen. */
+export const sucheAlleOrte = (text) => hole('/v1/geocode', { text, language: 'de', numResults: '20' }, 24 * 3600e3);
 
 const ortText = (o) => `${o.lat},${o.lon}`;
 export const plan = (params) => hole('/v6/plan', { maxTravelTime: '2880', detailedLegs: 'false', language: 'de', ...params }, HALTBAR_MS).then((d) => d.itineraries ?? []);
 
 /** Zwei Abfragen: normale und grosszügige Umsteigezeit, damit möglichst auch eine sichere Variante dabei ist. */
-export async function sucheVerbindungen({ von, nach, zeit, ankunft, bus, gebiet = 'KONTINENT', weit = false, filter = KEIN_FILTER, grob = false }) {
+export async function sucheVerbindungen({ von, nach, zeit, ankunft, bus, gebiet = 'KONTINENT', weit = false, filter = KEIN_FILTER, grob = false, linienbus = false }) {
   const basis = {
     fromPlace: ortText(von), toPlace: ortText(nach), time: zeit.toISOString(), arriveBy: String(Boolean(ankunft)),
-    transitModes: MODI(gebiet, bus, filter), numItineraries: '6', searchWindow: '21600', ...(weit ? { maxTravelTime: '4320', searchWindow: '43200' } : {}),
+    transitModes: MODI(gebiet, bus, filter, linienbus), ...zuFuss(linienbus), numItineraries: '6', searchWindow: '21600', ...(weit ? { maxTravelTime: '4320', searchWindow: '43200' } : {}),
   };
   const abfragen = filterAbfragen(basis, filter, { zeit, ankunft, tz: von.tz, bus });
   // grob: nur schauen, ob es an einem Tag geht. Die kurze Höchstdauer macht die Abfrage schnell und schont den Dienst.
@@ -117,30 +119,41 @@ export function filterAbfragen(basis, f, { zeit, ankunft, tz = 'Europe/Zurich', 
   return [{ ...mit, ...zeiten }, { ...mit, ...spaet, transitModes: bus ? `${OHNE_SCHNELLZUG},COACH` : OHNE_SCHNELLZUG }];
 }
 
-// Ausserhalb des Kontinents fährt oft keine Bahn, dort zählen auch Bus und Inselfähre
-const MODI = (gebiet, bus, filter = KEIN_FILTER) => (gebiet === 'KONTINENT' ? (bus ? `${bahnarten(filter)},COACH` : bahnarten(filter)) : 'RAIL,COACH,BUS,FERRY,TRAM,SUBWAY');
+const ZUM_ORT = 'COACH,BUS,FERRY,TRAM,FUNICULAR,AERIAL_LIFT';
+/**
+ * Ausserhalb des Kontinents fährt oft keine Bahn, dort zählen auch Bus und Inselfähre.
+ * linienbus: Der Start oder das Ziel hat vielleicht keinen Bahnhof, dann zählt alles, was dorthin fährt.
+ */
+const MODI = (gebiet, bus, filter = KEIN_FILTER, linienbus = false) => (gebiet !== 'KONTINENT' ? 'RAIL,COACH,BUS,FERRY,TRAM,SUBWAY'
+  : linienbus ? `${bahnarten(filter)},${ZUM_ORT}` : bus ? `${bahnarten(filter)},COACH` : bahnarten(filter));
+/** Die Haltestelle liegt selten mitten im Dorf: bis 25 Minuten zu Fuss, sonst sind es beim Dienst 15. */
+const FUSSWEG = { maxPreTransitTime: '1500', maxPostTransitTime: '1500' };
+const zuFuss = (linienbus) => (linienbus ? FUSSWEG : {});
+
+// In Island fahren die Überlandbusse nur an einzelnen Tagen: Der Weg quer durchs Land braucht zwei Nächte
+const LANGSAM = { maxTravelTime: '4320', searchWindow: '43200' };
 
 /** Landstrecke vor oder nach einer Fähre. Fehler gelten als «nichts gefunden», damit die übrigen Linien weiterlaufen. */
 export const sucheLand = (gebiet, bus, filter) => ({ von, nach, zeit, ankunft = false }) => plan({
   fromPlace: ortText(von), toPlace: ortText(nach), time: zeit.toISOString(), arriveBy: String(ankunft),
-  transitModes: MODI(gebiet, bus, filter), numItineraries: '3', searchWindow: '14400', minTransferTime: '10',
+  transitModes: MODI(gebiet, bus, filter, von.linienbus || nach.linienbus), ...zuFuss(von.linienbus || nach.linienbus), numItineraries: '3', searchWindow: '14400', minTransferTime: '10', ...(gebiet === 'IS' ? LANGSAM : {}),
 }).catch((e) => { if (e instanceof Pause || /ausgelastet/.test(e.message)) throw e; return []; });
 
 /** Teilstrecke für bessere Umstiege: die nächsten Züge ab einer Zeit oder die letzten bis zu einer Zeit. */
-export const sucheTeil = ({ von, nach, zeit, ankunft, bus, filter = KEIN_FILTER }) => plan({
+export const sucheTeil = ({ von, nach, zeit, ankunft, bus, filter = KEIN_FILTER, linienbus = false }) => plan({
   fromPlace: ortText(von), toPlace: ortText(nach), time: zeit.toISOString(), arriveBy: String(Boolean(ankunft)),
-  transitModes: MODI('KONTINENT', bus, filter), numItineraries: '2', searchWindow: '3600',
+  transitModes: MODI('KONTINENT', bus, filter, linienbus), ...zuFuss(linienbus), numItineraries: '2', searchWindow: '3600',
 });
 
 // ---------- Unterwegs: hier zählt die echte Zeit, darum nur ganz kurz behalten ----------
 
 const KURZ_MS = 40e3;
-/** Alle Abfahrten der Fernzüge, Regionalzüge und Fernbusse bei einem Punkt, ab einer Zeit eine Stunde lang. */
-export const abfahrten = ({ lat, lon, zeit }, haltbarMs = KURZ_MS) => hole('/v5/stoptimes', { center: `${lat},${lon}`, radius: '500', time: zeit.toISOString(), n: '1', window: '3600', mode: 'HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_FAST_RAIL,REGIONAL_RAIL,SUBURBAN,COACH' }, haltbarMs, true).then((d) => d.stopTimes ?? []);
+/** Alle Abfahrten der Fernzüge, Regionalzüge und Fernbusse bei einem Punkt, ab einer Zeit eine Stunde lang. Linienbusse nur auf Wunsch, in Städten wären es Hunderte. */
+export const abfahrten = ({ lat, lon, zeit, linienbus = false }, haltbarMs = KURZ_MS) => hole('/v5/stoptimes', { center: `${lat},${lon}`, radius: '500', time: zeit.toISOString(), n: '1', window: '3600', mode: 'HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_FAST_RAIL,REGIONAL_RAIL,SUBURBAN,COACH' + (linienbus ? ',BUS,FERRY' : '') }, haltbarMs, true).then((d) => d.stopTimes ?? []);
 /** Der ganze Lauf eines Zuges mit geplanten und echten Zeiten. */
 export const zuglauf = (tripId, haltbarMs = KURZ_MS) => hole('/v5/trip', { tripId }, haltbarMs, true).then((d) => d.legs?.[0] ?? null);
 /** Verbindungen ab jetzt, mit Verspätungen und ohne ausgefallene Züge. */
-export const sucheJetzt = ({ von, nach, zeit, bus, weit = false }) => hole('/v6/plan', {
+export const sucheJetzt = ({ von, nach, zeit, bus, weit = false, linienbus = false }) => hole('/v6/plan', {
   maxTravelTime: '2880', detailedLegs: 'false', language: 'de', fromPlace: ortText(von), toPlace: ortText(nach), time: zeit.toISOString(), arriveBy: 'false',
-  transitModes: MODI('KONTINENT', bus), numItineraries: '5', searchWindow: weit ? '57600' : '18000',
+  transitModes: MODI('KONTINENT', bus, KEIN_FILTER, linienbus), ...zuFuss(linienbus), numItineraries: '5', searchWindow: weit ? '57600' : '18000',
 }, KURZ_MS, true).then((d) => d.itineraries ?? []);

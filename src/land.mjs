@@ -17,7 +17,9 @@ const EINDEUTIG = {
   'Europe/Athens': 'GR', 'Europe/Istanbul': 'TR', 'Europe/Tallinn': 'EE',
   'Europe/Riga': 'LV', 'Europe/Vilnius': 'LT', 'Europe/Tirane': 'AL',
   'Europe/Kiev': 'UA', 'Europe/Kyiv': 'UA', 'Europe/Chisinau': 'MD', 'Europe/Mariehamn': 'AX',
-  'Europe/Malta': 'MT', 'Atlantic/Reykjavik': 'IS', 'Atlantic/Faroe': 'FO', 'Africa/Casablanca': 'MA', 'Africa/Tunis': 'TN',
+  'Europe/Malta': 'MT', 'Atlantic/Reykjavik': 'IS', 'Africa/Abidjan': 'IS', /* so nennt der Fahrplandienst die Zeit in Island */ 'Atlantic/Faroe': 'FO', 'Africa/Casablanca': 'MA', 'Africa/Tunis': 'TN',
+  'Europe/Jersey': 'JE', 'Europe/Guernsey': 'GG', 'Europe/Isle_of_Man': 'IM', 'Europe/Gibraltar': 'GI', 'Asia/Nicosia': 'CY', 'Asia/Famagusta': 'CY',
+  'Atlantic/Canary': 'ES', 'Atlantic/Madeira': 'PT', 'Atlantic/Azores': 'PT', 'Arctic/Longyearbyen': 'NO',
 };
 
 function berlinOderNorden(lat, lon) {
@@ -38,6 +40,7 @@ function balkan(lat, lon) {
   if (lat >= 46.35 && lon < 16.35) return 'SI';
   if (lat < 45.2 && lat > 42.6 && lon > 15.9 && lon < 19.3 && !(lat < 43.6 && lon < 17.4)) return 'BA';
   if (lon < 19.05 && lat > 42.4) return 'HR';
+  if (lat >= 42.15 && lat < 43 && lon > 20.2 && lon < 21.4) return 'XK';
   if (lat < 42.35 && lon > 20.5) return 'MK';
   if (lat < 43.4 && lon < 20) return 'ME';
   return 'RS';
@@ -70,6 +73,7 @@ export const LANDNAMEN = {
   ME: 'Montenegro', MK: 'Nordmazedonien', AL: 'Albanien', RO: 'Rumänien', BG: 'Bulgarien',
   GR: 'Griechenland', TR: 'Türkei', EE: 'Estland', LV: 'Lettland', LT: 'Litauen',
   UA: 'Ukraine', MD: 'Moldau', MC: 'Monaco', MT: 'Malta', AX: 'Åland', IS: 'Island', FO: 'Färöer', MA: 'Marokko', TN: 'Tunesien', AD: 'Andorra',
+  XK: 'Kosovo', CY: 'Zypern', JE: 'Jersey', GG: 'Guernsey', IM: 'Isle of Man', GI: 'Gibraltar', SM: 'San Marino',
 };
 
 /** Griechische Inseln mit eigener Fährlinie in der Tabelle: [Name, Süd, Nord, West, Ost]. Die übrigen zählen zum Festland, dort sucht der Fahrplandienst. */
@@ -88,7 +92,9 @@ const inselGr = (lat, lon) => INSELN_GR.find(([, s, n, w, o]) => lat >= s && lat
 export function gebietVon({ land, lat, lon }) {
   switch (land) {
     case 'GR': return inselGr(lat, lon);
-    case 'FI': case 'AX': case 'AL': case 'IE': case 'MT': case 'IS': case 'FO': case 'MA': case 'TN': return land;
+    case 'FI': case 'AX': case 'AL': case 'IE': case 'MT': case 'IS': case 'FO': case 'MA': case 'TN': case 'CY': case 'JE': case 'GG': case 'IM': return land;
+    case 'PT': return lon < -20 ? 'AZOREN' : lon < -12 ? 'MADEIRA' : 'KONTINENT';
+    case 'NO': return lat > 73 ? 'SPITZBERGEN' : 'KONTINENT';
     case 'GB': return lon < -5.35 && lat > 54 && lat < 55.35 ? 'IE' : lat > 59.6 ? 'SHETLAND' : lat > 58.7 ? 'ORKNEY' : 'KONTINENT';
     case 'IT': return lon > 8 && lon < 9.95 && lat > 38.8 && lat < 41.35 ? 'SARDINIEN' : 'KONTINENT';
     case 'FR': return lon > 8.5 && lat < 43.1 ? 'KORSIKA' : 'KONTINENT';

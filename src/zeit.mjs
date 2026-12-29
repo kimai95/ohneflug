@@ -52,6 +52,7 @@ export function datumText(datum) {
 export function dauerText(min) {
   const h = Math.floor(min / 60);
   const m = min % 60;
+  if (h >= 48) return [`${Math.floor(h / 24)} Tage`, h % 24 && `${h % 24} Std.`].filter(Boolean).join(' ');
   if (!h) return `${m} Min.`;
   return m ? `${h} Std. ${m} Min.` : `${h} Std.`;
 }

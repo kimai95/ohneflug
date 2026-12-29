@@ -7,7 +7,7 @@ const dauer = (minuten) => [Math.floor(minuten / 60) && `${Math.floor(minuten / 
 /** preisVon(ticket): { betrag, waehrung } oder null. gesamt: Text der Summe oder leer. stand: Tag, an dem der Fahrplan geholt wurde. */
 export function reisetext(v, frage, { preisVon = () => null, gesamt = '', stand }) {
   const spaeter = (von, bis) => (bis > von ? ` (${datumText(bis)})` : '');
-  const zubringer = (wo) => v.zubringer.filter((z) => z.wo === wo).map((z) => `${z.zug}, ${z.dauerMin} Min.: ${z.von} – ${z.nach}${z.hafen ? '' : ' (Ticket vor Ort)'}`);
+  const zubringer = (wo) => v.zubringer.filter((z) => z.wo === wo).map((z) => `${z.zug}, ${z.dauerMin} Min.: ${z.von} – ${z.nach}${z.hafen || z.fuss || z.sbb ? '' : ' (Ticket vor Ort)'}`);
   const selbst = (wo) => (v.offen?.wo === wo ? [`Den Weg ${v.offen.strecke} planst du selbst.`] : []);
   const fahrt = [...selbst('Start'), ...zubringer('Start')];
   let tag = v.ab.datum;

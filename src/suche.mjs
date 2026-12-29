@@ -1,5 +1,6 @@
 import { sucheVerbindungen, sucheTeil, sucheLand } from './fahrplan.mjs';
-import { sucheMitFaehre } from './faehren.mjs';
+import { sucheMitFaehre, schiffsluecke } from './faehren.mjs';
+import { naechsteStadt } from './orte.mjs';
 import { gebietVon, distanzKm, griechisch } from './land.mjs';
 import { sucheMitNacht } from './uebernachtung.mjs';
 import { analysieren, auswaehlen, reparaturen } from './empfehlung.mjs';
@@ -121,28 +122,33 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
   const nurFaehre = meer && ![gebiet, gebietVon(nach)].every((g) => UEBER_LAND.has(g));
   // Zwischen griechischen Häfen kennt der Fahrplandienst für die nächsten Tage auch Schiffe, die in der Tabelle fehlen
   const inGriechenland = [gebiet, gebietVon(nach)].every(griechisch);
+  // Start oder Ziel hat vielleicht keinen Bahnhof: Linienbus und kleine Fähre gehören von Anfang an dazu
+  const linienbus = Boolean(von.linienbus || nach.linienbus);
 
   let ersatzBus = false;
   const lauf = async (tag) => {
+    let alles = linienbus;
     const wunsch = ortszeitNachUtc(tag, zeit, (ankunft ? nach.tz : von.tz) || 'Europe/Zurich');
-    const ctx = { heute, versatzTage: tageZwischen(tag, datum), ankunft, wunschzeit: wunsch.toISOString(), vonStadt: von.art === 'stadt', nachStadt: nach.art === 'stadt', reisende, rueckfahrt };
+    const ctx = { heute, versatzTage: tageZwischen(tag, datum), ankunft, wunschzeit: wunsch.toISOString(), vonStadt: von.art === 'stadt' && !von.linienbus, nachStadt: nach.art === 'stadt' && !nach.linienbus, linienbus: alles,
+      orte: { Start: von.linienbus && von, Ziel: nach.linienbus && nach }, reisende, rueckfahrt };
     const heikel = (i) => (analysieren(i, ctx)?.umstiege.some((u) => u.stufe === 'kritisch') ? 1 : 0);
     const mitFaehre = (mitBus = bus) => { schritt('Ich prüfe Fähren und die Züge zum Hafen.'); return sucheMitFaehre({ von, nach, zeit: wunsch, ankunft, versatz: ctx.versatzTage, fahrt: (f) => land(gebietVon(f.von), mitBus, filter)(f), heikel }); };
     let schiffe = meer || faehre ? await mitFaehre() : [];
-    let roh = meer ? [] : await hole({ von, nach, zeit: wunsch, ankunft, bus, gebiet, filter });
+    let roh = meer ? [] : await hole({ von, nach, zeit: wunsch, ankunft, bus, gebiet, filter, linienbus });
     // Nur mit der Bahn geht es nicht: Fernbus und Fähre dazunehmen. Mit Filter sagt das Tool lieber, dass nichts passt.
     if (!roh.length && (!nurFaehre || (inGriechenland && !schiffe.length)) && (meer || !gefiltert)) {
-      schritt('Nur mit der Bahn geht es nicht. Ich suche mit Fernbus und Fähre.');
-      roh = await hole({ von, nach, zeit: wunsch, ankunft, bus: true, gebiet, weit: true, filter });
+      schritt(linienbus ? 'So kurzfristig fährt nichts. Ich suche über eine längere Zeit.' : 'Nur mit der Bahn geht es nicht. Ich suche mit Bus und Fähre.');
+      roh = await hole({ von, nach, zeit: wunsch, ankunft, bus: true, gebiet, weit: true, filter, linienbus: true });
+      alles = true; ctx.linienbus = true;
       if (!schiffe.length) schiffe = await mitFaehre(true);
-      ersatzBus = !bus && roh.length > 0;
+      ersatzBus = !bus && !linienbus && roh.length > 0;
     }
     const bewertet = (liste) => liste.map((i) => ({ i, v: analysieren(i, ctx) })).filter((f) => f.v && passt(filter, f.v));
     const alle = bewertet([...roh, ...schiffe]);
     // Der Dienst schaut manchmal auch vor der gewünschten Abfahrt. Das zählt nur, wenn es sonst nichts gibt.
     const puenktlich = alle.filter((f) => ankunft || Date.parse(f.v.abIso) >= wunsch.getTime());
     const faelle = puenktlich.length ? puenktlich : alle;
-    await verbessere(faelle, { von, nach, bus: bus || ersatzBus, wunsch, ankunft, ctx, teil, filter });
+    await verbessere(faelle, { von, nach, bus: bus || ersatzBus, wunsch, ankunft, ctx, teil, filter, linienbus: alles });
     return auswaehlen(faelle.map((f) => f.v), { mitFaehre: faehre });
   };
 
@@ -158,14 +164,22 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
     const nah = vergleichstag(datum, heute, WOCHE_TAGE);
     if (nah !== ersatz) { verbindungen = await lauf(nah); geschaetzt = nah; dieseWoche.hilft = verbindungen.length > 0; }
   }
-  return { von: von.name, nach: nach.name, datum, zeit, ankunft, bus, nurFaehre, ersatzBus, meer, filter, gefiltert, geschaetzt: verbindungen.length ? geschaetzt : null, verbindungen };
+  return { von: von.name, nach: nach.name, datum, zeit, ankunft, bus, nurFaehre, ersatzBus, linienbus, meer, filter, gefiltert, geschaetzt: verbindungen.length ? geschaetzt : null, luecke: verbindungen.length ? null : lueckeZu({ von, nach, datum, meer }), verbindungen };
+}
+
+/** Findet das Tool nichts, soll es sagen, woran es liegt und was stattdessen geht. */
+function lueckeZu({ von, nach, datum, meer }) {
+  if (meer) return schiffsluecke(von, nach, datum);
+  const ort = [nach, von].find((o) => o.linienbus);
+  const stadt = ort && naechsteStadt(ort);
+  return stadt ? { art: 'ort', ort: ort.name, start: ort === von, stadt } : null;
 }
 
 const UEBER_LAND = new Set(['KONTINENT', 'GR', 'AL']);
 const VERSUCHE = 2; // je Versuch höchstens zwei zusätzliche Abfragen
 
 /** Sucht zu den besten Verbindungen mit zu knappem Umstieg einen Zug früher oder später. */
-async function verbessere(faelle, { von, nach, bus, wunsch, ankunft, ctx, teil, filter }) {
+async function verbessere(faelle, { von, nach, bus, wunsch, ankunft, ctx, teil, filter, linienbus }) {
   const erledigt = new Set();
   for (let n = 0; n < VERSUCHE; n += 1) {
     const kritisch = (f) => f.v.umstiege.some((u) => u.stufe === 'kritisch');
@@ -174,7 +188,7 @@ async function verbessere(faelle, { von, nach, bus, wunsch, ankunft, ctx, teil, 
     erledigt.add(fall.v.schluessel);
     const neu = await Promise.all(reparaturen(fall.i, fall.v).map(async (r) => {
       // Nur Varianten behalten, die den Wunsch für Abfahrt oder Ankunft einhalten
-      const teile = await teil({ bus, filter, ...r.frage, von: r.frage.von ?? von, nach: r.frage.nach ?? nach }).catch(() => []);
+      const teile = await teil({ bus, filter, linienbus, ...r.frage, von: r.frage.von ?? von, nach: r.frage.nach ?? nach }).catch(() => []);
       return teile.map(r.baue).map((i) => ({ i, v: analysieren(i, ctx) })).filter((f) => f.v && passt(filter, f.v)
         && (ankunft ? Date.parse(f.v.anIso) <= wunsch.getTime() : Date.parse(f.v.abIso) >= wunsch.getTime()));
     }));

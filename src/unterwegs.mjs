@@ -52,7 +52,7 @@ async function laufVon(z, plan, jetzt, dienst) {
   let bekannt = gemerkteLaeufe.get(schluessel);
   if (!bekannt || bekannt.bis < jetzt) {
     const ort = zuPunkt(z.weg[0]);
-    const alle = await dienst.abfahrten({ ...ort, zeit: new Date(plan.ms - 2 * MIN) }, nah ? undefined : 15 * MIN);
+    const alle = await dienst.abfahrten({ ...ort, zeit: new Date(plan.ms - 2 * MIN), linienbus: Boolean(z.linienbus) }, nah ? undefined : 15 * MIN);
     const zurZeit = alle.filter((s) => Math.abs(Date.parse(s.place.scheduledDeparture ?? s.place.departure) - plan.ms) <= 2 * MIN);
     let passend = zurZeit.filter((s) => gleicherZug(z, s));
     if (!passend.length) { const b = zurZeit.filter((s) => gleicheBahn(z.betreiber, s.agencyName)); if (b.length === 1) passend = b; }
@@ -268,10 +268,11 @@ export async function planB(eintrag, k, { jetzt = Date.now(), dienst = DIENST } 
   const planAn = schiff < 0 ? geplant(v.zuege.at(-1).an) : geplant(v.zuege[schiff - 1].an);
   const reisende = pruefeReisende(f.reisende);
   const heute = ortszeit(new Date(jetzt).toISOString(), 'Europe/Zurich').datum;
-  const frage = { von: ort, nach: ziel, zeit: new Date(ab), bus: Boolean(f.bus) };
+  const linienbus = Boolean(ziel.linienbus) || v.zuege.slice(k).some((z) => z.linienbus);
+  const frage = { von: ort, nach: ziel, zeit: new Date(ab), bus: Boolean(f.bus), linienbus };
   const gleich = (w) => w.zuege.some((z) => glatt(z.zug) === glatt(y.zug) && Math.abs(Date.parse(z.ab.iso) - st[k].plan.ab.ms) <= 2 * MIN);
   const bewertet = (roh) => {
-    const ctx = { heute, versatzTage: 0, ankunft: false, wunschzeit: new Date(ab).toISOString(), vonStadt: false, nachStadt: ziel.art === 'stadt', reisende };
+    const ctx = { heute, versatzTage: 0, ankunft: false, wunschzeit: new Date(ab).toISOString(), vonStadt: false, nachStadt: ziel.art === 'stadt' && !ziel.linienbus, linienbus, reisende };
     const paare = roh.filter((i) => Date.parse(i.startTime ?? i.legs[0].startTime) >= ab - MIN).map((i) => ({ v: analysieren(i, ctx), echt: analysieren(echteZeiten(i), ctx), tz: i.legs[0].from.tz })).filter((p) => p.v && p.echt && !gleich(p.v));
     const wahl = auswaehlen(paare.map((p) => p.echt), { max: 5 });
     const sicher = wahl.filter((w) => !w.warnung);

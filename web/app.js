@@ -23,7 +23,7 @@ const symbol = (name) => {
   s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `#i-${name}`); s.append(u);
   return s;
 };
-const zugsymbol = (z) => symbol(z.faehre ? 'schiff' : z.bus ? 'bus' : z.nacht ? 'nacht' : 'bahn');
+const zugsymbol = (z) => symbol(z.faehre || z.schiff ? 'schiff' : z.bus ? 'bus' : z.nacht ? 'nacht' : 'bahn');
 const datumText = (d) => { const [j, m, t] = d.split('-').map(Number); return `${t}.${m}.${j}`; };
 const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const MONATE = ['Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
@@ -215,7 +215,7 @@ function summenzeile(v, reisende) {
 /** Der Beleg unter den Tickets. */
 function kasse(v, reisende) {
   const e = el('div', 'kasse');
-  const ohne = [(v.uebernachtung || v.umstiege.some((u) => u.stufe === 'nacht')) && 'das Hotel', v.zubringer.some((z) => !z.hafen) && 'die Tickets vor Ort', v.offen && `der Weg ${v.offen.strecke}`].filter(Boolean);
+  const ohne = [(v.uebernachtung || v.umstiege.some((u) => u.stufe === 'nacht')) && 'das Hotel', v.zubringer.some((z) => !z.hafen && !z.fuss && !z.sbb) && 'die Tickets vor Ort', v.offen && `der Weg ${v.offen.strecke}`].filter(Boolean);
   return lebendig(e, () => {
     const s = summeVon(v, reisende);
     e.hidden = !s.noetig;
@@ -233,9 +233,13 @@ function kasse(v, reisende) {
 
 /** Die Linie zwischen Abfahrt und Ankunft: je Zug ein Stück in der Farbe des Tickets, so lang wie die Fahrt dauert. */
 function strich(v) {
-  const s = el('span', 'strich');
+  const mitZeichen = (z) => z.faehre || z.schiff || z.bus || z.nacht;
+  // Bei vielen Umstiegen, etwa bis Island, liefe die Linie in die Uhrzeit. Dann bekommt nur das Längste ein Zeichen.
+  const eng = v.zuege.reduce((n, z) => n + (mitZeichen(z) ? 26 : 6), 12 * v.umstiege.length) > 110;
+  const s = el('span', `strich${eng ? ' eng' : ''}`);
   s.setAttribute('aria-hidden', 'true');
-  const besonders = (z) => z.faehre || z.bus || z.nacht;
+  const lang = v.zuege.filter(mitZeichen).sort((a, b) => b.dauerMin - a.dauerMin)[0];
+  const besonders = (z) => (eng ? z === lang : mitZeichen(z));
   v.zuege.forEach((z, i) => {
     const stueck = el('span', `stueck ${farbe(v, z.kauf)}${besonders(z) ? ' besonders' : ''}`, (besonders(z) || (!i && !v.zuege.some(besonders))) && zugsymbol(z));
     stueck.style.flexGrow = z.dauerMin;
@@ -251,7 +255,7 @@ function zugliste(v) {
   v.zuege.forEach((z, i) => {
     if (i) p.append(' · ');
     if (i && v.zuege.length === 2) p.append(el('span', '', z.ab.ort), ' · ');
-    p.append(el('span', '', (z.faehre || z.bus || z.nacht) && zugsymbol(z), z.zug));
+    p.append(el('span', '', (z.faehre || z.schiff || z.bus || z.nacht) && zugsymbol(z), z.zug));
   });
   return p;
 }
@@ -298,7 +302,7 @@ function reise(v) {
   const ol = el('ol', 'reise');
   const reisetag = (nr, datum) => v.uebernachtung && ol.append(el('li', 'reisetag', `Tag ${nr}, ${datumText(datum)}`));
   reisetag(1, v.ab.datum);
-  const zub = (wo) => v.zubringer.filter((z) => z.wo === wo).forEach((z) => ol.append(el('li', 'umstieg', el('b', '', `${z.zug}, ${z.dauerMin} Min.`), z.hafen ? ` ${z.text || `Von ${z.von} nach ${z.nach}.`}` : ` von ${z.von} nach ${z.nach}. Ticket vor Ort kaufen.`)));
+  const zub = (wo) => v.zubringer.filter((z) => z.wo === wo).forEach((z) => ol.append(el('li', 'umstieg', el('b', '', `${z.zug}, ${z.dauerMin} Min.`), z.hafen ? ` ${z.text || `Von ${z.von} nach ${z.nach}.`}` : ` von ${z.von} ${z.fuss ? 'bis' : 'nach'} ${z.nach}.${z.fuss ? '' : z.sbb ? ' Die SBB verkauft meist ein Ticket für die ganze Strecke.' : ' Ticket vor Ort kaufen.'}`)));
   const selbst = (wo) => v.offen?.wo === wo && ol.append(el('li', 'umstieg knapp', el('b', '', `Den Weg ${v.offen.strecke} planst du selbst. `), v.offen.text, ' ', v.offen.quelle && link(v.offen.quelle.titel, v.offen.quelle.url)));
   selbst('Start');
   zub('Start');
@@ -320,7 +324,7 @@ function reise(v) {
       zub('Nacht');
     } else if (u) {
       const h = Math.floor(u.minuten / 60);
-      const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck([h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`].filter(Boolean).join(' '))} ${mitWeg ? 'bis zum nächsten Schiff, dieser Weg eingerechnet' : 'zum Umsteigen'}. `), u.text);
+      const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck((h >= 48 ? [`${Math.floor(h / 24)} Tage`, h % 24 && `${h % 24} Std.`] : [h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`]).filter(Boolean).join(' '))} ${mitWeg ? 'bis zum nächsten Schiff, dieser Weg eingerechnet' : 'zum Umsteigen'}. `), u.text);
       u.quellen.forEach((q) => li.append(' ', link(q.titel, q.url)));
       ol.append(li);
     }
@@ -875,6 +879,27 @@ function hinUndZurueck([hin, zurueck]) {
   $('ergebnis').prepend(el('p', 'hinweis', el('b', '', 'Für die beiden empfohlenen Verbindungen: '), `${rueckplan(a, b)} Auf dem Kontinent kosten hin und zurück meist gleich viel wie zwei einzelne Tickets, laut `, link('Seat61', 'https://www.seat61.com/european-train-tickets-online.htm'), '. ', sprung));
 }
 
+/** Woran es liegt, wenn nichts fährt, und was stattdessen geht: [Satz, Knopf, was er tut]. */
+function warumNichts(r, richtung) {
+  const l = r.luecke;
+  const linie = `${l.reederei} ${l.von}–${l.nach}`;
+  if (l.art === 'pause') {
+    const suchtag = l.suchtag < inTagen(0) ? inTagen(0) : l.suchtag;
+    return [`Um den ${datumText(r.datum)} fährt kein Schiff. Das nächste nach meinem Fahrplan: ${linie} am ${datumText(l.ab)}${l.bis ? `, danach regelmässig bis ${datumText(l.bis)}` : ''}.`, `Ab ${datumText(suchtag)} suchen`, () => {
+      $(richtung ? 'rueck' : 'datum').value = suchtag; $(richtung ? 'rueckzeit' : 'zeit').value = '07:00';
+      if (!richtung) { $('richtung').value = 'ab'; if ($('rueck').value && $('rueck').value < suchtag) $('rueck').value = ''; }
+      suchen();
+    }];
+  }
+  if (l.art === 'vorbei') return [`Um den ${datumText(r.datum)} kenne ich kein Schiff. Mein Fahrplan für ${linie} endet am ${datumText(l.bis)}.`];
+  if (l.art === 'ohne') return [`Zwischen ${l.von} und ${l.nach} fährt ${l.reederei}, aber ich kenne die Zeiten nicht. Schau dort nach und such dann den Weg bis zum Hafen.`];
+  if (l.art === 'keins') return [`Für ${l.ort} steht noch keine Fähre in meinem Fahrplan. Darum finde ich keinen Weg ohne Flug.`];
+  return [`${l.start ? 'Ab' : 'Bis'} ${l.ort} finde ich am ${datumText(r.datum)} weder Bus noch Schiff. Der Fahrplandienst kennt nicht alle kleinen Linien, und manche fahren nur im Sommer.`, `${l.start ? 'Ab' : 'Bis'} ${l.stadt.name} suchen`, () => {
+    ((l.start ? 1 : 0) === (richtung ? 1 : 0) ? nach : von).setze(l.stadt);
+    suchen();
+  }];
+}
+
 /** Zeigt eine Richtung im Behälter erg. sage: wohin die Meldung geht, richtung: 0 hin, 1 zurück, frage: womit gesucht wurde. */
 function zeige(r, erg, sage, richtung, frage) {
   const { geschaetzt } = r;
@@ -889,6 +914,13 @@ function zeige(r, erg, sage, richtung, frage) {
     const wege = andererTag();
     wege.prepend(knopf('Ohne Übernachtung suchen', () => { mitNacht(false); suchen(); }));
     erg.append(wege);
+    return;
+  }
+  if (!r.verbindungen.length && r.luecke && !(r.gefiltert && r.luecke.art === 'ort')) {
+    const [satz, titel, tu] = warumNichts(r, richtung);
+    sage(satz);
+    if (r.luecke.url) erg.append(el('p', 'hinweis', link(`${r.luecke.reederei} öffnen`, r.luecke.url)));
+    if (titel) erg.append(el('div', 'blaettern', knopf(titel, tu)));
     return;
   }
   if (!r.verbindungen.length && r.gefiltert) {
@@ -909,7 +941,8 @@ function zeige(r, erg, sage, richtung, frage) {
   if (r.ohneHotel) erg.append(el('p', 'schaetzung', el('b', '', 'Mit einer Nacht im Hotel geht es nicht. '), `Von ${r.von} nach ${r.nach} finde ich nichts, das in zwei Tagen mit Fahrten nur am Tag geht. Du siehst darum die Verbindungen ohne Hotel, meist mit Nachtfahrten.`));
   const lage = r.nurFaehre ? ['Ohne Fähre geht es nicht. ', 'Die Fährzeiten stammen aus einer eigenen Tabelle. Kontrollier sie im Shop der Reederei, bevor du etwas kaufst.']
     : r.meer ? ['Eine durchgehende Bahnlinie gibt es hier nicht. ', 'Du siehst Verbindungen mit Fähre und, wo es sie gibt, mit Fernbus. Die Fährzeiten stammen aus einer eigenen Tabelle. Kontrollier sie im Shop der Reederei, bevor du etwas kaufst.']
-    : r.ersatzBus && !r.bus ? ['Nur mit der Bahn geht es nicht. ', r.zwischenhalt ? 'Darum ist für ein Teilstück ein Fernbus dabei.' : 'Darum sind Fernbusse und, wo sinnvoll, Fähren dabei.'] : null;
+    : r.ersatzBus && !r.bus ? ['Nur mit der Bahn geht es nicht. ', r.zwischenhalt ? 'Darum ist für ein Teilstück ein Fernbus dabei.' : 'Darum sind Busse und, wo sinnvoll, Fähren dabei.']
+    : r.linienbus && r.verbindungen.some((v) => v.zuege.some((z) => z.linienbus || z.schiff)) ? ['Mit Bus oder Schiff bis ans Ziel. ', 'Auf dem Land fahren sie oft nur ein paar Mal am Tag und am Wochenende seltener. Kontrollier die Zeiten kurz vor der Reise.'] : null;
   const schiffRichtwert = r.verbindungen.some((v) => v.zuege.some((z) => z.vom));
   const ungewiss = 'Nicht jeder Fährfahrplan, den ich kenne, reicht bis zu deinem Datum. Wo «nur Richtwert» steht, stammt die Zeit von einem anderen Tag. Das Schiff kann an anderen Tagen und zu anderen Zeiten fahren.';
   if (lage) erg.append(el('p', 'schaetzung', el('b', '', lage[0]), lage[1], schiffRichtwert && ` ${ungewiss}`));

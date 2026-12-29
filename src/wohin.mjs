@@ -6,6 +6,7 @@ import { strom, Fahrplanfehler } from './fahrplan.mjs';
 import { lies, schreibe } from './speicher.mjs';
 import { distanzKm } from './land.mjs';
 import { Eingabefehler, schaetzung, vergleichstag } from './suche.mjs';
+import { naechsteStadt } from './orte.mjs';
 import { ortszeit, ortszeitNachUtc, tageZwischen, datumPlus } from './zeit.mjs';
 
 export const HOECHSTENS_STUNDEN = 14;
@@ -77,6 +78,9 @@ export function sammler(ziele = ZIELE) {
   };
 }
 
+/** Die Karte rechnet nur mit der Bahn. Alle Buslinien Europas wären zu viel auf einmal. */
+const ohneBahn = (von) => { const s = naechsteStadt(von); return new Eingabefehler(`In ${von.name} fährt keine Bahn, und diese Karte rechnet nur mit Zügen. Nimm als Startort eine Stadt mit Bahnhof${s ? `, zum Beispiel ${s.name}` : ''}.`); };
+
 export async function wohin({ von, datum, zeit = '07:00' }, { jetzt = new Date(), hole = strom } = {}) {
   if (!von || typeof von.name !== 'string' || !Number.isFinite(von.lat) || !Number.isFinite(von.lon) || Math.abs(von.lat) > 90 || Math.abs(von.lon) > 180) throw new Eingabefehler('Wähl den Startort aus der Vorschlagsliste.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum ?? '') || !/^\d{2}:\d{2}$/.test(zeit) || Number.isNaN(Date.parse(`${datum}T${zeit}:00Z`))) throw new Eingabefehler('Gib ein Datum und eine Zeit ein.');
@@ -97,10 +101,12 @@ export async function wohin({ von, datum, zeit = '07:00' }, { jetzt = new Date()
   if (!r) {
     const s = sammler();
     const gelesen = await leseHalte(await hole('/v1/one-to-all', params), s.zeile);
+    if (!gelesen && von.linienbus) throw ohneBahn(von);
     if (!gelesen) throw new Fahrplanfehler('Der Fahrplandienst hat keine Ziele geliefert. Versuch es in ein paar Minuten nochmals.');
     r = s.fertig();
     schreibe(schluessel, r);
   }
+  if (!r.ziele.length && von.linienbus) throw ohneBahn(von);
   const versatz = tageZwischen(tag, datum);
   const ziele = r.ziele
     .map(({ i, minuten, umstiege }) => ({ ...ZIELE[i], minuten, umstiege }))
