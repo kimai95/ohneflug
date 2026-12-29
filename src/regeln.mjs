@@ -162,7 +162,11 @@ function faehrprodukt(l, betreiber) {
     art: 'Fähre', faehre: true, linie: l, kern: [shopId(l.reederei), ...kombiFuer(l.id)], preis: 'dynamisch', url: l.buchung, belegt: true, checkinMin: checkinMin(l),
     vorverkaufText: 'Prüf zuerst im Shop, ob dein Datum schon buchbar ist.', eigeneQuellen: l.quellen,
     kombiText: kombiFuer(l.id).includes('sailrail') ? 'Reist du mit dem Zug aus Grossbritannien an, gibt es Zug und Fähre als ein Ticket: SailRail bei Transport for Wales (tfw.wales).' : null,
-    besonders: l.fusspassagiere === true ? null : 'Es ist nicht belegt, ob diese Fähre Reisende ohne Fahrzeug mitnimmt. Klär das, bevor du die Zugtickets kaufst.',
+    besonders: [
+      l.fusspassagiere === true ? null : 'Es ist nicht belegt, ob diese Fähre Reisende ohne Fahrzeug mitnimmt. Klär das, bevor du die Zugtickets kaufst.',
+      [l.von.land, l.nach.land].includes('DZ') ? 'Für Algerien braucht es meist ein Visum. Klär das, bevor du etwas kaufst.' : null,
+      l.gerechnet ? 'Die Ankunft steht nicht im Fahrplan. Sie ist aus der üblichen Fahrzeit gerechnet.' : null,
+    ].filter(Boolean).join(' ') || null,
   });
 }
 

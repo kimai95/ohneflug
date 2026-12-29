@@ -1,6 +1,6 @@
 # Fährtabelle nachführen
 
-`daten/faehren.json` ist von Hand gelesen und veraltet. Viele Reedereien zeigen im Winter nur die nächsten ein bis zwei Wochen. Darum liest man jede Woche einen Teil neu: höchstens 50 der rund 600 Linien, die dringenden zuerst. Bald auslaufende Fahrpläne kommen so etwa alle vier bis sieben Wochen dran, die übrigen etwa alle drei Monate, ganze Jahresfahrpläne (Kroatien) und Linien ohne Fahrplan etwa alle halben Jahre.
+`daten/faehren.json` ist von Hand gelesen und veraltet. Viele Reedereien zeigen im Winter nur die nächsten ein bis zwei Wochen. Darum liest man jede Woche einen Teil neu: höchstens 50 der rund 760 Linien, die dringenden zuerst. Bald auslaufende Fahrpläne kommen so etwa alle sechs bis acht Wochen dran, die übrigen etwa alle vier Monate, ganze Jahresfahrpläne (Kroatien) und Linien ohne Fahrplan etwa alle acht Monate.
 
 ## Ablauf
 
@@ -28,7 +28,7 @@ Von Hand geht es auch ohne Lieferung: `faehren-nachtragen.mjs` ohne `--probe` sc
 - `stand`: `neu` ersetzt die genannten Felder. `gleich` heisst: nachgelesen, stimmt noch, auch das Ende der Gültigkeit. `unklar` heisst: nichts Brauchbares gefunden, der alte Stand bleibt.
 - `abfahrten`: Ortszeiten am jeweiligen Hafen. `tage` 1 = Montag bis 7 = Sonntag. `anTag` 1 = Ankunft am nächsten Tag. `von` und `bis` sind der belegte Zeitraum, `null` nur, wenn die Quelle keinen nennt. Fährt ein Schiff nur jeden zweiten Tag, jede Abfahrt einzeln mit `von` = `bis`. Nennt die Quelle viele einzelne Tage ohne festes Muster, fasst `node werkzeuge/faehren-buendeln.mjs < liste.txt` sie fehlerfrei zusammen, je Zeile «2027-07-14 20:00 2027-07-15 07:00».
 - `abfahrten` ersetzt immer die ganze Liste. Was weiter gilt, gehört also wieder hinein.
-- Weitere Felder: `saisonBis` (letzter Tag einer Saisonlinie), `ausfall` (einzelne Tage ohne Schiff), `beleg` (`reederei` oder `zweitquelle`), `fusspassagiere` (`true`, `false`, `null` = nicht belegt), `checkinMin`, `kabine`. `null` oder eine leere Liste löscht `saisonBis` und `ausfall`.
+- Weitere Felder: `saisonBis` (letzter Tag einer Saisonlinie), `ausfall` (einzelne Tage ohne Schiff), `beleg` (`reederei` oder `zweitquelle`), `fusspassagiere` (`true`, `false`, `null` = nicht belegt), `checkinMin`, `kabine`, `gerechnet` (`true`, wenn die Quelle nur Abfahrten nennt und die Ankunft aus einer belegten Fahrzeit gerechnet ist, sonst `false`). `null` oder eine leere Liste löscht `saisonBis` und `ausfall`.
 - `bestaetigt`: Meldet das Werkzeug «nochmals ansehen», die Stelle nochmals frisch lesen, nicht nur die eigene Abschrift, oder eine zweite Quelle suchen. Stimmt die Änderung, hier in einem Satz begründen, warum.
 
 ## Sommerfahrplan
@@ -68,7 +68,8 @@ Ausserhalb des belegten Zeitraums zeigt das Tool Zeiten aus der nächsten belegt
 - **Corsica Ferries und Ichnusa Lines:** nicht im Montagslauf, die Website weist ihn ab (`NUR_MIT_WERKZEUG`). Die Seite nennt jede Abfahrt bis Saisonende einzeln, für beide Reedereien. Darum zwei- bis dreimal im Jahr am eigenen Rechner: `curl -sL https://www.corsica-ferries.co.uk/timetable.html | node werkzeuge/faehren-corsica.mjs > /tmp/corsica.json`, dann `node werkzeuge/faehren-nachtragen.mjs /tmp/corsica.json`. Das Werkzeug meldet Strecken, die in der Tabelle fehlen. Absichtlich fehlen Nizza–Savona, Ajaccio–Propriano und Ajaccio–L’Île-Rousse, dort braucht es kein Schiff.
 - **GTP (gtp.gr):** nennt je Strecke alle Reedereien mit Zeiten und Zeitraum, etwa «Even-numbered days · 02-06-2027 to 16-06-2027». Fahren zwei Schiffe zur gleichen Zeit im Wechsel an geraden und ungeraden Tagen, ist das zusammen täglich. `curl` bekommt dort eine Sperrseite, die Seitenabfrage von Claude nicht. Kommt trotzdem eine Sperre: `unklar`.
 - **Direct Ferries:** zeigt zwei Wochen am Stück und meist nur eine Richtung. Die Ankunft steht in der Ortszeit des Abfahrtshafens, für die Tabelle also umrechnen (Stockholm–Tallinn: dort 10:00, in der Tabelle 11:00).
-- **traghetti.com:** nennt die nächsten rund zehn Abfahrten mit Datum, aber keine Ankunft. Die Ankunft für die gleiche Abfahrtszeit steht oft bei aFerry.
+- **traghetti.com:** nennt die nächsten rund zehn Abfahrten mit Datum. Auf den Seiten je Strecke steht auch die Ankunft, auf denen je Reederei nicht. Die Ankunft für die gleiche Abfahrtszeit steht oft bei aFerry.
+- **Ertürk (Türkei):** erturk.com.tr zeigt je Strecke alle Reedereien, einen Monat voraus und nur Abfahrten. Die Türkei bleibt das ganze Jahr bei UTC+3: Im Winter ist es dort eine Stunde später als in Griechenland, im Sommer gleich spät.
 - **aFerry:** nennt eine Woche mit Dauer. Doppelte Abfahrten kurz nacheinander nur übernehmen, wenn eine zweite Quelle sie bestätigt.
 - **McFerry:** Beispielwochen, die Monate alt sein können. «Täglich» stimmt dort nicht immer.
 - **Kroatien:** Die Agentur für Küstenlinien (agencija-zolpp.hr) und die Jadrolinija veröffentlichen je Linie ein PDF für das ganze Jahr, mit eigenen Zeiten an Feiertagen. Krilo (krilo.hr) gibt den Sommer erst im Lauf des Winters bekannt.

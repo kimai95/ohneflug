@@ -47,6 +47,12 @@ test('Inseln: bei kurzen Fahrten genügt eine halbe Stunde vor der Abfahrt, auss
   assert.equal(checkinMin(MUSTER.find((x) => x.checkinMin == null && x.nach.ort === 'Milos')), 60);
 });
 
+test('Inseln: Felder, die sich überdecken, führen zur kleineren Insel', () => {
+  for (const [land, lat, lon, name] of [['GR', 36.934, 25.602, 'KOUFONISIA'], ['GR', 37.106, 25.371, 'NAXOS'], ['GR', 38.35, 20.674, 'ITHAKA'], ['GR', 38.252, 20.647, 'KEFALONIA'], ['GR', 36.787, 24.582, 'KIMOLOS'], ['GR', 36.727, 24.446, 'MILOS'],
+    ['IT', 41.213, 9.404, 'MADDALENA'], ['IT', 41.182, 9.384, 'SARDINIEN'], ['IT', 39.145, 8.31, 'SANPIETRO'], ['IT', 39.193, 8.392, 'SARDINIEN'], ['IT', 37.987, 12.34, 'LEVANZO'], ['IT', 37.932, 12.327, 'FAVIGNANA'],
+    ['FR', 43.01, 6.381, 'PORT-CROS'], ['FR', 43.017, 6.442, 'LEVANT'], ['HR', 45.024, 14.499, 'KONTINENT'], ['HR', 44.98, 14.446, 'LOSINJ'], ['ES', 35.892, -5.316, 'MA'], ['ES', 35.291, -2.934, 'MA'], ['ES', 36.128, -5.439, 'KONTINENT'], ['ES', 36.01, -5.6, 'KONTINENT'], ['DZ', 36.78, 3.07, 'DZ']]) assert.equal(g(land, lat, lon), name, `${lat} ${lon}`);
+});
+
 test('Küste: ein Schiff bis ins Ziel zählt, auch wenn sein Hafen weiter weg liegt', () => {
   const positano = { art: 'stadt', name: 'Positano', land: 'IT', lat: 40.628, lon: 14.486, tz: 'Europe/Rome', linienbus: true };
   assert.ok(ketten(ZUERICH, positano, { datum: '2027-01-20' }).some((k) => k.linien[0].id === 'salerno-positano-travelmar'));

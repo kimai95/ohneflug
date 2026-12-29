@@ -37,11 +37,11 @@ test('Auswahl: Auslaufende Fahrpläne zuerst, Hin- und Rückweg zusammen, nie zu
   assert.deepEqual(faellig(linien, HEUTE, 1).map((l) => l.id), ['lang']); // ein Paar wird nie getrennt
 });
 
-test('Auswahl: In acht Wochen kommt jede auslaufende Linie dran, in 34 Wochen jede mit Fahrplan, auch wenn sich nie etwas ändert', () => {
+test('Auswahl: In acht Wochen kommt jede auslaufende Linie dran, in 36 Wochen jede mit Fahrplan, auch wenn sich nie etwas ändert', () => {
   let linien = lies().map(({ gelesen, versucht, ...l }) => l); const dran = new Set();
   const offen = (welche) => welche.filter((l) => l.abfahrten.length && l.fusspassagiere !== false && !dran.has(l.id) && !NUR_MIT_WERKZEUG.has(l.reederei)).map((l) => l.id);
   const bald = linien.filter((l) => abstand(l, '2027-01-04') === 28);
-  for (let w = 0; w < 34; w += 1) {
+  for (let w = 0; w < 36; w += 1) {
     if (w === 8) assert.deepEqual(offen(bald), []);
     const tag = new Date(Date.UTC(2027, 0, 4 + 7 * w)).toISOString().slice(0, 10); const f = faellig(linien, tag);
     assert.ok(f.length <= 50); for (const l of f) dran.add(l.id);

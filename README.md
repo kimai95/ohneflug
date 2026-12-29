@@ -293,23 +293,29 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 
 ## Fähren
 
-577 Linien je Richtung und Reederei, 551 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
+762 Linien je Richtung und Reederei, 742 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
 
-- Ohne Landweg (Finnland, Irland, Griechenland, Sardinien, Korsika, Balearen und andere) sucht das Tool die Fähre von selbst. Sonst mit dem Häkchen «Fähren zeigen».
+- Ohne Landweg (Finnland, Irland, Griechenland, Sardinien, Korsika, Balearen, Marokko, Algerien, Tunesien und andere) sucht das Tool die Fähre von selbst. Sonst mit dem Häkchen «Fähren zeigen».
 - Für viele Linien sind erst die Fahrten bis Anfang Januar 2027 belegt. Danach nimmt das Tool den gleichen Wochentag der letzten belegten Woche und nennt die Zeit «nur Richtwert». Ein schon bekannter Sommerfahrplan steht daneben im Feld `spaeter`.
 - Saisonlinien zeigt es nur in ihrer Saison.
 - Einzelne Tage ohne Schiff stehen im Feld `ausfall` (bisher Stockholm–Turku von Silja im Januar 2027 und Kiel–Oslo von Color Line vom 10.01. bis 05.02.2027, dort fährt nur jeden zweiten Tag ein Schiff).
 - Ein Schiff, das den grössten Teil des Wegs abdeckt, etwa Kiel–Oslo, fällt bei der Vorauswahl nie weg.
 - Korsika und Sardinien: alle Strecken von Corsica Ferries, dazu Bonifacio–Santa Teresa mit Ichnusa Lines. Dort ist jede Abfahrt einzeln belegt (Feld `lueckenlos`): Vor der ersten und nach der letzten zeigt das Tool nichts.
 - Kleine Inseln stehen in `src/land.mjs` (`INSELN`) als eigenes Gebiet, sobald sie eine Linie in der Tabelle haben. Alle anderen zählen zum Festland, dort kennt der Fahrplandienst das Schiff (Schottland, Dänemark, Norwegen, Åland).
-- Griechenland: Die Zeiten stammen vom Fährportal GTP, nicht von den Reedereien (Stichprobe am 29.12.2026: sieben Tage, alle richtig). Wo der Sommer 2027 noch nicht veröffentlicht war, etwa für Samos, Chios, Lesbos, die Sporaden und Thasos, sind die Zeiten im Sommer Richtwerte. Fähren von Insel zu Insel fehlen.
+- Griechenland: Die Zeiten stammen vom Fährportal GTP, nicht von den Reedereien (zwei Stichproben am 29.12.2026: je sieben Strecken, alle richtig). Wo der Sommer 2027 noch nicht veröffentlicht war, etwa für Samos, Chios, Lesbos, die Sporaden und Thasos, sind die Zeiten im Sommer Richtwerte. Fähren von Insel zu Insel fehlen.
 - Kroatien: amtliche Jahresfahrpläne 2027 der Agentur für Küstenlinien und der Jadrolinija. Die Katamarane von Krilo waren noch nicht veröffentlicht.
-- Liparische und Ägadische Inseln: Liberty Lines nennt nur Abfahrten, die Ankunft ist aus der Fahrzeit bei Fährportalen berechnet.
+- Liparische und Ägadische Inseln: Liberty Lines nennt nur Abfahrten, die Ankunft ist aus der Fahrzeit bei Fährportalen berechnet. Nach Panarea ist es die längste belegte Fahrzeit.
+- Marokko und Tunesien: Von den meisten Linien sind nur die nächsten rund zehn Abfahrten belegt (traghetti.com, am 29.12.2026 alle mit der Seite verglichen). Bei GNV ab Genua und Sète ist die Ankunft aus der längsten Fahrzeit berechnet, die die Reederei nennt. Marokko gilt seit 20.09.2026 dauerhaft als UTC+0.
+- Algerien: nur Corsica Linea im Februar und März 2027. Von Algérie Ferries waren keine Abfahrten mit Datum zu finden, darum fehlen Oran und Alicante–Algier.
+- Ceuta und Melilla zählen zum Gebiet Marokko: Von dort geht es über Land weiter.
+- Türkei: Bodrum, Çeşme, Ayvalık, Marmaris und Kaş ab den griechischen Inseln, belegt bis Ende Januar 2027, die Ankunft aus der üblichen Fahrzeit berechnet. Türkische Häfen sind in den Ketten ein eigenes Gebiet. So führt keine Reise nach Westeuropa über die Türkei.
+- Bis zu drei Schiffe nacheinander, wenn es mit weniger nicht geht (Kastellorizo, Bodrum). Alle fahren so spät, wie es für das letzte noch reicht.
 - Den Landweg zwischen zwei Häfen, etwa Patras–Piräus, kennt der Fahrplandienst nicht. Das Tool rechnet ihn mit einer festen Dauer aus `daten/anschluesse.json` ein, sonst mit einer Schätzung nach Distanz, und sagt, dass man ihn selbst plant. Fehlen in einer Reise zwei Teilstücke, zeigt es sie nicht.
 - Kanalinseln, Isle of Man und Scilly: Jahresfahrpläne 2027 der Reedereien. Beim Steam Packet ist die Ankunft aus der Fahrzeit im älteren Fahrplan berechnet, Dublin und Larne fehlen.
 - Kanaren: ab Huelva (Fred. Olsen, belegt bis Mai 2027) und ab Cádiz (Baleària, nur Hinweg, ein Wochenmuster ohne Enddatum).
 - Absichtlich nicht dabei: Fromentine–Île d’Yeu, dort hängen die Zeiten von den Gezeiten ab, das gibt je Richtung über 600 Zeilen.
-- Kein Fahrplan gefunden: Ċirkewwa–Gozo (nur als Bild), Piräus–Limassol, Split–Dubrovnik (Krilo), Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
+- Absichtlich nicht dabei: Taşucu–Girne. Die Republik Zypern anerkennt die Häfen im Norden nicht als Einreiseort.
+- Kein Fahrplan gefunden: Ċirkewwa–Gozo (nur als Bild), Piräus–Limassol, Split–Dubrovnik (Krilo), Roscoff–Cork, Bari–Dubrovnik, Bari–Bar, Ancona–Zadar, Samos–Kuşadası, Santa Pola–Tabarca, Marseille–Frioul, Anzio–Ponza, Terracina–Ponza, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
 - Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 50 dringendsten Linien neu und sucht bei sechs Reedereien nach dem Sommerfahrplan. Corsica Ferries und Ichnusa Lines gehören nicht dazu, ihre Website weist den Lauf ab. Sie liest man am eigenen Rechner nach, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
 
 So kommen die neuen Zeiten auf die Seite, ohne dass jemand etwas hochlädt:

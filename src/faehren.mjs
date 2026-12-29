@@ -7,6 +7,8 @@ import { ortszeitNachUtc, ortszeit, datumPlus, tageZwischen } from './zeit.mjs';
 
 const MIN = 60000;
 const NAH_KM = 5;
+const TUERKEI_KM = 200;
+const ISTANBUL = { lat: 41, lon: 29 }; // vom Balkan her ist der Landweg über Istanbul kürzer als jeder Umweg über Italien
 /** Die Tabelle, mit der das Programm ausgeliefert ist. Im Betrieb kann nimmTabelle eine neuere einsetzen. */
 export const GRUNDTABELLE = FAEHREN;
 export let LINIEN = [];
@@ -38,15 +40,15 @@ const INSELNAMEN = {
   Portoferraio: ['Elba'], Favignana: ['Ägadische Inseln', 'Egadi'], Lipari: ['Liparische Inseln', 'Äolische Inseln'], 'Santa Marina Salina': ['Salina'], 'Mġarr': ['Gozo', 'Mgarr'],
   Mytilini: ['Lesbos'], Poros: ['Kefalonia'], 'Insel Poros': ['Poros'], Sami: ['Kefalonia'], Syros: ['Ermoupoli'], Formentera: ['Balearen'], Arrecife: ['Lanzarote'],
   Jersey: ['Kanalinseln', 'St Helier'], Guernsey: ['Kanalinseln', 'St Peter Port'], Douglas: ['Isle of Man', 'Insel Man'], 'St Mary’s': ['Scilly', 'Scilly-Inseln', 'Isles of Scilly'],
-  'Le Palais': ['Belle-Île'],
+  'Le Palais': ['Belle-Île'], 'San Domino': ['Tremiti', 'Tremiti-Inseln'], 'Rogač': ['Šolta'], Merag: ['Cres'], 'La Maddalena': ['Maddalena'], 'Mišnjak': ['Rab'], Carloforte: ['San Pietro'], Algier: ['Alger', 'Algiers'],
 };
 // Heisst der Hafen anders als die Insel, steht sie in der Auswahl dabei
 const AUF_INSEL = {
   BRAC: 'auf Brač', MLJET: 'auf Mljet', LASTOVO: 'auf Lastovo', UGLJAN: 'auf Ugljan', DUGIOTOK: 'auf Dugi Otok', LOSINJ: 'auf Lošinj', HVAR: 'auf Hvar', KORCULA: 'auf Korčula',
-  KORSIKA: 'auf Korsika', SARDINIEN: 'auf Sardinien', ELBA: 'auf Elba', SALINA: 'auf Salina', MALLORCA: 'auf Mallorca', MENORCA: 'auf Menorca', GOZO: 'auf Gozo', KANAREN: 'auf den Kanaren',
+  KORSIKA: 'auf Korsika', SARDINIEN: 'auf Sardinien', ELBA: 'auf Elba', SALINA: 'auf Salina', MALLORCA: 'auf Mallorca', MENORCA: 'auf Menorca', GOZO: 'auf Gozo', TREMITI: 'auf Tremiti', SOLTA: 'auf Šolta', RAB: 'auf Rab', SANPIETRO: 'auf San Pietro', KANAREN: 'auf den Kanaren',
   KRETA: 'auf Kreta', LESBOS: 'auf Lesbos', KEFALONIA: 'auf Kefalonia', THASOS: 'auf Thasos', GOTLAND: 'auf Gotland', SHETLAND: 'auf Shetland', ORKNEY: 'auf Orkney', SCILLY: 'auf den Scilly-Inseln', 'BELLE-ILE': 'auf Belle-Île',
 };
-const hafenZusatz = (h) => { const wo = AUF_INSEL[gebiet(h)]; return `Fährhafen${wo && !wo.endsWith(` ${ohneKlammer(h.ort)}`) ? ` ${wo}` : ''}${LANDNAMEN[h.land] === h.ort ? '' : `, ${LANDNAMEN[h.land] ?? h.land}`}`; };
+const hafenZusatz = (h) => { const wo = h.ort === 'Merag' ? 'auf Cres' /* mit Lošinj durch eine Brücke verbunden */ : AUF_INSEL[gebiet(h)]; return `Fährhafen${wo && !wo.endsWith(` ${ohneKlammer(h.ort)}`) ? ` ${wo}` : ''}${LANDNAMEN[h.land] === h.ort ? '' : `, ${LANDNAMEN[h.land] ?? h.land}`}`; };
 /** Häfen ohne Bahnhof oder jenseits des Meers, damit sie als Start und Ziel wählbar sind. */
 export let HAFENORTE = [];
 const hafenorte = () => [...new Map(LINIEN.filter(fahrplan).flatMap((l) => [l.von, l.nach]).filter((h) => !h.bahnhof || gebiet(h) !== 'KONTINENT')
@@ -118,14 +120,14 @@ export function naechste(l, zeit, { versatz = 0, rueckwaerts = false } = {}) {
 // ---------- Linien auswählen ----------
 
 // Mittleres Tempo über Land. Im Baltikum und auf dem Balkan sind Bahn und Bus langsam.
-const LANGSAM = new Set(['EE', 'LV', 'LT', 'AL', 'ME', 'BA', 'MK', 'GR', 'TR', 'BG', 'RO', 'RS', 'HR', 'MA', 'TN', 'IS']);
+const LANGSAM = new Set(['EE', 'LV', 'LT', 'AL', 'ME', 'BA', 'MK', 'GR', 'TR', 'BG', 'RO', 'RS', 'HR', 'MA', 'TN', 'DZ', 'IS']);
 const tempo = (a, b) => (LANGSAM.has(a.land) || LANGSAM.has(b.land) ? 45 : gebietVon(a) === 'KONTINENT' ? 80 : 50);
 const landweg = (a, b) => (distanzKm(a, b) / tempo(a, b)) * 60;
 const OHNE_BAHN_MIN = 240; // Zuschlag für Festlandhäfen ohne Bahnhof
 const ohneBahn = (h) => (gebiet(h) === 'KONTINENT' && (!h.bahnhof || /bus/i.test(h.bahnhof.name)) ? OHNE_BAHN_MIN : 0);
 const UNKLAR_MIN = 600; // Abzug, wenn nicht belegt ist, ob Reisende ohne Fahrzeug mitdürfen
 
-// Die Zeitzone bestimmen dauert lange, darum nur einmal je Zone. Ob Sommer oder Winter, ändert am Unterschied nichts.
+// Die Zeitzone bestimmen dauert lange, darum nur einmal je Zone. Für die Schätzung genügt der Unterschied im Winter.
 const mitternacht = new Map();
 const nullUhr = (tz) => mitternacht.get(tz) ?? mitternacht.set(tz, ortszeitNachUtc('2027-01-20', '00:00', tz) / MIN).get(tz);
 const uhrMin = (zeit) => Number(zeit.slice(0, 2)) * 60 + Number(zeit.slice(3, 5));
@@ -137,27 +139,43 @@ function schiffszeit(l, datum) {
   return woche.length ? (woche.reduce((s, a) => s + dauerMin(l, a), 0) + 5040) / woche.length : Infinity;
 }
 
-/** Ketten aus einer oder zwei Fähren, die von A nach B führen, nach geschätzter Reisezeit geordnet. */
+/** Ketten aus einer bis drei Fähren, die von A nach B führen, nach geschätzter Reisezeit geordnet. */
 export function ketten(von, nach, { max = 6, datum = '2027-01-20' } = {}) {
   const lohnt = (l) => schiffszeit(l, datum) + transferMin(l.von) + checkinMin(l) + transferMin(l.nach) + (l.fusspassagiere ? 0 : UNKLAR_MIN) + ohneBahn(l.von) + ohneBahn(l.nach);
   const zwischen = (a, b) => { const x = dazwischen(a, b); return x ? x.minuten + x.wartenMin : landweg(halt(a), halt(b)); };
-  let [start, ziel] = [gebietVon(von), gebietVon(nach)];
   const fahrend = LINIEN.filter((l) => fahrplan(l) && Number.isFinite(schiffszeit(l, datum)));
   // Kennt die Tabelle für diese Woche den Fahrplan einer Reederei, sind die Richtwerte einer anderen auf der gleichen Strecke überflüssig
   const strecke = (l) => `${l.von.ort}>${l.nach.ort}`;
   const richtwert = new Map(fahrend.map((l) => [l, Array.from({ length: 7 }, (_, n) => abfahrtenAm(l, datumPlus(datum, n))).flat().every((a) => a.vom)]));
   const belegte = new Set(fahrend.filter((l) => !richtwert.get(l)).map(strecke));
   const linien = fahrend.filter((l) => !richtwert.get(l) || !belegte.has(strecke(l)));
-  // Fährt zur griechischen Insel gerade nichts, geht es wenigstens bis zum Festland
-  if (griechisch(ziel) && !linien.some((l) => gebiet(l.nach) === ziel)) ziel = 'GR';
-  if (griechisch(start) && !linien.some((l) => gebiet(l.von) === start)) start = 'GR';
-  const erste = linien.filter((l) => gebiet(l.von) === start);
-  let alle = erste.filter((l) => gebiet(l.nach) === ziel).map((l) => ({ linien: [l], schaetzung: landweg(von, halt(l.von)) + lohnt(l) + landweg(halt(l.nach), nach) }));
-  if (!alle.length) {
-    const letzte = linien.filter((l) => gebiet(l.nach) === ziel);
-    alle = erste.flatMap((a) => letzte.filter((b) => gebiet(b.von) === gebiet(a.nach) && b.von.ort !== a.von.ort)
+  // Türkische Häfen zählen für sich: Über sie geht es nur auf die griechischen Inseln, nicht zurück nach Westeuropa
+  const seite = (h) => (h.land === 'TR' ? 'TR' : gebiet(h));
+  const verbinde = (start, ziel) => {
+    const erste = linien.filter((l) => seite(l.von) === start);
+    const letzte = linien.filter((l) => seite(l.nach) === ziel);
+    const eins = erste.filter((l) => seite(l.nach) === ziel).map((l) => ({ linien: [l], schaetzung: landweg(von, halt(l.von)) + lohnt(l) + landweg(halt(l.nach), nach) }));
+    if (eins.length) return eins;
+    const zwei = erste.flatMap((a) => letzte.filter((b) => seite(b.von) === seite(a.nach) && b.von.ort !== a.von.ort)
       .map((b) => ({ linien: [a, b], schaetzung: landweg(von, halt(a.von)) + lohnt(a) + zwischen(a.nach, b.von) + lohnt(b) + landweg(halt(b.nach), nach) })));
-  }
+    if (zwei.length) return zwei;
+    // Drei Schiffe, etwa nach Kastellorizo: Italien–Griechenland, Piräus–Rhodos und das kleine zur Insel
+    const nachSeite = Map.groupBy(linien, (l) => seite(l.nach));
+    return letzte.flatMap((c) => (nachSeite.get(seite(c.von)) ?? []).filter((b) => ![start, ziel, seite(c.von)].includes(seite(b.von)))
+      .flatMap((b) => (nachSeite.get(seite(b.von)) ?? []).filter((a) => seite(a.von) === start)
+        .map((a) => ({ linien: [a, b, c], schaetzung: landweg(von, halt(a.von)) + lohnt(a) + zwischen(a.nach, b.von) + lohnt(b) + zwischen(b.nach, c.von) + lohnt(c) + landweg(halt(c.nach), nach) }))));
+  };
+  let [start, ziel] = [gebietVon(von), gebietVon(nach)];
+  // Fährt zur griechischen Insel gerade nichts, geht es wenigstens bis zum Festland
+  if (griechisch(ziel) && !linien.some((l) => seite(l.nach) === ziel)) ziel = 'GR';
+  if (griechisch(start) && !linien.some((l) => seite(l.von) === start)) start = 'GR';
+  // Von und zu der türkischen Küste führt der kurze Weg über die griechischen Inseln
+  const kueste = (ort) => ort.land === 'TR' && linien.some((l) => [l.von, l.nach].some((h) => h.land === 'TR' && distanzKm(h, ort) < TUERKEI_KM));
+  const ueberInseln = (ort, anderer, g) => ort.land === 'TR' && anderer.land !== 'TR' && (griechisch(g) || (kueste(ort) && distanzKm(anderer, ISTANBUL) > 1000));
+  const tuerkei = [ueberInseln(von, nach, ziel) ? 'TR' : start, ueberInseln(nach, von, start) ? 'TR' : ziel];
+  let alle = tuerkei.includes('TR') ? verbinde(...tuerkei) : [];
+  if (alle.length) [start, ziel] = tuerkei;
+  else alle = verbinde(start, ziel);
   alle = alle.sort((a, b) => a.schaetzung - b.schaetzung);
   // Ein Schiff, das den grössten Teil des Wegs abdeckt (Kiel–Oslo, Stockholm–Tallinn), bleibt immer: Die Schätzung über Land weiss nichts vom Meer
   const decktWeg = ({ linien: [l, zweite] }) => !zweite && distanzKm(von, halt(l.von)) + distanzKm(halt(l.nach), nach) < distanzKm(l.von, l.nach) / 4 + 30;
@@ -287,21 +305,27 @@ function offenAb(hafen, ort, wo = 'Ziel', an = null, belegt = bekannt(hafen, ort
   };
 }
 
-/** Erreicht auch ein späteres erstes Schiff die gleiche Abfahrt des zweiten, beginnt die Reise mit diesem: gleiche Ankunft, weniger lang unterwegs. */
-function spaetestesErstes(l, danach, erstes, versatz) {
-  const nah = distanzKm(halt(l.nach), halt(danach.von)) < NAH_KM;
-  const landweg = nah ? null : dazwischen(l.nach, danach.von);
-  if (!nah && !landweg) return erstes;
-  const zweites = (f) => {
-    const t = +f.an + (VONBORD_MIN + transferMin(l.nach)) * MIN;
-    const weg = nah ? 0 : offenAb(l.nach, { ...halt(danach.von), name: danach.von.ort }, 'Mitte', t, landweg).minuten;
-    return +(naechste(danach, new Date(t + (weg + transferMin(danach.von) + checkinMin(danach)) * MIN), { versatz })?.ab ?? 0);
+/** Erreicht auch ein späteres Schiff die gleiche Abfahrt des letzten, beginnt die Reise mit diesem: gleiche Ankunft, weniger lang unterwegs. */
+function spaetestes(l, danach, erstes, versatz) {
+  const letztes = (f) => { // Abfahrt des letzten Schiffs, dessen Hafen vom vorigen aus bekannt ist
+    let ab = null; let von = l;
+    for (const x of danach) {
+      const nah = distanzKm(halt(von.nach), halt(x.von)) < NAH_KM;
+      const landweg = nah ? null : dazwischen(von.nach, x.von);
+      if (!nah && !landweg) break;
+      const t = +f.an + (VONBORD_MIN + transferMin(von.nach)) * MIN;
+      const weg = nah ? 0 : offenAb(von.nach, { ...halt(x.von), name: x.von.ort }, 'Mitte', t, landweg).minuten;
+      f = naechste(x, new Date(t + (weg + transferMin(x.von) + checkinMin(x)) * MIN), { versatz });
+      if (!f) return null;
+      ab = +f.ab; von = x;
+    }
+    return ab;
   };
-  const ziel = zweites(erstes);
+  const ziel = letztes(erstes);
   let f = erstes;
   for (let i = 0; i < 10 && ziel; i += 1) {
     const n = naechste(l, new Date(+f.ab + MIN), { versatz });
-    if (!n || zweites(n) !== ziel) break;
+    if (!n || letztes(n) !== ziel) break;
     f = n;
   }
   return f;
@@ -338,7 +362,7 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
     const frueheste = nah ? null : angebote.reduce((a, b) => (ende(b) < ende(a) ? b : a));
     let f = naechste(l, new Date((nah ? +t : ende(frueheste)) + vorHafen), { versatz });
     if (!f) return [];
-    if (!nr && linien[1]) f = spaetestesErstes(l, linien[1], f, versatz);
+    if (linien[nr + 1]) f = spaetestes(l, linien.slice(nr + 1), f, versatz);
     if (takt) legs.push(imTakt(l.von, von, 'hin', new Date(+f.ab - vorHafen)));
     if (!nah) {
       const spaetestens = +f.ab - vorHafen - PUFFER_MIN * MIN;

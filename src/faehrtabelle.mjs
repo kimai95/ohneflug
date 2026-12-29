@@ -7,13 +7,16 @@ const ZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 const TAG = /^\d{4}-\d{2}-\d{2}$/;
 export const ERSTMALS = '2026-12-26'; // Linien ohne «gelesen» stammen von diesem Tag
 /** Nur diese Felder ändern sich ohne neue Fassung des Programms. */
-export const FELDER = ['abfahrten', 'spaeter', 'saisonBis', 'ausfall', 'quellen', 'bemerkung', 'beleg', 'fusspassagiere', 'checkinMin', 'kabine'];
+export const FELDER = ['abfahrten', 'spaeter', 'saisonBis', 'ausfall', 'quellen', 'bemerkung', 'beleg', 'gerechnet', 'fusspassagiere', 'checkinMin', 'kabine'];
 
-const versatz = new Map(); // Abstand zur Weltzeit in Minuten, im Winter
-const vor = (tz) => versatz.get(tz) ?? versatz.set(tz, (Date.UTC(2027, 0, 20, 12) - ortszeitNachUtc('2027-01-20', '12:00', tz)) / 60000).get(tz);
+const versatz = new Map(); // Abstand zur Weltzeit in Minuten, je Zeitzone und Tag: Die Türkei und Nordafrika kennen keine Sommerzeit
+const vor = (tz, tag) => { const k = tz + tag; return versatz.get(k) ?? versatz.set(k, (Date.parse(`${tag}T12:00:00Z`) - ortszeitNachUtc(tag, '12:00', tz)) / 60000).get(k); };
 const alsMinuten = (zeit) => Number(zeit.slice(0, 2)) * 60 + Number(zeit.slice(3));
 /** Dauer einer Überfahrt in Minuten. */
-export const minuten = (l, a) => a.anTag * 1440 + alsMinuten(a.an) - alsMinuten(a.ab) - vor(l.nach.tz) + vor(l.von.tz);
+export function minuten(l, a) {
+  const tag = TAG.test(a.von) ? a.von : '2027-01-20';
+  return a.anTag * 1440 + alsMinuten(a.an) - alsMinuten(a.ab) - vor(l.nach.tz, tag) + vor(l.von.tz, tag);
+}
 
 const wirt = (url) => { try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.host : null; } catch { return null; } };
 
@@ -27,6 +30,7 @@ export function maengel(l) {
   for (const h of [l.von, l.nach]) if (h.bahnhof && distanzKm(h, h.bahnhof) > 40 && !h.bahnhof.weit) aus.push(`Bahnhof ${h.bahnhof.name} ist ${Math.round(distanzKm(h, h.bahnhof))} km vom Hafen weg`);
   if (typeof (l.bemerkung ?? '') !== 'string' || (l.bemerkung ?? '').length > 700) aus.push('Bemerkung zu lang');
   if (![true, false, null, undefined].includes(l.fusspassagiere)) aus.push('Fusspassagiere unklar');
+  if (![true, false, undefined].includes(l.gerechnet)) aus.push('Ankunft gerechnet oder nicht, unklar');
   if (!['freiwillig', 'unbekannt', 'pflicht', 'keine', undefined].includes(l.kabine) || !['reederei', 'zweitquelle', undefined].includes(l.beleg)) aus.push('Kabine oder Beleg unbekannt');
   if (l.checkinMin !== null && l.checkinMin !== undefined && !(Number.isInteger(l.checkinMin) && l.checkinMin >= 0 && l.checkinMin <= 360)) aus.push('Check-in unlesbar');
   if ((l.saisonBis && !TAG.test(l.saisonBis)) || (l.ausfall !== undefined && !(Array.isArray(l.ausfall) && l.ausfall.every((t) => TAG.test(t))))) aus.push('Datum bei Saison oder Ausfall unlesbar');
@@ -69,7 +73,10 @@ export function verbinde(grund, neu) {
 }
 
 const STUNDE = 3600e3;
-const HOECHSTENS = 1.7e6; // Zeichen. Eine Zeile der Datenbank fasst 2 MB, Umlaute zählen dort doppelt
+const HOECHSTENS = 4e6; // Zeichen der ganzen Tabelle
+const ZEILE = 1.9e6; // Eine Zeile der Datenbank fasst 2 MB, Umlaute zählen dort doppelt
+/** Für die Datenbank: nur, was sich ohne neue Fassung ändert. Häfen und Reedereien stehen im Programm. */
+export const knapp = (tabelle) => JSON.stringify(tabelle.map((l) => Object.fromEntries(['id', ...FELDER, 'gelesen', 'versucht'].filter((f) => f in l).map((f) => [f, l[f]]))));
 /**
  * Hält die Fährzeiten aktuell. Höchstens alle sechs Stunden fragt der Dienst nach, nach einem Fehler eine Stunde später.
  * ablage: { lies(), schreibe(z) } mit z = { etag, geholt, text }. nimm: bekommt die neue Tabelle.
@@ -94,8 +101,10 @@ export function nachfuehrung({ grund, quelle, ablage, nimm, hole = (...a) => fet
         const text = await r.text();
         if (text.length > HOECHSTENS) throw new Error('Tabelle zu gross');
         setzeEin(text);
+        const kurz = knapp(JSON.parse(text));
+        if (new TextEncoder().encode(kurz).length > ZEILE) throw new Error('Tabelle zu gross für die Datenbank');
         etag = r.headers.get('etag');
-        ablage.schreibe({ etag, geholt: jetzt(), text });
+        ablage.schreibe({ etag, geholt: jetzt(), text: kurz });
       }
       Object.assign(lage, { geholt: jetzt(), fehler: null }); wieder = jetzt() + 6 * STUNDE;
     } catch (e) { lage.fehler = e.message; console.error('Fährzeiten nicht übernommen', e.message); }
