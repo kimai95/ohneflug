@@ -8,7 +8,7 @@ import { tageZwischen } from '../src/zeit.mjs';
 import { lies, schreibe, trageNach } from './faehren-pruefung.mjs';
 
 const DATEI = 'daten/faehren-aenderungen.json';
-const HOECHSTENS = { linien: 40, auffaellig: 12, zeichen: 500000, tageOhne: 9 };
+const HOECHSTENS = { linien: 50, sommer: 60, auffaellig: 12, zeichen: 500000, tageOhne: 9 };
 const VORNE = 'refs/remotes/origin/claude/fahrplan-';
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 2e7 }).trim();
 const heute = process.env.HEUTE || new Date().toISOString().slice(0, 10);
@@ -18,21 +18,26 @@ export function pruefeLieferung(dateien, text, linien, tag) {
   if (dateien.join() !== DATEI) throw new Error(`Die Lieferung ändert andere Dateien: ${dateien.join(', ') || 'keine'}`);
   if (text.length > HOECHSTENS.zeichen) throw new Error('Die Lieferung ist zu gross');
   const aenderungen = JSON.parse(text);
-  if (!Array.isArray(aenderungen) || !aenderungen.length || aenderungen.some((a) => typeof a?.id !== 'string')) throw new Error('Die Lieferung ist keine Liste von Linien');
-  if (aenderungen.length > HOECHSTENS.linien) throw new Error(`${aenderungen.length} Linien, höchstens ${HOECHSTENS.linien} sind erlaubt`);
-  if (new Set(aenderungen.map((a) => a.id)).size !== aenderungen.length) throw new Error('Eine Linie kommt doppelt vor');
+  if (!Array.isArray(aenderungen) || !aenderungen.length || aenderungen.some((a) => typeof (a?.stand === 'sommer-offen' ? a.reederei : a?.id) !== 'string')) throw new Error('Die Lieferung ist keine Liste von Linien');
+  const sommer = aenderungen.filter((a) => /^sommer/.test(a.stand)).length; const gelesen = aenderungen.length - sommer;
+  if (gelesen > HOECHSTENS.linien) throw new Error(`${gelesen} Linien, höchstens ${HOECHSTENS.linien} sind erlaubt`);
+  if (sommer > HOECHSTENS.sommer) throw new Error(`${sommer} Angaben zum Sommer, höchstens ${HOECHSTENS.sommer} sind erlaubt`);
+  if (new Set(aenderungen.map((a) => `${a.id ?? a.reederei} ${/^sommer/.test(a.stand)}`)).size !== aenderungen.length) throw new Error('Eine Linie kommt doppelt vor');
   const { linien: neu, bericht } = trageNach(linien, aenderungen, tag);
   if (bericht.abgelehnt.length > aenderungen.length / 3) throw new Error(`${bericht.abgelehnt.length} von ${aenderungen.length} Linien bestehen die Prüfung nicht: ${bericht.abgelehnt.slice(0, 3).map((a) => `${a.id} (${a.gruende[0]})`).join(', ')}`);
-  const auffaellig = bericht.neu.filter((n) => n.fragen.length);
+  const auffaellig = [...bericht.neu, ...bericht.sommer].filter((n) => n.fragen.length);
   if (auffaellig.length > HOECHSTENS.auffaellig) throw new Error(`${auffaellig.length} auffällige Änderungen auf einmal`);
   return { neu, bericht };
 }
 
-export function alsText({ neu, gleich, unklar, abgelehnt }) {
+const auffaelliges = (n) => (n.fragen.length ? `, auffällig: ${n.fragen.join('; ')}, begründet mit: ${n.bestaetigt}` : '');
+export function alsText({ neu, gleich, unklar, abgelehnt, sommer = [], sommerOffen = [] }) {
   return [
-    ...neu.map((n) => `neu: ${n.id} (${n.felder.join(', ') || 'nur das Datum'})${n.fragen.length ? `, auffällig: ${n.fragen.join('; ')}, begründet mit: ${n.bestaetigt}` : ''}`),
+    ...neu.map((n) => `neu: ${n.id} (${n.felder.join(', ') || 'nur das Datum'})${auffaelliges(n)}`),
+    ...sommer.map((n) => `Sommerfahrplan: ${n.id}${auffaelliges(n)}`),
     ...abgelehnt.map((a) => `abgelehnt: ${a.id}: ${a.gruende.join('; ')}`),
     ...unklar.map((u) => `unklar: ${u.id}: ${u.grund}`),
+    ...sommerOffen.map((s) => `Sommerfahrplan noch nicht gefunden: ${s.reederei}: ${s.grund}`),
     ...(gleich.length ? [`gleich: ${gleich.map((g) => g.id).join(', ')}`] : []),
   ].join('\n').replace(/[^\P{C}\n]/gu, ' ').replaceAll('@', '(at)'); // keine Steuerzeichen, und GitHub soll niemanden benachrichtigen
 }
@@ -54,7 +59,7 @@ function los() {
     const { neu, bericht } = pruefeLieferung(git('diff', '--name-only', '--no-renames', `HEAD...${zweig}`).split('\n').filter(Boolean), git('show', `${zweig}:${DATEI}`), lies(), heute);
     schreibe(neu);
     execFileSync('npm', ['test'], { stdio: 'inherit' });
-    const zahl = `${bericht.neu.length} neu, ${bericht.gleich.length} gleich, ${bericht.unklar.length} unklar, ${bericht.abgelehnt.length} abgelehnt`;
+    const zahl = `${bericht.neu.length} neu, ${bericht.gleich.length} gleich, ${bericht.unklar.length} unklar, ${bericht.abgelehnt.length} abgelehnt${bericht.sommer.length ? `, ${bericht.sommer.length} mit Sommerfahrplan` : ''}`;
     git('add', 'daten/faehren.json');
     git('commit', '-m', `Fähren nachgeführt am ${heute.split('-').reverse().join('.')}: ${zahl}`, '-m', alsText(bericht));
     git('push', 'origin', 'HEAD:main');

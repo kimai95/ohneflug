@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { landVon } from '../src/land.mjs';
-import { ortszeitNachUtc, ortszeit } from '../src/zeit.mjs';
+import { fahrplanwechsel, ortszeitNachUtc, ortszeit } from '../src/zeit.mjs';
 import { produktVon, SHOPS, QUELLEN } from '../src/regeln.mjs';
 import { analysieren, aufteilen, verkaufsstand, umsteigebedarf, bahnhofName, kaufplan } from '../src/empfehlung.mjs';
-import { suche, vergleichstag, Eingabefehler } from '../src/suche.mjs';
+import { schaetzung, suche, vergleichstag, Eingabefehler } from '../src/suche.mjs';
 import { staedteZu } from '../src/orte.mjs';
 import { Fahrplanfehler } from '../src/fahrplan.mjs';
 
@@ -179,6 +179,7 @@ test('Weit voraus mit Frankreich: Schätzung, Verkaufstermin gilt für das echte
   const r = await suche({ von: stadt('Zürich'), nach: stadt('Barcelona'), datum: '2027-08-10' }, { jetzt: new Date('2026-12-26T10:00:00Z'), hole: async (f) => { fragen.push(f.zeit.toISOString()); return muster('zuerich-barcelona'); }, teil: async () => [] });
   assert.deepEqual(fragen, ['2027-01-19T06:00:00.000Z']);
   assert.equal(r.geschaetzt, '2027-01-19');
+  assert.deepEqual(r.schaetzung, { fern: true, echtAb: '2027-07-14' }); // Frankreich: vier Wochen vorher
   const paris = r.verbindungen.find((v) => v.kaeufe.length === 1 && v.kaeufe[0].shop.name === 'SNCF Connect');
   assert.match(paris.ab.datum, /^2027-08-1/);
   assert.equal(paris.kaeufe[0].verkauf.stufe, 'zu');
@@ -193,6 +194,14 @@ test('Weit voraus ohne Frankreich: nimmt den echten Tag, und die Schätzung, wen
   n = 0;
   const ohne = await fall(async () => { n += 1; if (n === 2) throw new Fahrplanfehler('fehlt'); return muster('zuerich-stockholm'); });
   assert.equal(ohne.geschaetzt, '2027-01-20');
+  assert.deepEqual(ohne.schaetzung, { fern: false, echtAb: null });
+});
+
+test('Richtwert: weit voraus oder über den Fahrplanwechsel hinweg', () => {
+  assert.deepEqual(schaetzung('2027-07-14', '2026-12-29', '2027-01-20'), { fern: true, echtAb: '2027-04-28' });
+  assert.deepEqual(schaetzung('2027-03-10', '2026-12-29', '2027-01-20', 27), { fern: false, echtAb: '2027-02-11' });
+  assert.equal(schaetzung('2027-12-20', '2027-11-10', '2027-12-06', 27).fern, true);
+  assert.deepEqual([['2026-12-12', '2026-12-13'], ['2026-12-13', '2027-12-11'], ['2027-12-11', '2027-12-12'], ['2028-12-09', '2028-12-10']].map((x) => fahrplanwechsel(...x)), [true, false, true, true]);
 });
 
 test('Renfe ab Frankreich: Hinweis auf Einzeltickets, Verkauf bis Ende März offen', () => {

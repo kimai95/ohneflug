@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRUNDTABELLE, LINIEN, linieMit, nimmTabelle } from '../src/faehren.mjs';
+import { abfahrtenAm, GRUNDTABELLE, LINIEN, linieMit, nimmTabelle } from '../src/faehren.mjs';
 import { maengel, nachfuehrung, stand, verbinde } from '../src/faehrtabelle.mjs';
 import { gebietVon } from '../src/land.mjs';
+import { datumPlus } from '../src/zeit.mjs';
 import { SHOPS } from '../src/regeln.mjs';
-import { abstand, auffaellig, faellig, lies, trageNach, zuletzt } from '../werkzeuge/faehren-pruefung.mjs';
+import { abstand, auffaellig, buendle, faellig, lies, sommerOffen, sommerSuche, trageNach, zuletzt } from '../werkzeuge/faehren-pruefung.mjs';
+import { ausSeite } from '../werkzeuge/faehren-corsica.mjs';
 
 const HEUTE = '2027-02-01';
 const hafen = (ort, land, lat, lon, tz) => ({ ort, land, lat, lon, tz });
@@ -126,4 +128,74 @@ test('Neue Tabelle einsetzen wirkt sofort in der Suche', () => {
   assert.deepEqual([linieMit('bari-durres-adria').bemerkung, linieMit('durres-bari-adria')], ['neu', undefined]);
   nimmTabelle(GRUNDTABELLE);
   assert.ok(linieMit('durres-bari-adria'));
+});
+
+const sommerzeit = (mehr = {}) => abfahrt({ tage: [1, 2, 3, 4, 5, 6, 7], von: '2027-06-01', bis: '2027-09-30', ...mehr });
+const Q = [{ titel: 'Beispiel, Sommer 2027', url: 'https://example.org/sommer' }];
+
+test('Sommer: Linien ohne belegten Juli kommen auf die Suchliste, die grossen Reedereien zuerst', () => {
+  const alle = [linie('a'), linie('b', { reederei: 'Gross' }), linie('c', { reederei: 'Gross', abfahrten: [] }), linie('d', { reederei: 'Fertig', spaeter: [sommerzeit()] }), linie('e', { reederei: 'Ganzjahr', abfahrten: [abfahrt({ bis: '2027-12-31' })] }),
+    linie('f', { reederei: 'Auto', fusspassagiere: false }), linie('g', { reederei: 'Gefragt', sommerGesucht: '2027-01-20' }), linie('h', { reederei: 'Lange her', sommerGesucht: '2026-12-20' })];
+  assert.deepEqual(sommerSuche(alle, HEUTE).map((x) => [x.reederei, x.linien.length]), [['Gross', 2], ['Beispiel', 1], ['Lange her', 1]]);
+  assert.equal(sommerSuche(alle, HEUTE, 1).length, 1);
+  const ohneSchiff = linie('i', { abfahrten: [abfahrt({ bis: '2027-06-30' }), abfahrt({ von: '2027-08-01', bis: '2027-08-31' })] });
+  assert.equal(sommerOffen(ohneSchiff, HEUTE), false); // belegt, aber Mitte Juli fährt keines
+  assert.deepEqual([sommerOffen(alle[4], '2027-07-31'), sommerOffen(alle[4], '2027-08-01')], [false, true]); // ab August zählt der nächste Sommer
+});
+
+test('Sommer: Eintragen lässt den heutigen Fahrplan stehen und prüft wie immer', () => {
+  const alt = linie('a', { gelesen: '2027-01-11' });
+  const { linien: [neu], bericht } = trage(alt, { stand: 'sommer', spaeter: [sommerzeit()], quellen: Q });
+  assert.deepEqual([neu.abfahrten, neu.gelesen, neu.sommerGesucht, neu.quellen.length, bericht.sommer[0].id], [alt.abfahrten, '2027-01-11', HEUTE, 2, 'a']);
+  assert.deepEqual(maengel(neu), []);
+  assert.equal(abstand(neu, HEUTE), abstand(alt, HEUTE)); // der Winter läuft trotzdem ab und ist wieder zu lesen
+  for (const [mehr, grund] of [[{ spaeter: [sommerzeit()] }, /Quelle für den Sommerfahrplan/], [{ quellen: Q }, /ohne Abfahrten/], [{ spaeter: 'täglich', quellen: Q }, /ohne Abfahrten/], [{ spaeter: [sommerzeit({ von: '2026-06-01', bis: '2026-09-30' })], quellen: Q }, /ohne Abfahrten/], [{ spaeter: [sommerzeit({ bis: null })], quellen: Q }, /Anfang und Ende/],
+    [{ spaeter: [sommerzeit({ an: '16:00' })], quellen: Q }, /später Überfahrt 1080 statt 600/], [{ spaeter: [sommerzeit({ tage: [1] })], quellen: Q }, /später 1 statt 3/],
+    [{ spaeter: [sommerzeit()], quellen: Q, abfahrten: [] }, /Feld abfahrten/], [{ spaeter: [sommerzeit()], quellen: [{ titel: 'x', url: 'https://fremd.example/' }] }, /unbekannte Quelle/]]) {
+    const r = trage(alt, { stand: 'sommer', ...mehr }); assert.match(r.bericht.abgelehnt[0]?.gruende.join() ?? '', grund); assert.deepEqual(r.linien[0], alt);
+  }
+  assert.match(trage(linie('a', { abfahrten: [] }), { stand: 'sommer', spaeter: [sommerzeit()], quellen: Q }).bericht.abgelehnt[0].gruende[0], /heutigen Fahrplan/);
+  assert.equal('spaeter' in trageNach([neu], [{ id: 'a', stand: 'gleich' }], '2027-10-01').linien[0], false); // vorbei
+  assert.deepEqual(trage(neu, { stand: 'neu', abfahrten: [abfahrt({ bis: '2027-04-30' })] }).linien[0].spaeter, neu.spaeter);
+});
+
+test('Sommer: nichts gefunden gilt für alle offenen Linien der Reederei', () => {
+  const alle = [linie('a'), linie('b', { spaeter: [sommerzeit()] }), linie('c', { reederei: 'Andere' })];
+  const { linien, bericht } = trageNach(alle, [{ reederei: 'Beispiel', stand: 'sommer-offen', grund: 'nur Buchungsmaske' }, { reederei: 'Unbekannt', stand: 'sommer-offen' }], HEUTE);
+  assert.deepEqual(linien.map((l) => l.sommerGesucht), [HEUTE, undefined, undefined]);
+  assert.deepEqual([bericht.sommerOffen.length, bericht.abgelehnt[0].gruende[0]], [1, 'unbekannte Reederei']);
+  assert.deepEqual(sommerSuche(linien, HEUTE).map((x) => x.reederei), ['Andere']);
+});
+
+test('Betrieb: Der Dienst übernimmt den Sommerfahrplan', () => {
+  const grund = [linie('a'), linie('b')];
+  assert.deepEqual(verbinde(grund, [{ ...grund[0], spaeter: [sommerzeit()], sommerGesucht: HEUTE }, grund[1]])[0], { ...grund[0], spaeter: [sommerzeit()] });
+  assert.throws(() => verbinde(grund, [{ ...grund[0], spaeter: [sommerzeit({ von: null })] }, grund[1]]), /Anfang und Ende/);
+});
+
+test('Einzelne Abfahrten: gebündelt ergeben sie an jedem Tag genau die gleiche Liste', () => {
+  const fahrten = [];
+  for (let n = 0; n < 200; n += 1) { // unregelmässig, aber immer gleich: täglich abends, manche Tage zusätzlich oder anders
+    const tag = datumPlus('2027-03-01', n);
+    if (n % 17) fahrten.push({ tag, ab: n > 90 && n % 7 === 4 ? '21:30' : '20:00', an: '07:00', anTag: 1 });
+    if (n % 3 === 0) fahrten.push({ tag, ab: '08:00', an: '14:00', anTag: 0 });
+  }
+  const zeilen = buendle(fahrten);
+  for (let n = -7; n < 210; n += 1) {
+    const tag = datumPlus('2027-03-01', n);
+    const soll = fahrten.filter((f) => f.tag === tag).map((f) => f.ab).sort();
+    assert.deepEqual(abfahrtenAm({ abfahrten: [...zeilen, { tage: [], ab: '00:00', an: '00:00', anTag: 0, von: '2027-01-01', bis: '2027-12-31' }] }, tag).map((a) => a.ab).sort(), soll, tag);
+  }
+  assert.deepEqual(buendle(['2027-07-12', '2027-07-13', '2027-07-19', '2027-07-20', '2027-07-21'].map((tag) => ({ tag, ab: '09:00', an: '10:00', anTag: 0 }))),
+    [{ tage: [1, 2], ab: '09:00', an: '10:00', anTag: 0, von: '2027-07-12', bis: '2027-07-20' }, { tage: [3], ab: '09:00', an: '10:00', anTag: 0, von: '2027-07-21', bis: '2027-07-21' }]);
+});
+
+test('Corsica Ferries: Die Liste der Reederei wird ohne Abschreiben übernommen', () => {
+  const zeile = (tag, von, nach, firma = 'CORSICA FERRIES') => `<tr>\n<td><time datetime="${tag}T20:00">x</time></td>\n<td>${von}</td>\n<td><time datetime="${datumPlus(tag, 1)}T07:00">x</time></td>\n<td>${nach}</td>\n<td><em>${firma}</em></td>\n<td></td></tr>`;
+  const html = Array.from({ length: 300 }, (_, n) => zeile(datumPlus('2027-01-01', n), 'Nice', 'Bastia') + zeile(datumPlus('2027-01-01', n), 'Toulon', 'Alcudia') + zeile(datumPlus('2027-01-01', n), 'Bastia', 'Nice', 'ICHNUSA LINES')).join('');
+  const ort = (l, von, nach) => ({ ...l, reederei: 'Corsica Ferries', von: { ...l.von, ort: von }, nach: { ...l.nach, ort: nach } });
+  const [hin, zurueck, ...rest] = ausSeite(html, [ort(linie('a'), 'Nizza', 'Bastia'), ort(linie('b'), 'Bastia', 'Nizza'), linie('c')], '2027-01-10');
+  assert.deepEqual([hin.stand, hin.abfahrten.length, hin.abfahrten[0].von, hin.abfahrten[0].bis, hin.abfahrten[0].tage.length], ['neu', 1, '2027-01-10', '2027-10-27', 7]);
+  assert.deepEqual([zurueck.stand, rest.length], ['unklar', 0]);
+  assert.throws(() => ausSeite('<p>Umgebaut</p>', [], '2027-01-10'), /von Hand lesen/);
 });

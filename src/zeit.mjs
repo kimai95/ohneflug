@@ -35,6 +35,15 @@ export function datumPlus(datum, tage) {
   return new Date(Date.parse(`${datum}T00:00:00Z`) + tage * 86400000).toISOString().slice(0, 10);
 }
 
+/** Liegt zwischen zwei Tagen ein Fahrplanwechsel? In Europa ist er am Tag nach dem zweiten Samstag im Dezember. */
+export function fahrplanwechsel(von, bis) {
+  for (let j = Number(von.slice(0, 4)); j <= Number(bis.slice(0, 4)); j += 1) {
+    const wechsel = `${j}-12-${String(15 - new Date(`${j}-12-01T00:00:00Z`).getUTCDay()).padStart(2, '0')}`;
+    if (von < wechsel && wechsel <= bis) return true;
+  }
+  return false;
+}
+
 export function datumText(datum) {
   const [j, m, t] = datum.split('-').map(Number);
   return `${t}.${m}.${j}`;

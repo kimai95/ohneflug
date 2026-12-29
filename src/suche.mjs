@@ -3,7 +3,7 @@ import { sucheMitFaehre } from './faehren.mjs';
 import { gebietVon, distanzKm } from './land.mjs';
 import { sucheMitNacht } from './uebernachtung.mjs';
 import { analysieren, auswaehlen, reparaturen } from './empfehlung.mjs';
-import { ortszeitNachUtc, ortszeit, tageZwischen, datumPlus } from './zeit.mjs';
+import { ortszeitNachUtc, ortszeit, tageZwischen, datumPlus, fahrplanwechsel } from './zeit.mjs';
 import { Fahrplanfehler } from './fahrplan.mjs';
 import { pruefeReisende, Reisendenfehler, EINE_PERSON } from './reisende.mjs';
 import { pruefeFilter, istAktiv, passt, Filterfehler } from './filter.mjs';
@@ -19,15 +19,32 @@ function pruefeOrt(o, feld) {
 // Messung vom 26.12.2026: SNCF, Renfe und PKP liefern ihren Fahrplan nur rund vier Wochen voraus,
 // die übrigen Bahnen etwa elf Wochen. Danach fehlen Züge, ohne dass der Dienst es meldet.
 const GESICHERT_TAGE = 27;
+const VORAUS_TAGE = 77;
 const KURZ_VORAUS = new Set(['FR', 'ES', 'PL']);
 // Griechenland und die Türkei waren am 26.12.2026 nur bis Ende Jahr geladen: Dort hilft höchstens die laufende Woche
 const NUR_DIESE_WOCHE = new Set(['GR', 'TR']);
+const WOCHE_TAGE = 6;
 const HOECHSTENS_TAGE = 365;
 
 /** Gleicher Wochentag innerhalb der gesicherten Zeit. */
 export function vergleichstag(datum, heute, gesichert = GESICHERT_TAGE) {
   const zuViel = tageZwischen(heute, datum) - gesichert;
   return zuViel <= 0 ? datum : datumPlus(datum, -7 * Math.ceil(zuViel / 7));
+}
+
+/**
+ * Was zu Zeiten von einem anderen Tag zu sagen ist. fern: Für das Reisedatum gibt es noch gar keinen Fahrplan, die Zeiten sind nur ein Richtwert.
+ * echtAb: etwa ab diesem Tag kennt das Tool die echten Zeiten, null heisst jederzeit.
+ */
+export function schaetzung(datum, heute, stammtVom, vorausTage = VORAUS_TAGE) {
+  const echtAb = datumPlus(datum, -vorausTage);
+  return { fern: tageZwischen(heute, datum) > VORAUS_TAGE || fahrplanwechsel(stammtVom, datum), echtAb: echtAb > heute ? echtAb : null };
+}
+/** So lange im Voraus kennt das Tool alle Züge dieser Verbindungen. */
+function vorausTage({ meer, verbindungen }) {
+  const laender = new Set(verbindungen.flatMap((v) => v.laender));
+  if ([...NUR_DIESE_WOCHE].some((l) => laender.has(l))) return WOCHE_TAGE;
+  return meer || [...KURZ_VORAUS].some((l) => laender.has(l)) ? GESICHERT_TAGE : VORAUS_TAGE;
 }
 
 /**
@@ -41,7 +58,9 @@ export async function suche({ zwischenhalt = null, reisende: roh, ...frage }, we
   if (r && (!['hin', 'zurueck'].includes(r.richtung) || !/^\d{4}-\d{2}-\d{2}$/.test(r.datum ?? ''))) throw new Eingabefehler('Das Datum der Rückfahrt ist ungültig.');
   if (r?.richtung === 'hin' && r.datum < frage.datum) throw new Eingabefehler('Die Rückfahrt liegt vor der Hinfahrt. Prüf die beiden Daten.');
   const w = mitSchritt(werkzeug);
-  return { ...await (zwischenhalt ? mitNacht({ ...frage, reisende }, zwischenhalt, w) : einfach({ ...frage, reisende }, w)), reisende };
+  const ergebnis = await (zwischenhalt ? mitNacht({ ...frage, reisende }, zwischenhalt, w) : einfach({ ...frage, reisende }, w));
+  const heute = ortszeit((werkzeug.jetzt ?? new Date()).toISOString(), 'Europe/Zurich').datum;
+  return { ...ergebnis, schaetzung: ergebnis.geschaetzt ? schaetzung(frage.datum, heute, ergebnis.geschaetzt, vorausTage(ergebnis)) : null, reisende };
 }
 
 const still = () => {};
@@ -134,7 +153,7 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
     if (echt.length) { verbindungen = echt; geschaetzt = null; }
   }
   if (!verbindungen.length && dieseWoche.hilft && [von, nach].some((o) => NUR_DIESE_WOCHE.has(o.land))) {
-    const nah = vergleichstag(datum, heute, 6);
+    const nah = vergleichstag(datum, heute, WOCHE_TAGE);
     if (nah !== ersatz) { verbindungen = await lauf(nah); geschaetzt = nah; dieseWoche.hilft = verbindungen.length > 0; }
   }
   return { von: von.name, nach: nach.name, datum, zeit, ankunft, bus, nurFaehre, ersatzBus, meer, filter, gefiltert, geschaetzt: verbindungen.length ? geschaetzt : null, verbindungen };

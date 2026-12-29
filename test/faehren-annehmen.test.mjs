@@ -17,9 +17,12 @@ test('Lieferung: Nur eine kleine, saubere Liste kommt durch', () => {
   const { neu, bericht } = pruefe([{ id: linien[0].id, stand: 'gleich' }, { id: linien[1].id, stand: 'unklar', grund: 'nur @Preise\u0007' }]);
   assert.deepEqual([neu[0].gelesen, neu[1].versucht, neu[2]], [TAG, TAG, linien[2]]);
   assert.equal(alsText(bericht), `unklar: ${linien[1].id}: nur (at)Preise \ngleich: ${linien[0].id}`);
+  const spaet = pruefe([{ reederei: linien[0].reederei, stand: 'sommer-offen', grund: 'nur Maske' }, { id: linien[0].id, stand: 'gleich' }]);
+  assert.match(alsText(spaet.bericht), /^Sommerfahrplan noch nicht gefunden: .*: nur Maske\ngleich: /);
+  assert.throws(() => pruefe([{ stand: 'sommer-offen' }]), /keine Liste/);
   const gleich = (n) => linien.slice(0, n).map((l) => ({ id: l.id, stand: 'gleich' }));
   for (const [a, grund, dateien] of [
-    [gleich(1), /andere Dateien/, [DATEI, 'src/dienst.mjs']], [gleich(1), /andere Dateien: keine/, []], [gleich(41), /41 Linien/], ['{', /JSON|property/], [[], /keine Liste/], [{}, /keine Liste/], [[null], /keine Liste/],
+    [gleich(1), /andere Dateien/, [DATEI, 'src/dienst.mjs']], [gleich(1), /andere Dateien: keine/, []], [gleich(51), /51 Linien/], ['{', /JSON|property/], [[], /keine Liste/], [{}, /keine Liste/], [[null], /keine Liste/],
     [[...gleich(1), ...gleich(1)], /doppelt/], [[...gleich(1), { id: 'gibt-es-nicht', stand: 'gleich' }], /1 von 2 Linien/], [' '.repeat(500001), /zu gross/],
     [linien.filter((l) => l.abfahrten.length).slice(0, 13).map((l) => ({ id: l.id, stand: 'neu', abfahrten: [], bestaetigt: 'eingestellt' })), /13 auffällige/],
   ]) assert.throws(() => pruefe(a, dateien), grund);

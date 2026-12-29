@@ -5,7 +5,7 @@ import ZIELE from '../daten/ziele.json' with { type: 'json' };
 import { strom, Fahrplanfehler } from './fahrplan.mjs';
 import { lies, schreibe } from './speicher.mjs';
 import { distanzKm } from './land.mjs';
-import { Eingabefehler, vergleichstag } from './suche.mjs';
+import { Eingabefehler, schaetzung, vergleichstag } from './suche.mjs';
 import { ortszeit, ortszeitNachUtc, tageZwischen, datumPlus } from './zeit.mjs';
 
 export const HOECHSTENS_STUNDEN = 14;
@@ -106,5 +106,5 @@ export async function wohin({ von, datum, zeit = '07:00' }, { jetzt = new Date()
     .map(({ i, minuten, umstiege }) => ({ ...ZIELE[i], minuten, umstiege }))
     .filter((z) => distanzKm(z, von) > 8)
     .map((z) => { const an = ortszeit(new Date(+abfahrt + z.minuten * 60000).toISOString(), z.tz); return { ...z, an: { datum: datumPlus(an.datum, versatz), zeit: an.zeit } }; });
-  return { von: von.name, datum, zeit, geschaetzt: tag === datum ? null : tag, hoechstens: HOECHSTENS_STUNDEN, punkte: r.punkte, ziele };
+  return { von: von.name, datum, zeit, geschaetzt: tag === datum ? null : tag, schaetzung: tag === datum ? null : schaetzung(datum, heute, tag, KURZ_VORAUS), hoechstens: HOECHSTENS_STUNDEN, punkte: r.punkte, ziele };
 }

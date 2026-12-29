@@ -7,7 +7,7 @@ const ZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 const TAG = /^\d{4}-\d{2}-\d{2}$/;
 export const ERSTMALS = '2026-12-26'; // Linien ohne «gelesen» stammen von diesem Tag
 /** Nur diese Felder ändern sich ohne neue Fassung des Programms. */
-export const FELDER = ['abfahrten', 'saisonBis', 'ausfall', 'quellen', 'bemerkung', 'beleg', 'fusspassagiere', 'checkinMin', 'kabine'];
+export const FELDER = ['abfahrten', 'spaeter', 'saisonBis', 'ausfall', 'quellen', 'bemerkung', 'beleg', 'fusspassagiere', 'checkinMin', 'kabine'];
 
 const versatz = new Map(); // Abstand zur Weltzeit in Minuten, im Winter
 const vor = (tz) => versatz.get(tz) ?? versatz.set(tz, (Date.UTC(2027, 0, 20, 12) - ortszeitNachUtc('2027-01-20', '12:00', tz)) / 60000).get(tz);
@@ -31,8 +31,9 @@ export function maengel(l) {
   if (l.checkinMin !== null && l.checkinMin !== undefined && !(Number.isInteger(l.checkinMin) && l.checkinMin >= 0 && l.checkinMin <= 360)) aus.push('Check-in unlesbar');
   if ((l.saisonBis && !TAG.test(l.saisonBis)) || (l.ausfall !== undefined && !(Array.isArray(l.ausfall) && l.ausfall.every((t) => TAG.test(t))))) aus.push('Datum bei Saison oder Ausfall unlesbar');
   if (!Array.isArray(l.abfahrten) || l.abfahrten.length > 500) return [...aus, 'Abfahrten fehlen'];
+  if (l.spaeter !== undefined && (!Array.isArray(l.spaeter) || !l.spaeter.length || l.spaeter.length > 200 || !l.abfahrten.length || l.spaeter.some((a) => !a?.von || !a.bis))) return [...aus, 'Spätere Abfahrten brauchen Anfang und Ende und einen heutigen Fahrplan'];
   const km = distanzKm(l.von, l.nach);
-  for (const a of l.abfahrten) {
+  for (const a of [...l.abfahrten, ...(l.spaeter ?? [])]) {
     if (!ZEIT.test(a?.ab) || !ZEIT.test(a.an) || !Number.isInteger(a.anTag) || !Array.isArray(a.tage) || !a.tage.length || a.tage.some((t) => !Number.isInteger(t) || t < 1 || t > 7)) { aus.push(`Abfahrt unlesbar ${JSON.stringify(a)}`); continue; }
     if ((a.von && !TAG.test(a.von)) || (a.bis && !TAG.test(a.bis)) || (a.von && a.bis && a.von > a.bis)) aus.push(`Gültigkeit unlesbar ${a.von} ${a.bis}`);
     const min = minuten(l, a); const kmh = km / (min / 60);
@@ -41,9 +42,9 @@ export function maengel(l) {
   return aus;
 }
 
-/** Quellen dürfen nur auf Websites zeigen, die in der Tabelle des Programms schon vorkommen. */
+/** Quellen dürfen nur auf Websites zeigen, die in der Tabelle des Programms schon vorkommen, als Quelle oder als Buchungsseite der Reederei. */
 export function fremdeQuellen(grund) {
-  const bekannt = new Set(grund.flatMap((l) => l.quellen.map((q) => wirt(q.url))));
+  const bekannt = new Set(grund.flatMap((l) => [l.buchung, ...l.quellen.map((q) => q.url)].map(wirt)));
   return (l) => l.quellen.map((q) => wirt(q.url)).filter((h) => !bekannt.has(h));
 }
 

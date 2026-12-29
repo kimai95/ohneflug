@@ -287,12 +287,12 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 246 Linien je Richtung und Reederei, 220 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
 
 - Ohne Landweg (Finnland, Irland, Griechenland, Sardinien, Korsika, Balearen und andere) sucht das Tool die Fähre von selbst. Sonst mit dem Häkchen «Fähren zeigen».
-- Für viele Linien sind erst die Fahrten bis Anfang Januar 2027 belegt. Danach nimmt das Tool den gleichen Wochentag der letzten belegten Woche und kennzeichnet die Fahrt als nicht bestätigt.
+- Für viele Linien sind erst die Fahrten bis Anfang Januar 2027 belegt. Danach nimmt das Tool den gleichen Wochentag der letzten belegten Woche und nennt die Zeit «nur Richtwert». Ein schon bekannter Sommerfahrplan steht daneben im Feld `spaeter`.
 - Saisonlinien zeigt es nur in ihrer Saison.
 - Einzelne Tage ohne Schiff stehen im Feld `ausfall` (bisher Stockholm–Turku von Silja im Januar 2027 und Kiel–Oslo von Color Line vom 10.01. bis 05.02.2027, dort fährt nur jeden zweiten Tag ein Schiff).
 - Ein Schiff, das den grössten Teil des Wegs abdeckt, etwa Kiel–Oslo, fällt bei der Vorauswahl nie weg.
 - Kein Fahrplan gefunden: Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
-- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 40 dringendsten Linien neu, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
+- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 40 dringendsten Linien neu und sucht bei sechs Reedereien nach dem Sommerfahrplan, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
 
 So kommen die neuen Zeiten auf die Seite, ohne dass jemand etwas hochlädt:
 
@@ -304,7 +304,7 @@ Falsche Zeiten nimmt man mit `git revert` in `main` zurück oder korrigiert sie 
 
 ## Grenzen
 
-- SNCF, Renfe und PKP sind im Fahrplandienst nur rund vier Wochen voraus vollständig, die übrigen Bahnen rund elf Wochen (gemessen am 26.12.2026). Für spätere Daten zeigt das Tool die Züge vom gleichen Wochentag in der gesicherten Zeit und kennzeichnet sie als geschätzt.
+- SNCF, Renfe und PKP sind im Fahrplandienst nur rund vier Wochen voraus vollständig, die übrigen Bahnen rund elf Wochen (gemessen am 26.12.2026). Für spätere Daten zeigt das Tool die Züge vom gleichen Wochentag in der gesicherten Zeit und kennzeichnet sie als geschätzt. Weiter als elf Wochen voraus oder über den Fahrplanwechsel im Dezember hinweg heissen sie «nur Richtwert», und das Tool nennt den Tag, ab dem es die echten Zeiten etwa gibt. Fähren ohne belegten Fahrplan für den Tag tragen den gleichen Vermerk.
 - Kaufregeln: Stand 26.12.2026. Nicht belegte Angaben sind im Tool gekennzeichnet.
 - Umsteigezeiten sind eigene Richtwerte, ausser beim Bahnhofswechsel in Paris (Seat61).
 - Findet das Tool keine reine Zugverbindung, sucht es von selbst mit Fernbus weiter, etwa nach Lissabon, Tallinn oder Zadar.

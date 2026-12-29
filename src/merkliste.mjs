@@ -2,7 +2,7 @@
 // Der Verkaufsstand wird bei jedem Lesen für den heutigen Tag neu bestimmt.
 import { createHash } from 'node:crypto';
 import { Eingabefehler } from './suche.mjs';
-import { kaufplan, verkaufHeute } from './empfehlung.mjs';
+import { kaufplan, nurRichtwert, verkaufHeute } from './empfehlung.mjs';
 import { datumPlus, datumText, tageZwischen } from './zeit.mjs';
 
 const TAG = /^\d{4}-\d{2}-\d{2}$/;
@@ -90,7 +90,7 @@ function alsKalender(e, jetzt) {
   const text = [
     `Etwa heute beginnt der Verkauf für ${strecke} am ${datumText(v.ab.datum)}, ab ${v.ab.zeit}.`,
     'Der Termin ist ein Richtwert. Fehlt ein Zug noch im Shop, schau ein paar Tage später nochmals.',
-    v.geschaetzt && 'Der Fahrplan war beim Merken geschätzt. Such die Reise vor dem Kauf neu.',
+    nurRichtwert(v) && 'Der Fahrplan war beim Merken geschätzt. Such die Reise vor dem Kauf neu.',
     ...v.kaeufe.filter((k) => !k.frei).map((k) => `\nTicket ${k.nr}: ${k.shop?.name ?? 'Betreiber direkt'}\n${k.von} – ${k.nach}, ${k.zuege.join(' + ')}${k.personen > 1 ? `, ${k.personen} Personen` : ''}\n${k.link?.url ?? k.shop?.url ?? k.betreiberUrl ?? ''}`.trimEnd()),
   ].filter(Boolean).join('\n');
   return {

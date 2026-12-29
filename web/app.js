@@ -280,7 +280,7 @@ function ticket(v, k, reisende) {
   if (k.preise && !k.preise.url) rechts.append(el('p', 'klein', k.preise.text));
   rechts.append(el('div', 'preis', ...spannenZeilen(k), preisfeld(k, reisende)));
   const kopieren = knopf('Angaben kopieren', async () => {
-    const text = `${k.von} nach ${k.nach}, ${datumText(k.datum)}, ${k.personen > 1 ? `${k.personen} Personen, ` : ''}${v.geschaetzt ? `ungefähr ab ${k.abzeit}` : `ab ${k.abzeit}, ${k.zuege.join(' + ')}`}`;
+    const text = `${k.von} nach ${k.nach}, ${datumText(k.datum)}, ${k.personen > 1 ? `${k.personen} Personen, ` : ''}${v.geschaetzt || v.zuege.some((z) => z.vom && z.kauf === k.nr) ? `ungefähr ab ${k.abzeit}` : `ab ${k.abzeit}, ${k.zuege.join(' + ')}`}`;
     try { await navigator.clipboard.writeText(text); kopieren.textContent = 'Kopiert'; } catch { kopieren.textContent = 'Kopieren nicht möglich'; }
     setTimeout(() => { kopieren.textContent = 'Angaben kopieren'; }, 1800);
   });
@@ -306,7 +306,7 @@ function reise(v) {
     const gleis = z.ab.gleis ? `, Gleis ${z.ab.gleis}` : '';
     const tag = z.an.datum > z.ab.datum ? ` (${datumText(z.an.datum)})` : '';
     const text = el('span', '', el('b', '', z.zug), `${z.richtung ? ` Richtung ${z.richtung}` : ''}, ${amStueck(z.dauer)}${z.bus ? ', Bus' : ''}${z.nacht ? (z.nachtUnklar ? ', fährt über Nacht (ob es Betten gibt, siehst du im Shop)' : ', Nachtzug') : ''}`);
-    if (z.hochgerechnet) text.append(el('br'), z.faehre ? 'Für dieses Datum habe ich keinen bestätigten Fahrplan. Kontrollier die Abfahrt im Shop, bevor du etwas kaufst.' : 'Fahrplan für dieses Datum noch nicht bestätigt.');
+    if (z.hochgerechnet) text.append(el('br'), z.vom ? `Für dein Datum kenne ich den Fahrplan dieser Fähre noch nicht. Die Zeit stammt vom ${datumText(z.vom)} und ist nur ein Richtwert. Kontrollier Tag und Abfahrt im Shop, bevor du etwas kaufst.` : z.faehre ? 'Die Quelle nennt nicht, wie lange dieser Fahrplan gilt. Kontrollier die Abfahrt im Shop, bevor du etwas kaufst.' : 'Fahrplan für dieses Datum noch nicht bestätigt.');
     if (z.ausfall) text.append(el('br'), 'Dieser Zug fällt aus.');
     const zug = el('span', 'zug', zugsymbol(z), text);
     const linie = el('span', 'linie');
@@ -329,6 +329,25 @@ function reise(v) {
 }
 
 let kartennummer = 0;
+/**
+ * Zeiten von einem anderen Tag, weil es für das Reisedatum noch keinen Fahrplan gibt.
+ * Züge zählen erst, wenn das Datum weit weg ist: Wenige Wochen voraus stimmt der gleiche Wochentag meist.
+ */
+function richtwert(v) {
+  const schiffe = v.zuege.filter((z) => z.faehre);
+  const [zug, schiff] = [Boolean(v.schaetzung?.fern) && schiffe.length < v.zuege.length, schiffe.some((z) => z.vom)];
+  if (!zug && !schiff) return null;
+  return zug && (schiff || !schiffe.length) ? 'Zeiten nur Richtwert' : zug ? 'Zugzeiten nur Richtwert' : schiffe.length < v.zuege.length ? 'Fährzeiten nur Richtwert' : 'Zeiten nur Richtwert';
+}
+/** Woher geschätzte Zeiten stammen und ab wann es die echten gibt. was: Züge oder Zeiten */
+function schaetzhinweis(r, was) {
+  const { fern, echtAb } = r.schaetzung ?? {};
+  const [tag, vom] = [datumText(r.datum), datumText(r.geschaetzt)];
+  const wieder = echtAb ? ` Die echten Zeiten gibt es etwa ab dem ${datumText(echtAb)}.` : '';
+  return el('p', 'schaetzung', ...(fern
+    ? [el('b', '', `Für den ${tag} gibt es noch keinen Zugfahrplan. `), `Du siehst als Richtwert die ${was} vom gleichen Wochentag, dem ${vom}. An deinem Tag können andere Züge fahren.${wieder}`]
+    : [el('b', '', 'Fahrplan geschätzt. '), `Für den ${tag} sind noch nicht alle Züge bekannt. Du siehst die ${was} vom gleichen Wochentag, dem ${vom}. Zeiten und Zugnummern können abweichen.${wieder}`]));
+}
 /** Zeiten, Orte und dazwischen Dauer, Linie und Umstiege. */
 function fahrplanzeile(v, frage) {
   const [erster, letzter] = [v.zuege[0], v.zuege.at(-1)];
@@ -363,6 +382,7 @@ function reisekarte(v, nr, frage) {
   if (v.umstiege.some((u) => u.stufe === 'nacht')) etiketten.lastChild.textContent = 'Übernachtung nötig';
   if (v.ab.datum !== frage.datum) etiketten.append(el('span', 'etikett tag', `Abfahrt am ${datumText(v.ab.datum)}`)); // etwa wenn die Fähre erst am nächsten Tag fährt
   const billig = el('span', 'etikett billig', 'Günstigste Tickets'); billig.hidden = true; etiketten.append(billig);
+  const wert = richtwert(v); if (wert) etiketten.append(el('span', 'etikett tag', wert));
   if (v.offen) etiketten.append(el('span', 'etikett warn', `ohne ${v.offen.strecke.replace(/^von /, '').replace(' nach ', '–')}`));
   const inhalt = el('div', 'inhalt', el('div', 'plankopf', el('div', 'merken', merkknopf(v, frage), teilknopf(v, frage, inTagen(0))), zuTickets(v)), ...fahrtUndKauf(v, frage.reisende));
   if (nacht && !$('halt').value) inhalt.append(knopf(`Mehr Verbindungen mit Nacht in ${nacht.stadt}`, () => { halt.setze(nacht.ort); suchen(); }));
@@ -494,7 +514,7 @@ function merkeintrag(g) {
     el('p', 'eckdaten', [`${v.ab.zeit} – ${v.an.zeit}${v.an.datum > v.ab.datum ? ` am ${datumText(v.an.datum)}` : ''}`, eckdaten(v), ...(personen > 1 ? [`${personen} Personen`] : [])].join(', ')),
     summenzeile(v, g.frage.reisende),
     el('p', `stand ${g.stand.stufe}`, g.stand.text),
-    !vorbei && el('p', 'klein', v.geschaetzt ? `Der Fahrplan war am ${datumText(g.gemerktAm)} erst geschätzt. Such die Reise vor dem Kauf neu.` : `Fahrplan vom ${datumText(g.gemerktAm)}. Such die Reise vor dem Kauf neu, falls sich Zeiten geändert haben.`),
+    !vorbei && el('p', 'klein', v.geschaetzt || v.zuege.some((z) => z.vom) ? `Der Fahrplan war am ${datumText(g.gemerktAm)} erst geschätzt. Such die Reise vor dem Kauf neu.` : `Fahrplan vom ${datumText(g.gemerktAm)}. Such die Reise vor dem Kauf neu, falls sich Zeiten geändert haben.`),
     laut, el('div', 'taten', !vorbei && reisetagknopf(g), zeigen, kalender, !vorbei && knopf('Neu suchen', () => sucheWieder(g.frage)), !vorbei && teilknopf(v, g.frage, g.gemerktAm), weg), inhalt);
 }
 
@@ -700,7 +720,7 @@ function zeigeAusflug() {
   let bild = 0;
   regler.addEventListener('input', () => { ausflug.grenze = Number(regler.value); cancelAnimationFrame(bild); bild = requestAnimationFrame(frische); });
   $('wohin').replaceChildren(
-    ...(daten.geschaetzt ? [el('p', 'schaetzung', el('b', '', 'Fahrplan geschätzt. '), `Für den ${datumText(daten.datum)} sind noch nicht alle Züge bekannt. Du siehst die Zeiten vom gleichen Wochentag, dem ${datumText(daten.geschaetzt)}.`)] : []),
+    ...(daten.geschaetzt ? [schaetzhinweis(daten, 'Zeiten')] : []),
     el('div', 'wohin-wahl', el('div', 'regler', name, wert), regler, el('div', 'arten', ...arten), anzahl, el('p', 'klein', 'Tipp auf einen Ort, dann suche ich die Verbindung und die Tickets. Fähren sind hier nicht dabei, und die Umsteigezeit kann knapp sein.')),
     liste);
   frische();
@@ -856,7 +876,7 @@ function hinUndZurueck([hin, zurueck]) {
 /** Zeigt eine Richtung im Behälter erg. sage: wohin die Meldung geht, richtung: 0 hin, 1 zurück, frage: womit gesucht wurde. */
 function zeige(r, erg, sage, richtung, frage) {
   const { geschaetzt } = r;
-  for (const v of r.verbindungen) v.geschaetzt = geschaetzt;
+  for (const v of r.verbindungen) { v.geschaetzt = geschaetzt; v.schaetzung = r.schaetzung ?? null; }
   const ganzerTag = r.filter.nacht === 'nur' || r.zwischenhalt;
   const nurNacht = r.filter.nacht === 'nur';
   const blaettern = (frueher, spaeter) => el('div', 'blaettern', knopf(frueher, () => verschiebe(ganzerTag ? -24 : -5, richtung)), knopf(spaeter, () => verschiebe(ganzerTag ? 24 : 5, richtung)));
@@ -888,8 +908,11 @@ function zeige(r, erg, sage, richtung, frage) {
   const lage = r.nurFaehre ? ['Ohne Fähre geht es nicht. ', 'Die Fährzeiten stammen aus einer eigenen Tabelle. Kontrollier sie im Shop der Reederei, bevor du etwas kaufst.']
     : r.meer ? ['Eine durchgehende Bahnlinie gibt es hier nicht. ', 'Du siehst Verbindungen mit Fähre und, wo es sie gibt, mit Fernbus. Die Fährzeiten stammen aus einer eigenen Tabelle. Kontrollier sie im Shop der Reederei, bevor du etwas kaufst.']
     : r.ersatzBus && !r.bus ? ['Nur mit der Bahn geht es nicht. ', r.zwischenhalt ? 'Darum ist für ein Teilstück ein Fernbus dabei.' : 'Darum sind Fernbusse und, wo sinnvoll, Fähren dabei.'] : null;
-  if (lage) erg.append(el('p', 'schaetzung', el('b', '', lage[0]), lage[1]));
-  if (geschaetzt) erg.append(el('p', 'schaetzung', el('b', '', 'Fahrplan geschätzt. '), `Für den ${datumText(r.datum)} sind noch nicht alle Züge bekannt. Du siehst die Züge vom gleichen Wochentag, dem ${datumText(geschaetzt)}. Zeiten und Zugnummern können abweichen. Die Verkaufstermine gelten für dein Reisedatum.`));
+  const schiffRichtwert = r.verbindungen.some((v) => v.zuege.some((z) => z.vom));
+  const ungewiss = 'Nicht jeder Fährfahrplan, den ich kenne, reicht bis zu deinem Datum. Wo «nur Richtwert» steht, stammt die Zeit von einem anderen Tag. Das Schiff kann an anderen Tagen und zu anderen Zeiten fahren.';
+  if (lage) erg.append(el('p', 'schaetzung', el('b', '', lage[0]), lage[1], schiffRichtwert && ` ${ungewiss}`));
+  else if (schiffRichtwert) erg.append(el('p', 'schaetzung', el('b', '', 'Fährzeiten nur als Richtwert. '), ungewiss));
+  if (geschaetzt) { const p = schaetzhinweis(r, 'Züge'); p.append(' Die Verkaufstermine gelten schon für dein Reisedatum.'); erg.append(p); }
   if (!richtung && r.reisende.anzahl > 1 && r.verbindungen[0].kaeufe.some((k) => !k.frei && k.preisart === 'dynamisch')) {
     erg.append(el('p', 'hinweis', el('b', '', `Für ${r.reisende.anzahl} Personen. `), 'Günstige Tickets sind begrenzt. Schau im Shop auch den Preis für eine einzelne Person an: Ist er pro Kopf tiefer, kannst du die Tickets einzeln kaufen.'));
   }

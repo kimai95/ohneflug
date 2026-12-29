@@ -163,3 +163,29 @@ test('Ketten: ein direktes Schiff von Ort zu Ort fällt nie weg', () => {
   assert.equal(ketten(stockholm, tallinn, { datum: '2027-01-12' })[0].linien[0].id, 'stockholm-tallinn-tallink');
   assert.ok(!ketten(BERN, { name: 'Paris', land: 'FR', lat: 48.88, lon: 2.355 }).length);
 });
+
+test('Fahrplan: ausserhalb des belegten Zeitraums steht dabei, von welchem Tag die Zeit stammt', () => {
+  const l = { abfahrten: [{ tage: [1, 2, 3, 6, 7], ab: '23:00', an: '18:00', anTag: 1, von: '2026-12-14', bis: '2027-01-04' }, { tage: [4, 5], ab: '22:00', an: '17:00', anTag: 1, von: '2026-12-14', bis: '2026-12-25' }] };
+  const am = (d) => abfahrtenAm(l, d).map((a) => [a.ab, a.gesichert, a.vom]);
+  assert.deepEqual(am('2027-01-04'), [['23:00', true, null]]);
+  assert.deepEqual(am('2027-07-12'), [['23:00', false, '2027-01-04']]); // Montag
+  assert.deepEqual(am('2027-07-16'), [['22:00', false, '2026-12-25']]); // Freitag: am 1. Januar fährt nichts, darum die Woche davor
+  assert.deepEqual(am('2027-01-01'), []);
+});
+
+test('Sommerfahrplan: gilt ab seinem ersten Tag, dazwischen zählt der nähere Zeitraum', () => {
+  const winter = { tage: [1, 4], ab: '20:00', an: '07:00', anTag: 1, von: '2027-01-01', bis: '2027-01-31' };
+  const sommer = { tage: [1, 2, 3, 4, 5, 6, 7], ab: '08:00', an: '14:00', anTag: 0, von: '2027-06-01', bis: '2027-09-30' };
+  const am = (l, d) => abfahrtenAm(l, d).map((a) => [a.ab, a.gesichert, a.vom]);
+  const l = { abfahrten: [winter], spaeter: [sommer] };
+  assert.deepEqual(am(l, '2027-01-04'), [['20:00', true, null]]);
+  assert.deepEqual(am(l, '2027-07-13'), [['08:00', true, null]]);
+  assert.deepEqual(am(l, '2027-02-08'), [['20:00', false, '2027-01-25']]);
+  assert.deepEqual(am(l, '2027-02-09'), []); // Dienstag im Winter
+  assert.deepEqual(am(l, '2027-05-18'), [['08:00', false, '2027-06-01']]);
+  assert.deepEqual(am(l, '2027-10-05'), [['08:00', false, '2027-09-28']]);
+  const offen = { abfahrten: [{ ...winter, bis: null }], spaeter: [sommer] };
+  assert.deepEqual([am(offen, '2027-05-31'), am(offen, '2027-06-07')], [[['20:00', false, null]], [['08:00', true, null]]]);
+  const lang = { abfahrten: [{ ...winter, bis: '2027-06-10' }], spaeter: [sommer] };
+  assert.deepEqual([am(lang, '2027-06-07'), am(lang, '2027-06-14')], [[['20:00', true, null]], [['08:00', true, null]]]);
+});

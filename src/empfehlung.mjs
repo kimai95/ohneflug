@@ -51,7 +51,7 @@ function abschnittVon(leg) {
   const a = {
     modus: nightjetNummer(leg) ? 'NIGHT_RAIL' : leg.mode, zug: zugName(leg), betreiber: leg.agencyName || '', betreiberUrl: leg.agencyUrl || '',
     richtung: leg.headsign ? bahnhofName(leg.headsign) : '', von, nach, ab: leg.scheduledStartTime || leg.startTime, an: leg.scheduledEndTime || leg.endTime,
-    gleisAb: leg.from.scheduledTrack || leg.from.track || '', hochgerechnet: Boolean(leg.loopedCalendarSince) || leg.gesichert === false, ausfall: Boolean(leg.cancelled), faehre: leg.faehre ?? null, hinweis: leg.hinweis ?? '',
+    gleisAb: leg.from.scheduledTrack || leg.from.track || '', hochgerechnet: Boolean(leg.loopedCalendarSince) || leg.gesichert === false, vom: leg.vom ?? null, ausfall: Boolean(leg.cancelled), faehre: leg.faehre ?? null, hinweis: leg.hinweis ?? '',
     halte: (leg.intermediateStops ?? []).map((s) => ({ ...ort(s), zeit: s.scheduledDeparture ?? s.departure ?? s.scheduledArrival ?? s.arrival })),
   };
   a.dauerMin = minutenZwischen(a.ab, a.an);
@@ -413,7 +413,7 @@ export function analysieren(itinerary, ctx) {
       zug: z.zug, betreiber: z.betreiber, richtung: z.richtung, art: z.produkt.art, bus: ['COACH', 'BUS'].includes(z.modus), faehre: Boolean(z.produkt.faehre), fern: FERN.has(z.modus),
       nacht: istNachtzug(z), nachtUnklar: istNachtzug(z) && !alsNachtzugGemeldet(z),
       ab: { ...zeitpunkt(z.ab, z.von), gleis: z.gleisAb }, an: zeitpunkt(z.an, z.nach), dauerMin: z.dauerMin, dauer: dauerText(z.dauerMin),
-      kauf: kaufIndex[i] + 1, hochgerechnet: z.hochgerechnet, ausfall: z.ausfall,
+      kauf: kaufIndex[i] + 1, hochgerechnet: z.hochgerechnet, vom: z.vom, ausfall: z.ausfall,
       weg: [z.von, ...z.halte, z.nach].filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map((p) => [runde(p.lat), runde(p.lon)]), // für die Karte
     })),
     offen: itinerary.offen ?? null, umstiege, kaeufe, ticketzahl: kaeufe.filter((k) => !k.frei).length, plan: kaufplan(kaeufe),
@@ -421,6 +421,9 @@ export function analysieren(itinerary, ctx) {
       .map((v) => ({ wo: v.wo, zug: v.zug, von: v.von.name, nach: v.nach.name, dauerMin: v.dauerMin, hafen: v.modus === 'TRANSFER', text: v.hinweis })),
   };
 }
+
+/** Stehen in der Reise Zeiten von einem anderen Tag, weil es für das Reisedatum noch keinen Fahrplan gibt? */
+export const nurRichtwert = (v) => Boolean(v.geschaetzt) || v.zuege.some((z) => z.vom);
 
 const ticketliste = (k) => (k.length === 1 ? `Ticket ${k[0].nr}` : `Tickets ${k.slice(0, -1).map((x) => x.nr).join(', ')} und ${k.at(-1).nr}`);
 

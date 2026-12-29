@@ -40,7 +40,7 @@ nimmTabelle(GRUNDTABELLE);
 
 // ---------- Fahrplan ----------
 
-const wochentag = (datum) => ((new Date(`${datum}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+export const wochentag = (datum) => ((new Date(`${datum}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
 const faehrtAm = (a, datum) => (!a.von || datum >= a.von) && (!a.bis || datum <= a.bis) && a.tage.includes(wochentag(datum));
 
 /** Belegter Zeitraum einer Linie. null heisst: kein Anfang oder kein Ende belegt. */
@@ -50,22 +50,36 @@ export function belegt(l) {
 }
 
 const VORLAUF_TAGE = 14;
-/** Abfahrten an einem Tag. Liegt das Datum ausserhalb des belegten Zeitraums, gilt der gleiche Wochentag aus der nächsten belegten Woche als Muster. */
+const FEIERTAG = /-(12-2[456]|12-31|01-01)$/;
+/**
+ * Abfahrten an einem Tag. Liegt das Datum ausserhalb des belegten Zeitraums, gilt der gleiche Wochentag aus der nächsten belegten Woche als Muster.
+ * «vom» nennt dann den Tag, von dem die Zeit stammt. l.spaeter ist ein weiterer belegter Zeitraum, meist der Sommerfahrplan. Dazwischen zählt, was näher liegt.
+ */
 export function abfahrtenAm(l, datum) {
   const { von, bis } = belegt(l);
-  let muster = datum;
   if (l.saisonBis && datum > l.saisonBis) return []; // Saisonlinie
   if (l.ausfall?.includes(datum)) return []; // einzelne Tage ohne Schiff
   if (von && tageZwischen(datum, von) > VORLAUF_TAGE) return []; // fährt dann noch nicht
-  if (bis && datum > bis) muster = datumPlus(datum, -7 * Math.ceil(tageZwischen(bis, datum) / 7));
-  else if (von && datum < von) muster = datumPlus(datum, 7 * Math.ceil(tageZwischen(datum, von) / 7));
-  return l.abfahrten.filter((a) => faehrtAm(a, muster)).map((a) => ({ ...a, gesichert: muster === datum && Boolean(a.von && a.bis) }));
+  const spaeter = l.spaeter?.length ? belegt({ abfahrten: l.spaeter }) : null;
+  const dann = spaeter && !(bis && datum <= bis) && (datum >= spaeter.von || (bis && tageZwischen(datum, spaeter.von) < tageZwischen(bis, datum)));
+  const liste = dann ? l.spaeter : l.abfahrten;
+  const { von: ab, bis: ende } = dann ? spaeter : { von, bis };
+  const am = (tag) => liste.filter((a) => faehrtAm(a, tag));
+  let muster = datum;
+  if (ende && datum > ende) muster = datumPlus(datum, -7 * Math.ceil(tageZwischen(ende, datum) / 7));
+  else if (ab && datum < ab) muster = datumPlus(datum, 7 * Math.ceil(tageZwischen(datum, ab) / 7));
+  let treffer = am(muster);
+  if (muster !== datum && !treffer.length && FEIERTAG.test(muster)) { // über die Festtage fehlen Schiffe: eine Woche weiter weg nachsehen
+    const daneben = datumPlus(muster, datum > muster ? -7 : 7);
+    if ((!ab || daneben >= ab) && (!ende || daneben <= ende)) { muster = daneben; treffer = am(muster); }
+  }
+  return treffer.map((a) => ({ ...a, gesichert: muster === datum && Boolean(a.von && a.bis), vom: muster === datum ? null : muster }));
 }
 
 // versatz: Tage zwischen dem abgefragten und dem echten Reisetag (bei geschätztem Zugfahrplan)
 function abfahrtenUm(l, tag, versatz) {
   return abfahrtenAm(l, datumPlus(tag, versatz)).map((a) => ({
-    ab: ortszeitNachUtc(tag, a.ab, l.von.tz), an: ortszeitNachUtc(datumPlus(tag, a.anTag), a.an, l.nach.tz), gesichert: a.gesichert,
+    ab: ortszeitNachUtc(tag, a.ab, l.von.tz), an: ortszeitNachUtc(datumPlus(tag, a.anTag), a.an, l.nach.tz), gesichert: a.gesichert, vom: a.vom,
   }));
 }
 
@@ -155,7 +169,7 @@ export function hafenName(h) {
 function ueberfahrt(l, f) {
   return [
     ...weg(l, 'von', +f.ab - (checkinMin(l) + transferMin(l.von)) * MIN, +f.ab - checkinMin(l) * MIN),
-    { mode: 'FERRY', faehre: l.id, gesichert: f.gesichert, displayName: `Fähre ${l.reederei}`, agencyName: l.reederei, from: stelle(l.von, hafenName(l.von)), to: stelle(l.nach, hafenName(l.nach)), startTime: iso(f.ab), endTime: iso(f.an) },
+    { mode: 'FERRY', faehre: l.id, gesichert: f.gesichert, vom: f.vom, displayName: `Fähre ${l.reederei}`, agencyName: l.reederei, from: stelle(l.von, hafenName(l.von)), to: stelle(l.nach, hafenName(l.nach)), startTime: iso(f.ab), endTime: iso(f.an) },
     ...weg(l, 'nach', +f.an + VONBORD_MIN * MIN, +f.an + (VONBORD_MIN + transferMin(l.nach)) * MIN),
   ];
 }

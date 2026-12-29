@@ -1,6 +1,7 @@
 // Der Wächter schaut nach gemerkten Reisen, auch wenn die Seite zu ist, und meldet nur, was sich geändert hat.
 import { reisetag, planB, geplant, noetig } from './unterwegs.mjs';
 import { Fahrplanfehler } from './fahrplan.mjs';
+import { nurRichtwert } from './empfehlung.mjs';
 import { ortszeit, ortszeitNachUtc, datumPlus, datumText, dauerText } from './zeit.mjs';
 
 const MIN = 60e3;
@@ -35,7 +36,7 @@ function pruefeVerkauf(e, alt, jetzt) {
   return {
     meldung: {
       titel: `Verkaufsstart: ${e.frage.von.name} – ${e.frage.nach.name}`, marke: `verkauf-${e.id}`, weg: `/?gemerkt=${e.id}`, haltbar: 12 * 3600,
-      text: [...zeilen, `Reise am ${datumText(e.verbindung.ab.datum)}.${e.verbindung.geschaetzt ? ' Such sie vor dem Kauf neu, der Fahrplan war erst geschätzt.' : ''}`].join('\n'),
+      text: [...zeilen, `Reise am ${datumText(e.verbindung.ab.datum)}.${nurRichtwert(e.verbindung) ? ' Such sie vor dem Kauf neu, der Fahrplan war erst geschätzt.' : ''}`].join('\n'),
     },
     alt: { ...alt, verkauf: [...(alt.verkauf ?? []), ...faellig.map((x) => x.schluessel)] },
     wieder: Math.min(...naechste, Infinity),

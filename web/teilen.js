@@ -34,6 +34,6 @@ export function reisetext(v, frage, { preisVon = () => null, gesamt = '', stand 
     '', 'So fährst du', ...fahrt,
     '', 'So kaufst du', v.plan, ...tickets,
     ...(gesamt ? ['', `Zusammen ${gesamt}`] : []),
-    '', v.geschaetzt ? `Der Fahrplan ist geschätzt (Stand ${datumText(stand)}). Zeiten und Zugnummern können abweichen.` : `Fahrplan vom ${datumText(stand)}. Kontrollier Zeiten und Preise vor dem Kauf im Shop.`,
+    '', v.geschaetzt || v.zuege.some((z) => z.vom) ? `Der Fahrplan ist geschätzt (Stand ${datumText(stand)}). Zeiten und Zugnummern können abweichen.` : `Fahrplan vom ${datumText(stand)}. Kontrollier Zeiten und Preise vor dem Kauf im Shop.`,
   ].join('\n');
 }
