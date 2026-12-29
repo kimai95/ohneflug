@@ -39,6 +39,10 @@ export function buendle(fahrten) {
 
 // ---------- Was ist fällig? ----------
 
+/** Diese Reedereien liest nur werkzeuge/faehren-corsica.mjs, und nur von einem eigenen Rechner aus: Ihre Website weist die Cloud ab. Der Montagslauf lässt sie aus. */
+export const NUR_MIT_WERKZEUG = new Set(['Corsica Ferries', 'Ichnusa Lines']);
+const imLauf = (l) => !NUR_MIT_WERKZEUG.has(l.reederei);
+
 const BALD = 21; // Tage
 /** Nach wie vielen Tagen eine Linie wieder zu lesen ist. */
 export function abstand(l, heute) {
@@ -52,7 +56,7 @@ const paar = (l) => [l.reederei, ...[l.von.ort, l.nach.ort].sort()].join('|');
 
 /** Die dringendsten Linien, Hin- und Rückrichtung immer zusammen, nach Reederei geordnet. */
 export function faellig(linien, heute, hoechstens = 40) {
-  const paare = Map.groupBy(linien, paar);
+  const paare = Map.groupBy(linien.filter(imLauf), paar);
   const rang = [...paare.values()].map((ls) => ({ ls, wert: Math.max(...ls.map((l) => tageZwischen(zuletzt(l), heute) / abstand(l, heute))) }))
     .filter((p) => p.wert >= 0.4).sort((a, b) => b.wert - a.wert);
   const aus = [];
@@ -76,7 +80,7 @@ export function sommerOffen(l, heute) {
 const SOMMER_TAGE = 28;
 /** Reedereien, bei denen wieder nach dem Sommerfahrplan zu suchen ist: zuerst die am längsten nicht gefragten, dann die mit den meisten Linien. */
 export function sommerSuche(linien, heute, hoechstens = 6) {
-  return [...Map.groupBy(linien.filter((l) => sommerOffen(l, heute)), (l) => l.reederei)]
+  return [...Map.groupBy(linien.filter((l) => imLauf(l) && sommerOffen(l, heute)), (l) => l.reederei)]
     .map(([reederei, offen]) => ({ reederei, linien: offen, seit: offen.map((l) => l.sommerGesucht ?? '').sort()[0] }))
     .filter((x) => !x.seit || tageZwischen(x.seit, heute) >= SOMMER_TAGE)
     .sort((a, b) => a.seit.localeCompare(b.seit) || b.linien.length - a.linien.length || a.reederei.localeCompare(b.reederei)).slice(0, hoechstens);

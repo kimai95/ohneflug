@@ -102,7 +102,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `web/preise.js`, `web/teilen.js` | Eingetragene Preise lesen, umrechnen und zusammenzählen, Reise als Text zum Verschicken |
 | `src/land.mjs`, `src/zeit.mjs`, `src/orte.mjs`, `src/bahnhoefe.mjs` | Land und Gebiet, Ortszeiten, Ortsvorschläge, Bahnhofsnummern |
 | `daten/faehren.json` | Fährfahrpläne, von Hand gelesen, nachgeführt nach [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md) |
-| `daten/anschluesse.json` | Buslinien ab Häfen, die der Fahrplandienst nicht kennt (Griechenland, Albanien) |
+| `daten/anschluesse.json` | Bus und Metro ab Häfen, die der Fahrplandienst nicht kennt (Griechenland, Albanien) |
 | `daten/weitere-orte.json` | Ziele ohne Bahnhof, etwa Santorini oder Dubrovnik |
 | `daten/bahnhoefe.json` | 31'296 Bahnhöfe, erzeugt mit `werkzeuge/bahnhoefe-holen.mjs` aus der Liste von Trainline (ODbL) und Fintraffic (CC BY 4.0) |
 | `daten/staedte.json` | Städteliste, erzeugt mit `npm run staedte` |
@@ -284,15 +284,18 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 
 ## Fähren
 
-246 Linien je Richtung und Reederei, 220 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
+337 Linien je Richtung und Reederei, 311 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
 
 - Ohne Landweg (Finnland, Irland, Griechenland, Sardinien, Korsika, Balearen und andere) sucht das Tool die Fähre von selbst. Sonst mit dem Häkchen «Fähren zeigen».
 - Für viele Linien sind erst die Fahrten bis Anfang Januar 2027 belegt. Danach nimmt das Tool den gleichen Wochentag der letzten belegten Woche und nennt die Zeit «nur Richtwert». Ein schon bekannter Sommerfahrplan steht daneben im Feld `spaeter`.
 - Saisonlinien zeigt es nur in ihrer Saison.
 - Einzelne Tage ohne Schiff stehen im Feld `ausfall` (bisher Stockholm–Turku von Silja im Januar 2027 und Kiel–Oslo von Color Line vom 10.01. bis 05.02.2027, dort fährt nur jeden zweiten Tag ein Schiff).
 - Ein Schiff, das den grössten Teil des Wegs abdeckt, etwa Kiel–Oslo, fällt bei der Vorauswahl nie weg.
+- Korsika und Sardinien: alle Strecken von Corsica Ferries, dazu Bonifacio–Santa Teresa mit Ichnusa Lines. Dort ist jede Abfahrt einzeln belegt (Feld `lueckenlos`): Vor der ersten und nach der letzten zeigt das Tool nichts.
+- Griechische Inseln: ab Piräus nach Kreta, Santorini, Paros, Naxos, Mykonos, Rhodos und Kos, nach Korfu ab Igoumenitsa, Bari und Ancona. Die Zeiten stammen vom Fährportal GTP, nicht von den Reedereien. Belegt sind Januar bis März und Juni bis September 2027. Für Chania und Igoumenitsa–Korfu war der Sommer noch nicht veröffentlicht. Fähren von Insel zu Insel fehlen.
+- Den Landweg zwischen zwei Häfen, etwa Patras–Piräus, kennt der Fahrplandienst nicht. Das Tool rechnet ihn mit einer festen Dauer aus `daten/anschluesse.json` ein und sagt, dass man ihn selbst plant. Fehlen in einer Reise zwei Teilstücke, zeigt es sie nicht.
 - Kein Fahrplan gefunden: Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
-- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 40 dringendsten Linien neu und sucht bei sechs Reedereien nach dem Sommerfahrplan, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
+- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 40 dringendsten Linien neu und sucht bei sechs Reedereien nach dem Sommerfahrplan. Corsica Ferries und Ichnusa Lines gehören nicht dazu, ihre Website weist den Lauf ab. Sie liest man am eigenen Rechner nach, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
 
 So kommen die neuen Zeiten auf die Seite, ohne dass jemand etwas hochlädt:
 

@@ -54,7 +54,7 @@ export function verbinde(a, b, stadt) {
     ...a, schluessel: `${a.schluessel}||${b.schluessel}`, an: b.an, anIso: b.anIso, dauerMin, dauer: dauerText(dauerMin), fahrtMin: a.dauerMin + b.dauerMin,
     punkte: a.punkte + b.punkte + (a.an.zeit > '22:00' ? 60 : 0) + (b.ab.zeit < MORGENS ? 60 : 0) + [a, b].reduce((n, t) => n + Math.max(0, t.dauerMin - LANGER_TAG_MIN) / 2, 0), laender: [...new Set([...a.laender, ...b.laender])],
     zuege: [...a.zuege, ...b.zuege.map((z) => ({ ...z, kauf: z.kauf + n }))], umstiege: [...a.umstiege, hotel, ...b.umstiege],
-    kaeufe, ticketzahl: a.ticketzahl + b.ticketzahl, plan: kaufplan(kaeufe), offen: a.offen ?? b.offen, warnung: a.warnung || b.warnung, etiketten: [],
+    kaeufe, ticketzahl: a.ticketzahl + b.ticketzahl, plan: kaufplan(kaeufe), offen: a.offen ?? (b.offen?.vorZug > 0 ? { ...b.offen, vorZug: b.offen.vorZug + a.zuege.length } : b.offen), warnung: a.warnung || b.warnung, etiketten: [],
     zubringer: [...a.zubringer.map((z) => (z.wo === 'Ziel' ? { ...z, wo: 'Nacht' } : z)), ...b.zubringer.map((z) => (z.wo === 'Start' ? { ...z, wo: 'Nacht' } : z))],
     uebernachtung: { stadt: stadt.name, ort: stadt, tage: [a.dauer, b.dauer] },
   };

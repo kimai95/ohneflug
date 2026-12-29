@@ -16,6 +16,7 @@ export function reisetext(v, frage, { preisVon = () => null, gesamt = '', stand 
     fahrt.push(`${z.ab.zeit} ${z.ab.ort} – ${z.an.zeit}${spaeter(z.ab.datum, z.an.datum)} ${z.an.ort}, ${z.zug}${z.ausfall ? ' (fällt aus)' : ''}`);
     const u = v.umstiege[i];
     if (u?.stufe === 'hotel') { fahrt.push(`Übernachtung in ${v.uebernachtung.stadt}`); fahrt.push(...zubringer('Nacht')); }
+    if (v.offen?.vorZug === i + 1) fahrt.push(...selbst('Mitte'));
     if (u?.stufe === 'nacht') fahrt.push(`Achtung: In ${u.ort} brauchst du eine Übernachtung.`);
     if (u?.stufe === 'kritisch') fahrt.push(`Achtung: Nur ${dauer(u.minuten)} zum Umsteigen in ${u.ort}, das ist zu knapp.`);
   });

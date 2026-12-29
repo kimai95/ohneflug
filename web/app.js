@@ -312,13 +312,15 @@ function reise(v) {
     const linie = el('span', 'linie');
     ol.append(el('li', `fahrt ${farbe(v, z.kauf)}`, el('span', 'uhr', z.ab.zeit), linie, el('span', 'halt', `${z.ab.ort}${gleis}`), zug, el('span', 'uhr', z.an.zeit), el('span', 'halt', `${z.an.ort}${tag}`)));
     const u = v.umstiege[i];
+    const mitWeg = v.offen?.vorZug === i + 1; // zwischen zwei Häfen
+    if (mitWeg) selbst('Mitte');
     if (u?.stufe === 'hotel') {
       ol.append(el('li', 'umstieg hotel', el('b', '', `Übernachtung in ${v.uebernachtung.stadt}. `), u.text));
       reisetag(2, v.zuege[i + 1].ab.datum);
       zub('Nacht');
     } else if (u) {
       const h = Math.floor(u.minuten / 60);
-      const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck([h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`].filter(Boolean).join(' '))} zum Umsteigen. `), u.text);
+      const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck([h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`].filter(Boolean).join(' '))} ${mitWeg ? 'bis zum nächsten Schiff, dieser Weg eingerechnet' : 'zum Umsteigen'}. `), u.text);
       u.quellen.forEach((q) => li.append(' ', link(q.titel, q.url)));
       ol.append(li);
     }
@@ -912,7 +914,7 @@ function zeige(r, erg, sage, richtung, frage) {
   const ungewiss = 'Nicht jeder Fährfahrplan, den ich kenne, reicht bis zu deinem Datum. Wo «nur Richtwert» steht, stammt die Zeit von einem anderen Tag. Das Schiff kann an anderen Tagen und zu anderen Zeiten fahren.';
   if (lage) erg.append(el('p', 'schaetzung', el('b', '', lage[0]), lage[1], schiffRichtwert && ` ${ungewiss}`));
   else if (schiffRichtwert) erg.append(el('p', 'schaetzung', el('b', '', 'Fährzeiten nur als Richtwert. '), ungewiss));
-  if (geschaetzt) { const p = schaetzhinweis(r, 'Züge'); p.append(' Die Verkaufstermine gelten schon für dein Reisedatum.'); erg.append(p); }
+  if (geschaetzt && r.verbindungen.some((v) => v.zuege.some((z) => !z.faehre))) { const p = schaetzhinweis(r, 'Züge'); p.append(' Die Verkaufstermine gelten schon für dein Reisedatum.'); erg.append(p); }
   if (!richtung && r.reisende.anzahl > 1 && r.verbindungen[0].kaeufe.some((k) => !k.frei && k.preisart === 'dynamisch')) {
     erg.append(el('p', 'hinweis', el('b', '', `Für ${r.reisende.anzahl} Personen. `), 'Günstige Tickets sind begrenzt. Schau im Shop auch den Preis für eine einzelne Person an: Ist er pro Kopf tiefer, kannst du die Tickets einzeln kaufen.'));
   }

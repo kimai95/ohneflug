@@ -309,9 +309,12 @@ export function baueKarte(leinwand, platz) {
     },
     /** Zeichnet eine Verbindung: je Zug eine Linie über seine Halte in der Farbe des Tickets. */
     zeigeReise(v, von, nach) {
-      const linien = v.zuege.filter((z) => z.weg?.length > 1).map((z) => {
+      const linien = v.zuege.filter((z) => z.weg?.length > 1).flatMap((z, i, alle) => {
         const p = z.weg.map(([lat, lon]) => ebene(lon, lat));
-        return { art: z.faehre ? 'schiff' : 'zug', farbe: v.kaeufe[z.kauf - 1].shop ? `t${((z.kauf - 1) % 4) + 1}` : 't0', punkte: z.faehre ? seeweg(p[0], p.at(-1)) : p, von: z.ab.ort, nach: z.an.ort };
+        const linie = { art: z.faehre ? 'schiff' : 'zug', farbe: v.kaeufe[z.kauf - 1].shop ? `t${((z.kauf - 1) % 4) + 1}` : 't0', punkte: z.faehre ? seeweg(p[0], p.at(-1)) : p, von: z.ab.ort, nach: z.an.ort };
+        if (i === 0 || z !== v.zuege[v.offen?.vorZug]) return [linie];
+        const [lat, lon] = alle[i - 1].weg.at(-1); // der Landweg zwischen zwei Häfen, den die Verbindung nicht enthält
+        return [{ art: 'offen', punkte: [ebene(lon, lat), p[0]], von: alle[i - 1].an.ort, nach: z.ab.ort }, linie];
       });
       if (!linien.length) { if (von && nach) this.zeigeWunsch(von, nach); return; }
       const [erster, letzter] = [linien[0], linien.at(-1)];

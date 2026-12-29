@@ -34,6 +34,7 @@ test('Gebiete: was ohne Fähre erreichbar ist', () => {
   assert.equal(g('GB', 54.6, -5.93), 'IE');
   assert.equal(g('SE', 57.64, 18.3), 'GOTLAND');
   assert.equal(g('FI', 60.17, 24.94), 'FI');
+  assert.deepEqual([[37.98, 23.73], [35.34, 25.14], [36.42, 25.43], [37.09, 25.15], [37.1, 25.38], [39.62, 19.92], [39.5, 20.26], [38.25, 21.73]].map((o) => g('GR', ...o)), ['GR', 'KRETA', 'SANTORIN', 'PAROS', 'NAXOS', 'KORFU', 'GR', 'GR']);
 });
 
 test('Fahrplan: Wochentag, Gültigkeit und nächste Abfahrt', () => {
@@ -188,4 +189,60 @@ test('Sommerfahrplan: gilt ab seinem ersten Tag, dazwischen zählt der nähere Z
   assert.deepEqual([am(offen, '2027-05-31'), am(offen, '2027-06-07')], [[['20:00', false, null]], [['08:00', true, null]]]);
   const lang = { abfahrten: [{ ...winter, bis: '2027-06-10' }], spaeter: [sommer] };
   assert.deepEqual([am(lang, '2027-06-07'), am(lang, '2027-06-14')], [[['20:00', true, null]], [['08:00', true, null]]]);
+});
+
+const ATHEN = { name: 'Athen', land: 'GR', lat: 37.9838, lon: 23.7275, tz: 'Europe/Athens', art: 'stadt' };
+const HERAKLION = { name: 'Heraklion', land: 'GR', lat: 35.343, lon: 25.144, tz: 'Europe/Athens', art: 'stadt' };
+const nurZuege = async (f) => ([f.von, f.nach].some((o) => o.lat < 40.9 && o.lon > 19.3) ? [] : fahrt()(f)); // in Griechenland kennt der Dienst nichts
+const CTX = { heute: '2026-12-29', vonStadt: true, nachStadt: true };
+
+test('Griechische Inseln: ab Athen mit der Metro nach Piräus und aufs Schiff', async () => {
+  const [i] = await sucheMitFaehre({ von: ATHEN, nach: HERAKLION, zeit: new Date('2027-07-14T10:00:00Z'), ankunft: false, fahrt: nurZuege });
+  const v = analysieren(i, CTX);
+  assert.equal(v.offen, null);
+  assert.deepEqual([v.zuege.length, v.zuege[0].faehre, v.an.ort], [1, true, 'Hafen Heraklion']);
+  assert.deepEqual(v.zubringer.map((z) => z.zug), ['Metro', 'Weg zum Hafen']);
+  assert.ok(Date.parse(v.abIso) >= Date.parse('2027-07-14T10:00:00Z'));
+  const [zurueck] = await sucheMitFaehre({ von: HERAKLION, nach: ATHEN, zeit: new Date('2027-07-16T09:00:00Z'), ankunft: true, fahrt: nurZuege });
+  const r = analysieren(zurueck, { ...CTX, ankunft: true });
+  assert.deepEqual([r.offen, r.zubringer.at(-1).zug], [null, 'Metro']);
+  assert.ok(Date.parse(r.anIso) <= Date.parse('2027-07-16T09:00:00Z'));
+});
+
+test('Bern–Kreta: zwei Schiffe, dazwischen der Landweg von Patras nach Piräus', async () => {
+  for (const [von, nach, ankunft] of [[BERN, HERAKLION, false], [BERN, HERAKLION, true], [HERAKLION, BERN, false], [HERAKLION, BERN, true]]) {
+    const roh = await sucheMitFaehre({ von, nach, zeit: new Date('2027-07-14T06:00:00Z'), ankunft, fahrt: nurZuege });
+    const alle = roh.map((i) => analysieren(i, { ...CTX, ankunft }));
+    assert.ok(alle.length, `${von.name} ${ankunft}`);
+    for (const v of alle) {
+      const schiffe = v.zuege.filter((z) => z.faehre); assert.equal(schiffe.length, 2);
+      assert.ok([v.ab.ort, v.an.ort].some((o) => /Heraklion/.test(o)), `${v.ab.ort} – ${v.an.ort}`); // nicht still nur bis Chania
+      assert.equal(v.offen.wo, 'Mitte'); assert.match(v.offen.strecke, /Piräus/); assert.match(v.offen.text, /Athen/);
+      assert.equal(v.zuege[v.offen.vorZug], schiffe[1]);
+      assert.ok(Date.parse(schiffe[1].ab.iso) - Date.parse(schiffe[0].an.iso) >= v.offen.minuten * 60000); // Zeit für den Landweg
+    }
+    assert.ok(alle.some((v) => /Patras/.test(v.offen.strecke)));
+  }
+});
+
+test('Korfu: im Sommer direkt ab Italien, sonst über Igoumenitsa', () => {
+  const korfu = { name: 'Korfu', land: 'GR', lat: 39.624, lon: 19.9217 };
+  assert.ok(ketten(BERN, korfu, { datum: '2027-07-14' }).every((k) => k.linien.length === 1));
+  const winter = ketten(BERN, korfu, { datum: '2027-01-14' });
+  assert.ok(winter.length && winter.every((k) => k.linien.length === 2 && k.linien[1].von.ort === 'Igoumenitsa'));
+});
+
+test('Jede Abfahrt einzeln belegt: vor der ersten und nach der Saison fährt nichts', () => {
+  const hin = linieMit('toulon-ilerousse-corsicaferries'); const bonifacio = linieMit('bonifacio-santateresagallura-ichnusalines');
+  assert.equal(abfahrtenAm(hin, hin.abfahrten[0].von).length, 1);
+  assert.equal(abfahrtenAm({ ...hin, abfahrten: [{ ...hin.abfahrten[0], tage: [1, 2, 3, 4, 5, 6, 7] }] }, '2027-04-10').length, 0);
+  assert.deepEqual(['2027-03-25', '2027-07-14', '2027-11-15'].map((d) => abfahrtenAm(bonifacio, d).length > 0), [false, true, false]);
+  const [k] = ketten({ name: 'Bastia', land: 'FR', lat: 42.7, lon: 9.45 }, { name: 'Olbia', land: 'IT', lat: 40.92, lon: 9.5 }, { datum: '2027-07-14' });
+  assert.deepEqual([k.linien[0].reederei, k.linien.length], ['Ichnusa Lines', 1]); // früher ging es nur über das Festland
+});
+
+test('Zwei Schiffe: Das erste fährt so spät, wie es für das zweite noch reicht', async () => {
+  const roh = await sucheMitFaehre({ von: HERAKLION, nach: BERN, zeit: new Date('2027-07-24T04:00:00Z'), ankunft: false, fahrt: nurZuege });
+  const abends = roh.map((i) => analysieren(i, CTX)).find((v) => /Igoumenitsa/.test(v.offen.strecke) && v.zuege[1].zug.includes('Grimaldi'));
+  assert.deepEqual([abends.ab.datum, abends.ab.zeit], ['2027-07-24', '21:00']); // nicht das Schiff um 09:30, das nur länger warten lässt
 });

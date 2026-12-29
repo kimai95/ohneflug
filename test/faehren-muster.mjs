@@ -1,4 +1,4 @@
-// Fester Stand der Fährtabelle vom 29.12.2026. Die echte Tabelle ändert sich jede Woche, die Tests der Suche sollen das nicht merken.
+// Fester Stand der Fährtabelle vom 29.12.2026, dazu die griechischen Inseln und Bonifacio–Santa Teresa. Die echte Tabelle ändert sich jede Woche, die Tests der Suche sollen das nicht merken.
 import fs from 'node:fs';
 import { nimmTabelle } from '../src/faehren.mjs';
 

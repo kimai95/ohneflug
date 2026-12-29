@@ -1,6 +1,6 @@
 # Fährtabelle nachführen
 
-`daten/faehren.json` ist von Hand gelesen und veraltet. Viele Reedereien zeigen im Winter nur die nächsten ein bis zwei Wochen. Darum liest man jede Woche einen Teil neu: höchstens 40 der 246 Linien, die dringenden zuerst. Bald auslaufende Fahrpläne kommen so etwa alle zwei bis drei Wochen dran, die übrigen etwa alle zwei Monate, Linien ohne Fahrplan alle drei Monate.
+`daten/faehren.json` ist von Hand gelesen und veraltet. Viele Reedereien zeigen im Winter nur die nächsten ein bis zwei Wochen. Darum liest man jede Woche einen Teil neu: höchstens 40 der 337 Linien, die dringenden zuerst. Bald auslaufende Fahrpläne kommen so etwa alle zwei bis drei Wochen dran, die übrigen etwa alle zwei Monate, Linien ohne Fahrplan alle drei Monate.
 
 ## Ablauf
 
@@ -44,8 +44,8 @@ Ausserhalb des belegten Zeitraums zeigt das Tool Zeiten aus der nächsten belegt
 
 ```json
 [
-  { "id": "toulon-ajaccio-corsicaferries", "stand": "sommer", "spaeter": [{ "tage": [1, 2, 3, 4, 5, 6, 7], "ab": "20:00", "an": "07:00", "anTag": 1, "von": "2027-06-15", "bis": "2027-09-15" }],
-    "quellen": [{ "titel": "Corsica Ferries, Sommerfahrplan 2027", "url": "https://www.corsica-ferries.co.uk/…" }] },
+  { "id": "ancona-split-snav", "stand": "sommer", "spaeter": [{ "tage": [1, 2, 3, 4, 5, 6, 7], "ab": "20:00", "an": "07:00", "anTag": 1, "von": "2027-06-15", "bis": "2027-09-15" }],
+    "quellen": [{ "titel": "SNAV, Sommerfahrplan 2027", "url": "https://www.snav.it/…" }] },
   { "reederei": "Brittany Ferries", "stand": "sommer-offen", "grund": "Zeiten nur in der Buchungsmaske" }
 ]
 ```
@@ -65,7 +65,8 @@ Ausserhalb des belegten Zeitraums zeigt das Tool Zeiten aus der nächsten belegt
 
 ## Eigenheiten der Quellen
 
-- **Corsica Ferries:** nennt jede Abfahrt bis Saisonende einzeln. Nicht abschreiben, sondern `curl -sL https://www.corsica-ferries.co.uk/timetable.html | node werkzeuge/faehren-corsica.mjs` laufen lassen und die Einträge in die Lieferung übernehmen. Ist die Website gesperrt oder meldet das Werkzeug einen Fehler: `unklar`.
+- **Corsica Ferries und Ichnusa Lines:** nicht im Montagslauf, die Website weist ihn ab (`NUR_MIT_WERKZEUG`). Die Seite nennt jede Abfahrt bis Saisonende einzeln, für beide Reedereien. Darum zwei- bis dreimal im Jahr am eigenen Rechner: `curl -sL https://www.corsica-ferries.co.uk/timetable.html | node werkzeuge/faehren-corsica.mjs > /tmp/corsica.json`, dann `node werkzeuge/faehren-nachtragen.mjs /tmp/corsica.json`. Das Werkzeug meldet Strecken, die in der Tabelle fehlen. Absichtlich fehlen Nizza–Savona, Ajaccio–Propriano und Ajaccio–L’Île-Rousse, dort braucht es kein Schiff.
+- **GTP (gtp.gr):** nennt je Strecke alle Reedereien mit Zeiten und Zeitraum, etwa «Even-numbered days · 02-06-2027 to 16-06-2027». Fahren zwei Schiffe zur gleichen Zeit im Wechsel an geraden und ungeraden Tagen, ist das zusammen täglich. `curl` bekommt dort eine Sperrseite, die Seitenabfrage von Claude nicht. Kommt trotzdem eine Sperre: `unklar`.
 - **Direct Ferries:** zeigt zwei Wochen am Stück und meist nur eine Richtung. Die Ankunft steht in der Ortszeit des Abfahrtshafens, für die Tabelle also umrechnen (Stockholm–Tallinn: dort 10:00, in der Tabelle 11:00).
 - **traghetti.com:** nennt die nächsten rund zehn Abfahrten mit Datum, aber keine Ankunft. Die Ankunft für die gleiche Abfahrtszeit steht oft bei aFerry.
 - **aFerry:** nennt eine Woche mit Dauer. Doppelte Abfahrten kurz nacheinander nur übernehmen, wenn eine zweite Quelle sie bestätigt.

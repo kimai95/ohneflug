@@ -403,7 +403,7 @@ export function analysieren(itinerary, ctx) {
     + 25 * umstiege.filter((u) => u.getrennt && u.zugbindung).length // Restrisiko, auch bei genug Zeit
     + umstiege.reduce((n, u) => n + (u.stufe === 'knapp' && !u.getrennt ? 10 : strafe[u.stufe]), 0)
     + zuege.filter(istBus).reduce((n, z) => n + 0.2 * z.dauerMin, zuege.some(istBus) ? 60 : 0) // lange Busfahrten sind mühsam
-    + (itinerary.offen ? itinerary.offen.minuten + 60 : 0) + (zuege.some((z) => z.ausfall) ? 1000 : 0);
+    + (itinerary.offen ? rest(itinerary) + 60 : 0) + (zuege.some((z) => z.ausfall) ? 1000 : 0);
 
   return {
     schluessel: zuege.map((z) => `${z.faehre || zugNummer(z.zug) || z.zug}@${z.ab.slice(0, 16)}`).join('|'),
@@ -416,7 +416,7 @@ export function analysieren(itinerary, ctx) {
       kauf: kaufIndex[i] + 1, hochgerechnet: z.hochgerechnet, vom: z.vom, ausfall: z.ausfall,
       weg: [z.von, ...z.halte, z.nach].filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map((p) => [runde(p.lat), runde(p.lon)]), // für die Karte
     })),
-    offen: itinerary.offen ?? null, umstiege, kaeufe, ticketzahl: kaeufe.filter((k) => !k.frei).length, plan: kaufplan(kaeufe),
+    offen: itinerary.offen ? { ...itinerary.offen, vorZug: itinerary.offen.vor ? zuege.findIndex((z) => z.faehre === itinerary.offen.vor) : null } : null, umstiege, kaeufe, ticketzahl: kaeufe.filter((k) => !k.frei).length, plan: kaufplan(kaeufe),
     zubringer: [...vorlauf.map((v) => ({ ...v, wo: 'Start' })), ...nachlauf.map((v) => ({ ...v, wo: 'Ziel' }))]
       .map((v) => ({ wo: v.wo, zug: v.zug, von: v.von.name, nach: v.nach.name, dauerMin: v.dauerMin, hafen: v.modus === 'TRANSFER', text: v.hinweis })),
   };
@@ -455,8 +455,8 @@ function plan(kaeufe) {
   return `Prüf zuerst, ob ${ticketliste(dyn)} für dein Datum erhältlich sind. Kauf sie dann direkt nacheinander.`;
 }
 
-// Fehlt ein Teilstück im Fahrplan, zählt seine geschätzte Dauer beim Vergleichen mit
-const rest = (v) => v.offen?.minuten ?? 0;
+// Fehlt am Anfang oder am Ende ein Teilstück im Fahrplan, zählt seine geschätzte Dauer beim Vergleichen mit. In der Mitte steckt sie schon in der Reisezeit.
+const rest = (v) => (v.offen && v.offen.wo !== 'Mitte' ? v.offen.minuten : 0);
 const gesamt = (v) => v.dauerMin + rest(v);
 const istBesser = (b, a) => b.umstiege.length <= a.umstiege.length
   && minutenZwischen(a.abIso, b.abIso) >= -15 && minutenZwischen(b.anIso, a.anIso) + rest(a) - rest(b) >= -15

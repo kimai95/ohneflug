@@ -9,7 +9,7 @@
   ["Podgorica", "ME", [], 42.4325, 19.2690, "Europe/Podgorica"],
   ["Kotor", "ME", [], 42.4207, 18.7700, "Europe/Podgorica"],
   ["Istanbul", "TR", [], 41.0403, 28.8950, "Europe/Istanbul"],
-  ["Heraklion", "GR", ["Kreta", "Iraklio", "Iraklion"], 35.3430, 25.1440, "Europe/Athens"],
+  ["Heraklion", "GR", ["Kreta", "Crete", "Iraklio", "Iraklion"], 35.3430, 25.1440, "Europe/Athens"],
   ["Chania", "GR", ["Hania"], 35.5120, 24.0180, "Europe/Athens"],
   ["Santorini", "GR", ["Thira"], 36.4166, 25.4324, "Europe/Athens"],
   ["Mykonos", "GR", [], 37.4467, 25.3289, "Europe/Athens"],
@@ -21,5 +21,6 @@
   ["Valletta", "MT", ["Malta"], 35.8989, 14.5146, "Europe/Malta"],
   ["Tromsø", "NO", ["Tromso"], 69.6496, 18.9560, "Europe/Oslo"],
   ["Svolvær", "NO", ["Lofoten", "Svolvaer"], 68.2342, 14.5683, "Europe/Oslo"],
-  ["Andorra la Vella", "AD", [], 42.5063, 1.5218, "Europe/Andorra"]
+  ["Andorra la Vella", "AD", [], 42.5063, 1.5218, "Europe/Andorra"],
+  ["Calvi", "FR", ["Korsika", "Corse"], 42.5667, 8.7570, "Europe/Paris"]
 ]

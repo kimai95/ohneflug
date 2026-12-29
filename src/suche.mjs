@@ -1,6 +1,6 @@
 import { sucheVerbindungen, sucheTeil, sucheLand } from './fahrplan.mjs';
 import { sucheMitFaehre } from './faehren.mjs';
-import { gebietVon, distanzKm } from './land.mjs';
+import { gebietVon, distanzKm, griechisch } from './land.mjs';
 import { sucheMitNacht } from './uebernachtung.mjs';
 import { analysieren, auswaehlen, reparaturen } from './empfehlung.mjs';
 import { ortszeitNachUtc, ortszeit, tageZwischen, datumPlus, fahrplanwechsel } from './zeit.mjs';
@@ -119,6 +119,8 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
   const meer = gebiet !== gebietVon(nach);
   // Griechenland und Albanien haben keinen Bahnanschluss, aber einen Landweg mit Fernbussen
   const nurFaehre = meer && ![gebiet, gebietVon(nach)].every((g) => UEBER_LAND.has(g));
+  // Zwischen griechischen Häfen kennt der Fahrplandienst für die nächsten Tage auch Schiffe, die in der Tabelle fehlen
+  const inGriechenland = [gebiet, gebietVon(nach)].every(griechisch);
 
   let ersatzBus = false;
   const lauf = async (tag) => {
@@ -129,7 +131,7 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
     let schiffe = meer || faehre ? await mitFaehre() : [];
     let roh = meer ? [] : await hole({ von, nach, zeit: wunsch, ankunft, bus, gebiet, filter });
     // Nur mit der Bahn geht es nicht: Fernbus und Fähre dazunehmen. Mit Filter sagt das Tool lieber, dass nichts passt.
-    if (!roh.length && !nurFaehre && (meer || !gefiltert)) {
+    if (!roh.length && (!nurFaehre || (inGriechenland && !schiffe.length)) && (meer || !gefiltert)) {
       schritt('Nur mit der Bahn geht es nicht. Ich suche mit Fernbus und Fähre.');
       roh = await hole({ von, nach, zeit: wunsch, ankunft, bus: true, gebiet, weit: true, filter });
       if (!schiffe.length) schiffe = await mitFaehre(true);

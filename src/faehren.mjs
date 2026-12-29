@@ -2,7 +2,7 @@
 // Verkettet Zug, Weg zum Hafen, Check-in, Überfahrt und Weiterfahrt zu einer Verbindung.
 import FAEHREN from '../daten/faehren.json' with { type: 'json' };
 import ANSCHLUSSLISTE from '../daten/anschluesse.json' with { type: 'json' };
-import { distanzKm, gebietVon, LANDNAMEN } from './land.mjs';
+import { distanzKm, gebietVon, griechisch, LANDNAMEN } from './land.mjs';
 import { ortszeitNachUtc, ortszeit, datumPlus, tageZwischen } from './zeit.mjs';
 
 const MIN = 60000;
@@ -23,6 +23,8 @@ const fahrplan = (l) => l.abfahrten.length > 0;
 
 const ohneKlammer = (name) => name.replace(/ \(.*\)/, '');
 const INSELNAMEN = {
+  'L’Île-Rousse': ['Ile Rousse', 'Île-Rousse', 'Korsika', 'Corse'], Propriano: ['Korsika', 'Corse'], 'Porto-Vecchio': ['Korsika', 'Corse'], Bonifacio: ['Korsika', 'Corse'],
+  'Golfo Aranci': ['Sardinien', 'Sardegna'], 'Santa Teresa Gallura': ['Sardinien', 'Sardegna'], 'Porto Torres': ['Sardinien', 'Sardegna'], Ciutadella: ['Menorca', 'Ciudadela', 'Balearen'],
   Bastia: ['Korsika', 'Corse'], Ajaccio: ['Korsika', 'Corse'], Cagliari: ['Sardinien', 'Sardegna'], Olbia: ['Sardinien', 'Sardegna'], 'Palma de Mallorca': ['Mallorca', 'Palma', 'Balearen'],
   Mahón: ['Menorca', 'Maó'], Ibiza: ['Eivissa', 'Balearen'], Visby: ['Gotland'], Tórshavn: ['Färöer', 'Torshavn'], 'Seyðisfjörður': ['Island', 'Seydisfjördur', 'Seydisfjordur'], Durrës: ['Albanien', 'Durres'],
   Valletta: ['Malta'], Lerwick: ['Shetland'], Kirkwall: ['Orkney'], 'Tanger Ville': ['Marokko'], Tanger: ['Marokko'], Tunis: ['Tunesien'], Kopenhagen: ['Copenhagen'], Klaipeda: ['Klaipėda'],
@@ -53,13 +55,13 @@ const VORLAUF_TAGE = 14;
 const FEIERTAG = /-(12-2[456]|12-31|01-01)$/;
 /**
  * Abfahrten an einem Tag. Liegt das Datum ausserhalb des belegten Zeitraums, gilt der gleiche Wochentag aus der nächsten belegten Woche als Muster.
- * «vom» nennt dann den Tag, von dem die Zeit stammt. l.spaeter ist ein weiterer belegter Zeitraum, meist der Sommerfahrplan. Dazwischen zählt, was näher liegt.
+ * «vom» nennt dann den Tag, von dem die Zeit stammt. l.lueckenlos: Die Reederei nennt jede Abfahrt einzeln, vor der ersten fährt also keine. l.spaeter ist ein weiterer belegter Zeitraum, meist der Sommerfahrplan. Dazwischen zählt, was näher liegt.
  */
 export function abfahrtenAm(l, datum) {
   const { von, bis } = belegt(l);
   if (l.saisonBis && datum > l.saisonBis) return []; // Saisonlinie
   if (l.ausfall?.includes(datum)) return []; // einzelne Tage ohne Schiff
-  if (von && tageZwischen(datum, von) > VORLAUF_TAGE) return []; // fährt dann noch nicht
+  if (von && tageZwischen(datum, von) > (l.lueckenlos ? 0 : VORLAUF_TAGE)) return []; // fährt dann noch nicht
   const spaeter = l.spaeter?.length ? belegt({ abfahrten: l.spaeter }) : null;
   const dann = spaeter && !(bis && datum <= bis) && (datum >= spaeter.von || (bis && tageZwischen(datum, spaeter.von) < tageZwischen(bis, datum)));
   const liste = dann ? l.spaeter : l.abfahrten;
@@ -105,31 +107,35 @@ const OHNE_BAHN_MIN = 240; // Zuschlag für Festlandhäfen ohne Bahnhof
 const ohneBahn = (h) => (gebiet(h) === 'KONTINENT' && (!h.bahnhof || /bus/i.test(h.bahnhof.name)) ? OHNE_BAHN_MIN : 0);
 const UNKLAR_MIN = 600; // Abzug, wenn nicht belegt ist, ob Reisende ohne Fahrzeug mitdürfen
 
-function ueberfahrtMin(l) {
-  const a = l.abfahrten[0];
-  return (ortszeitNachUtc(datumPlus('2027-01-20', a.anTag), a.an, l.nach.tz) - ortszeitNachUtc('2027-01-20', a.ab, l.von.tz)) / MIN;
-}
+// Die Zeitzone bestimmen dauert lange, darum nur einmal je Zone. Ob Sommer oder Winter, ändert am Unterschied nichts.
+const mitternacht = new Map();
+const nullUhr = (tz) => mitternacht.get(tz) ?? mitternacht.set(tz, ortszeitNachUtc('2027-01-20', '00:00', tz) / MIN).get(tz);
+const uhrMin = (zeit) => Number(zeit.slice(0, 2)) * 60 + Number(zeit.slice(3, 5));
+const dauerMin = (l, a) => a.anTag * 1440 + uhrMin(a.an) - uhrMin(a.ab) + nullUhr(l.nach.tz) - nullUhr(l.von.tz);
 
-/** Mittlere Wartezeit in der Reisewoche. Unendlich, wenn die Linie dann nicht fährt. */
-function wartezeit(l, datum) {
-  let zahl = 0;
-  for (let n = 0; n < 7; n += 1) zahl += abfahrtenAm(l, datumPlus(datum, n)).length;
-  return zahl ? 5040 / zahl : Infinity;
+/** Mittlere Überfahrt und Wartezeit in der Reisewoche. Unendlich, wenn die Linie dann nicht fährt. */
+function schiffszeit(l, datum) {
+  const woche = Array.from({ length: 7 }, (_, n) => abfahrtenAm(l, datumPlus(datum, n))).flat();
+  return woche.length ? (woche.reduce((s, a) => s + dauerMin(l, a), 0) + 5040) / woche.length : Infinity;
 }
 
 /** Ketten aus einer oder zwei Fähren, die von A nach B führen, nach geschätzter Reisezeit geordnet. */
 export function ketten(von, nach, { max = 6, datum = '2027-01-20' } = {}) {
-  const lohnt = (l) => ueberfahrtMin(l) + wartezeit(l, datum) + transferMin(l.von) + checkinMin(l) + transferMin(l.nach) + (l.fusspassagiere ? 0 : UNKLAR_MIN) + ohneBahn(l.von) + ohneBahn(l.nach);
-  const [start, ziel] = [gebietVon(von), gebietVon(nach)];
-  const linien = LINIEN.filter(fahrplan);
+  const lohnt = (l) => schiffszeit(l, datum) + transferMin(l.von) + checkinMin(l) + transferMin(l.nach) + (l.fusspassagiere ? 0 : UNKLAR_MIN) + ohneBahn(l.von) + ohneBahn(l.nach);
+  const zwischen = (a, b) => { const x = dazwischen(a, b); return x ? x.minuten + x.wartenMin : landweg(halt(a), halt(b)); };
+  let [start, ziel] = [gebietVon(von), gebietVon(nach)];
+  const linien = LINIEN.filter((l) => fahrplan(l) && Number.isFinite(schiffszeit(l, datum)));
+  // Fährt zur griechischen Insel gerade nichts, geht es wenigstens bis zum Festland
+  if (griechisch(ziel) && !linien.some((l) => gebiet(l.nach) === ziel)) ziel = 'GR';
+  if (griechisch(start) && !linien.some((l) => gebiet(l.von) === start)) start = 'GR';
   const erste = linien.filter((l) => gebiet(l.von) === start);
   let alle = erste.filter((l) => gebiet(l.nach) === ziel).map((l) => ({ linien: [l], schaetzung: landweg(von, halt(l.von)) + lohnt(l) + landweg(halt(l.nach), nach) }));
   if (!alle.length) {
     const letzte = linien.filter((l) => gebiet(l.nach) === ziel);
     alle = erste.flatMap((a) => letzte.filter((b) => gebiet(b.von) === gebiet(a.nach) && b.von.ort !== a.von.ort)
-      .map((b) => ({ linien: [a, b], schaetzung: landweg(von, halt(a.von)) + lohnt(a) + landweg(halt(a.nach), halt(b.von)) + lohnt(b) + landweg(halt(b.nach), nach) })));
+      .map((b) => ({ linien: [a, b], schaetzung: landweg(von, halt(a.von)) + lohnt(a) + zwischen(a.nach, b.von) + lohnt(b) + landweg(halt(b.nach), nach) })));
   }
-  alle = alle.filter((k) => Number.isFinite(k.schaetzung)).sort((a, b) => a.schaetzung - b.schaetzung);
+  alle = alle.sort((a, b) => a.schaetzung - b.schaetzung);
   // Ein Schiff, das den grössten Teil des Wegs abdeckt (Kiel–Oslo, Stockholm–Tallinn), bleibt immer: Die Schätzung über Land weiss nichts vom Meer
   const decktWeg = ({ linien: [l, zweite] }) => !zweite && distanzKm(von, halt(l.von)) + distanzKm(halt(l.nach), nach) < distanzKm(l.von, l.nach) / 4 + 30;
   if (start === ziel) { // Fähre freiwillig: nur, wenn sie nicht völlig abwegig ist
@@ -182,13 +188,23 @@ const bequem = (i) => beginn(i) - 60 * MIN * (i.legs.filter((l) => l.mode !== 'W
 const PUFFER_MIN = 60; // so viel Reserve vor dem Check-in ist erwünscht
 
 // Strecken, zu denen der Fahrplandienst nichts weiss, wohl aber eine andere Quelle: spart Abfragen
-const bekannt = (hafen, ort) => ANSCHLUESSE.find((x) => x.hafen === hafen.ort && distanzKm(x.ort, ort) < 25);
+const bekannt = (hafen, ort) => ANSCHLUESSE.filter((x) => x.hafen === hafen.ort && distanzKm(x.ort, ort) < 25).sort((a, b) => distanzKm(a.ort, ort) - distanzKm(b.ort, ort))[0];
+/** Weg zwischen zwei Häfen über Land, etwa von Patras nach Piräus. Die Angaben gelten in beide Richtungen. */
+const dazwischen = (a, b) => bekannt(a, halt(b)) ?? bekannt(b, halt(a));
+/** Metro oder Stadtbus, die alle paar Minuten fahren: gehört zur Reise, ohne Abfahrtszeit. */
+function imTakt(hafen, ort, richtung, zeit) {
+  const x = bekannt(hafen, ort);
+  if (!x?.takt) return null;
+  const [stadt, bahnhof] = [{ name: ort.name, lat: ort.lat, lon: ort.lon, tz: ort.tz ?? hafen.tz }, stelle({ ...halt(hafen), tz: hafen.tz }, halt(hafen).name)];
+  const [ab, an] = richtung === 'hin' ? [+zeit - x.minuten * MIN, +zeit] : [+zeit, +zeit + x.minuten * MIN];
+  return { mode: 'TRANSFER', displayName: x.takt, hinweis: x.text, from: richtung === 'hin' ? stadt : bahnhof, to: richtung === 'hin' ? bahnhof : stadt, startTime: iso(ab), endTime: iso(an), minuten: x.minuten };
+}
 // Kein Anschluss im Fahrplan gefunden: Das Tool sagt es und nennt, was es über die Weiterreise weiss
-function offenAb(hafen, ort, wo = 'Ziel', an = null) {
+function offenAb(hafen, ort, wo = 'Ziel', an = null, belegt = bekannt(hafen, ort)) {
   const km = distanzKm(halt(hafen), ort);
-  const strecke = wo === 'Ziel' ? `von ${hafen.ort} nach ${ort.name}` : `von ${ort.name} nach ${hafen.ort}`;
+  const strecke = wo === 'Start' ? `von ${ort.name} nach ${hafen.ort}` : `von ${hafen.ort} nach ${ort.name}`;
   const ab = ANSCHLUESSE.filter((x) => x.hafen === hafen.ort);
-  let a = bekannt(hafen, ort);
+  let a = belegt;
   if (!a && wo === 'Ziel' && ort.land === 'GR' && km > 150) { // Inseln und der Süden: der Weg führt über Athen
     const athen = ab.find((x) => x.ort.name === 'Athen');
     if (athen) a = { ...athen, minuten: athen.minuten + 600, text: `Der Weg führt über Athen. ${athen.text} Such ab Athen neu, das Tool kennt ab dort viele Fähren.` };
@@ -202,18 +218,45 @@ function offenAb(hafen, ort, wo = 'Ziel', an = null) {
   };
 }
 
+/** Erreicht auch ein späteres erstes Schiff die gleiche Abfahrt des zweiten, beginnt die Reise mit diesem: gleiche Ankunft, weniger lang unterwegs. */
+function spaetestesErstes(l, danach, erstes, versatz) {
+  const nah = distanzKm(halt(l.nach), halt(danach.von)) < NAH_KM;
+  const landweg = nah ? null : dazwischen(l.nach, danach.von);
+  if (!nah && !landweg) return erstes;
+  const zweites = (f) => {
+    const t = +f.an + (VONBORD_MIN + transferMin(l.nach)) * MIN;
+    const weg = nah ? 0 : offenAb(l.nach, { ...halt(danach.von), name: danach.von.ort }, 'Mitte', t, landweg).minuten;
+    return +(naechste(danach, new Date(t + (weg + transferMin(danach.von) + checkinMin(danach)) * MIN), { versatz })?.ab ?? 0);
+  };
+  const ziel = zweites(erstes);
+  let f = erstes;
+  for (let i = 0; i < 10 && ziel; i += 1) {
+    const n = naechste(l, new Date(+f.ab + MIN), { versatz });
+    if (!n || zweites(n) !== ziel) break;
+    f = n;
+  }
+  return f;
+}
+
 async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
   const zuWeit = (o) => distanzKm(o, nach) > distanzKm(von, nach) / 2; // ein Schiff, das auf halbem Weg endet, ist kein Vorschlag
   let ort = von;
   let t = zeit;
   const legs = [];
   let offen = null;
-  for (const l of linien) {
+  for (const [nr, l] of linien.entries()) {
     const ziel = halt(l.von);
     let nah = distanzKm(ort, ziel) < NAH_KM;
     const vorHafen = (transferMin(l.von) + checkinMin(l)) * MIN;
-    let angebote = nah || (!legs.length && bekannt(l.von, von)) ? [] : await fahrt({ von: ort, nach: ziel, zeit: t });
-    if (!nah && !angebote.length) { // zum ersten Hafen kennt der Fahrplan nichts: die Reise beginnt am Hafen
+    const takt = !nah && !nr ? imTakt(l.von, von, 'hin', t) : null;
+    const landweg = nr && !nah ? dazwischen(linien[nr - 1].nach, l.von) : null;
+    let angebote = nah || landweg || (!nr && bekannt(l.von, von)) ? [] : await fahrt({ von: ort, nach: ziel, zeit: t });
+    if (takt) { t = new Date(+t + takt.minuten * MIN); nah = true; }
+    else if (landweg) { // von Hafen zu Hafen, dazu gibt es nur die Beschreibung
+      if (offen) return []; // zwei Lücken in einer Reise sind kein Vorschlag
+      offen = { ...offenAb(linien[nr - 1].nach, { ...ziel, name: ohneKlammer(l.von.ort) }, 'Mitte', +t, landweg), vor: l.id };
+      t = new Date(+t + offen.minuten * MIN); nah = true;
+    } else if (!nah && !angebote.length) { // zum ersten Hafen kennt der Fahrplan nichts: die Reise beginnt am Hafen
       if (legs.length) return [];
       offen = offenAb(l.von, von, 'Start');
       if (offen.minuten > 1500) return [];
@@ -221,8 +264,10 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
       nah = true;
     }
     const frueheste = nah ? null : angebote.reduce((a, b) => (ende(b) < ende(a) ? b : a));
-    const f = naechste(l, new Date((nah ? +t : ende(frueheste)) + vorHafen), { versatz });
+    let f = naechste(l, new Date((nah ? +t : ende(frueheste)) + vorHafen), { versatz });
     if (!f) return [];
+    if (!nr && linien[1]) f = spaetestesErstes(l, linien[1], f, versatz);
+    if (takt) legs.push(imTakt(l.von, von, 'hin', new Date(+f.ab - vorHafen)));
     if (!nah) {
       const spaetestens = +f.ab - vorHafen - PUFFER_MIN * MIN;
       let wahl = angebote.filter((a) => ende(a) <= spaetestens).sort((a, b) => heikel(a) - heikel(b) || bequem(b) - bequem(a))[0] ?? frueheste;
@@ -238,8 +283,11 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
   }
   const mitOffen = (i, o = offen) => (o ? { ...i, offen: o } : i);
   if (distanzKm(ort, nach) < NAH_KM) return [mitOffen({ legs })];
-  const weiter = bekannt(linien.at(-1).nach, nach) ? [] : await fahrt({ von: ort, nach, zeit: t });
-  if (!weiter.length) return offen || zuWeit(ort) ? [] : [mitOffen({ legs }, offenAb(linien.at(-1).nach, nach, 'Ziel', +t))];
+  const letzter = linien.at(-1).nach;
+  const takt = imTakt(letzter, nach, 'her', t);
+  if (takt) return [mitOffen({ legs: [...legs, takt] })];
+  const weiter = bekannt(letzter, nach) ? [] : await fahrt({ von: ort, nach, zeit: t });
+  if (!weiter.length) return offen || zuWeit(ort) ? [] : [mitOffen({ legs }, offenAb(letzter, nach, 'Ziel', +t))];
   return weiter.slice(0, 2).map((w) => mitOffen({ legs: [...legs, ...w.legs] }));
 }
 
@@ -249,25 +297,35 @@ async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) 
   let t = zeit;
   let offen = null;
   let legs = [];
-  for (const l of [...linien].reverse()) {
+  for (const [nr, l] of [...linien.entries()].reverse()) {
     const start = halt(l.nach);
     const nah = distanzKm(ort, start) < NAH_KM;
     const nachHafen = (VONBORD_MIN + transferMin(l.nach)) * MIN;
+    const danach = linien[nr + 1];
+    const landweg = danach && !nah ? dazwischen(l.nach, danach.von) : null;
+    const takt = !nah && !danach ? imTakt(l.nach, nach, 'her', t) : null;
     let wahl = null;
-    if (!nah) {
-      const angebote = ort === nach && bekannt(l.nach, nach) ? [] : await fahrt({ von: start, nach: ort, zeit: t, ankunft: true });
+    if (takt) t = new Date(+t - takt.minuten * MIN);
+    else if (landweg) {
+      if (offen) return [];
+      offen = { ...offenAb(l.nach, { ...ort, name: ohneKlammer(danach.von.ort) }, 'Mitte', null, landweg), vor: danach.id };
+      t = new Date(+t - offen.minuten * MIN);
+    } else if (!nah) {
+      const angebote = !danach && bekannt(l.nach, nach) ? [] : await fahrt({ von: start, nach: ort, zeit: t, ankunft: true });
       if (angebote.length) wahl = angebote.reduce((a, b) => (beginn(b) > beginn(a) ? b : a));
-      else if (ort === nach && !zuWeit(start)) { offen = offenAb(l.nach, nach); t = new Date(+t - offen.minuten * MIN); }
+      else if (!danach && !zuWeit(start)) { offen = offenAb(l.nach, nach); t = new Date(+t - offen.minuten * MIN); }
       else return [];
     }
     const f = naechste(l, new Date((wahl ? beginn(wahl) : +t) - nachHafen), { versatz, rueckwaerts: true });
     if (!f) return [];
-    legs = [...ueberfahrt(l, f), ...(wahl?.legs ?? []), ...legs];
+    legs = [...ueberfahrt(l, f), ...(takt ? [imTakt(l.nach, nach, 'her', new Date(+f.an + nachHafen))] : []), ...(wahl?.legs ?? []), ...legs];
     t = new Date(+f.ab - (checkinMin(l) + transferMin(l.von) + PUFFER_MIN) * MIN);
     ort = halt(l.von);
   }
   const mitOffen = (i) => (offen ? { ...i, offen } : i);
   if (distanzKm(von, ort) < NAH_KM) return [mitOffen({ legs })];
+  const takt = imTakt(linien[0].von, von, 'hin', new Date(+t + PUFFER_MIN * MIN));
+  if (takt) return [mitOffen({ legs: [takt, ...legs] })];
   const anreise = await fahrt({ von, nach: ort, zeit: t, ankunft: true });
   if (!anreise.length && !offen) return [{ legs, offen: offenAb(linien[0].von, von, 'Start') }];
   return [...anreise].sort((a, b) => heikel(a) - heikel(b) || bequem(b) - bequem(a)).slice(0, 2).map((w) => mitOffen({ legs: [...w.legs, ...legs] }));

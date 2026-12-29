@@ -72,13 +72,23 @@ export const LANDNAMEN = {
   UA: 'Ukraine', MD: 'Moldau', MC: 'Monaco', MT: 'Malta', AX: 'Åland', IS: 'Island', FO: 'Färöer', MA: 'Marokko', TN: 'Tunesien', AD: 'Andorra',
 };
 
+/** Griechische Inseln mit eigener Fährlinie in der Tabelle: [Name, Süd, Nord, West, Ost]. Die übrigen zählen zum Festland, dort sucht der Fahrplandienst. */
+const INSELN_GR = [
+  ['KRETA', 34.7, 35.75, 23.3, 26.5], ['SANTORIN', 36.3, 36.5, 25.3, 25.5], ['PAROS', 36.95, 37.2, 24.95, 25.32], ['NAXOS', 36.9, 37.22, 25.32, 25.65],
+  ['MYKONOS', 37.38, 37.52, 25.25, 25.5], ['RHODOS', 35.85, 36.5, 27.65, 28.3], ['KOS', 36.65, 36.93, 26.9, 27.4], ['KORFU', 39.33, 39.85, 19.6, 20.15],
+];
+/** Gehört das Gebiet zu Griechenland, Festland oder Insel? */
+export const griechisch = (gebiet) => gebiet === 'GR' || INSELN_GR.some(([name]) => name === gebiet);
+const inselGr = (lat, lon) => INSELN_GR.find(([, s, n, w, o]) => lat >= s && lat <= n && lon >= w && lon <= o)?.[0] ?? 'GR';
+
 /**
  * Gebiet, in dem man ohne Fähre reisen kann. Der Kontinent schliesst Grossbritannien (Tunnel),
  * Skandinavien (Öresund) und Sizilien (der Zug fährt auf die Fähre) ein.
  */
 export function gebietVon({ land, lat, lon }) {
   switch (land) {
-    case 'FI': case 'AX': case 'GR': case 'AL': case 'IE': case 'MT': case 'IS': case 'FO': case 'MA': case 'TN': return land;
+    case 'GR': return inselGr(lat, lon);
+    case 'FI': case 'AX': case 'AL': case 'IE': case 'MT': case 'IS': case 'FO': case 'MA': case 'TN': return land;
     case 'GB': return lon < -5.35 && lat > 54 && lat < 55.35 ? 'IE' : lat > 59.6 ? 'SHETLAND' : lat > 58.7 ? 'ORKNEY' : 'KONTINENT';
     case 'IT': return lon > 8 && lon < 9.95 && lat > 38.8 && lat < 41.35 ? 'SARDINIEN' : 'KONTINENT';
     case 'FR': return lon > 8.5 && lat < 43.1 ? 'KORSIKA' : 'KONTINENT';

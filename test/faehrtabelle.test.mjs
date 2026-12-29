@@ -5,8 +5,8 @@ import { maengel, nachfuehrung, stand, verbinde } from '../src/faehrtabelle.mjs'
 import { gebietVon } from '../src/land.mjs';
 import { datumPlus } from '../src/zeit.mjs';
 import { SHOPS } from '../src/regeln.mjs';
-import { abstand, auffaellig, buendle, faellig, lies, sommerOffen, sommerSuche, trageNach, zuletzt } from '../werkzeuge/faehren-pruefung.mjs';
-import { ausSeite } from '../werkzeuge/faehren-corsica.mjs';
+import { abstand, auffaellig, buendle, faellig, lies, sommerOffen, sommerSuche, trageNach, zuletzt, NUR_MIT_WERKZEUG } from '../werkzeuge/faehren-pruefung.mjs';
+import { ausSeite, fahrplanAus, fehlende } from '../werkzeuge/faehren-corsica.mjs';
 
 const HEUTE = '2027-02-01';
 const hafen = (ort, land, lat, lon, tz) => ({ ort, land, lat, lon, tz });
@@ -37,14 +37,15 @@ test('Auswahl: Auslaufende Fahrpläne zuerst, Hin- und Rückweg zusammen, nie zu
   assert.deepEqual(faellig(linien, HEUTE, 1).map((l) => l.id), ['lang']); // ein Paar wird nie getrennt
 });
 
-test('Auswahl: In zwölf Wochen kommt jede Linie mit Fahrplan dran, auch wenn sich nie etwas ändert', () => {
+test('Auswahl: In dreizehn Wochen kommt jede Linie mit Fahrplan dran, auch wenn sich nie etwas ändert', () => {
   let linien = lies().map(({ gelesen, versucht, ...l }) => l); const dran = new Set();
-  for (let w = 0; w < 12; w += 1) {
+  for (let w = 0; w < 13; w += 1) {
     const tag = new Date(Date.UTC(2027, 0, 4 + 7 * w)).toISOString().slice(0, 10); const f = faellig(linien, tag);
     assert.ok(f.length <= 40); for (const l of f) dran.add(l.id);
     linien = trageNach(linien, f.map((l) => ({ id: l.id, stand: 'gleich' })), tag).linien;
   }
-  assert.deepEqual(linien.filter((l) => l.abfahrten.length && l.fusspassagiere !== false && !dran.has(l.id)).map((l) => l.id), []);
+  assert.deepEqual(linien.filter((l) => l.abfahrten.length && l.fusspassagiere !== false && !dran.has(l.id) && !NUR_MIT_WERKZEUG.has(l.reederei)).map((l) => l.id), []);
+  assert.ok(![...dran].some((id) => /corsicaferries|ichnusa/.test(id))); // die liest das eigene Werkzeug
 });
 
 test('Eintragen: gleich, unklar und neu', () => {
@@ -198,4 +199,8 @@ test('Corsica Ferries: Die Liste der Reederei wird ohne Abschreiben übernommen'
   assert.deepEqual([hin.stand, hin.abfahrten.length, hin.abfahrten[0].von, hin.abfahrten[0].bis, hin.abfahrten[0].tage.length], ['neu', 1, '2027-01-10', '2027-10-27', 7]);
   assert.deepEqual([zurueck.stand, rest.length], ['unklar', 0]);
   assert.throws(() => ausSeite('<p>Umgebaut</p>', [], '2027-01-10'), /von Hand lesen/);
+  assert.deepEqual(fehlende(html, [ort(linie('a'), 'Nizza', 'Bastia')], '2027-01-10').map((f) => [f.strecke, f.zahl]), [['CORSICA FERRIES|Toulon|Alcudia', 291], ['ICHNUSA LINES|Bastia|Nice', 291]]);
+  // Hört das Schiff vor dem Ende des Fahrplans auf, ist die Saison vorbei. Fährt es bis zum Schluss, gilt danach das Muster
+  const fahrten = Array.from({ length: 200 }, (_, n) => ({ tag: datumPlus('2027-03-01', n), ab: '09:00', an: '14:00', anTag: 0 }));
+  assert.deepEqual([fahrplanAus(fahrten, '2027-11-08').saisonBis, fahrplanAus(fahrten, '2027-09-18').saisonBis, fahrplanAus(fahrten.slice(-2), '2027-09-18').saisonBis], ['2027-09-16', null, '2027-09-16']);
 });
