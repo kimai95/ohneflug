@@ -274,7 +274,7 @@ export async function planB(eintrag, k, { jetzt = Date.now(), dienst = DIENST } 
   const bewertet = (roh) => {
     const ctx = { heute, versatzTage: 0, ankunft: false, wunschzeit: new Date(ab).toISOString(), vonStadt: false, nachStadt: ziel.art === 'stadt' && !ziel.linienbus, linienbus, reisende };
     const paare = roh.filter((i) => Date.parse(i.startTime ?? i.legs[0].startTime) >= ab - MIN).map((i) => ({ v: analysieren(i, ctx), echt: analysieren(echteZeiten(i), ctx), tz: i.legs[0].from.tz })).filter((p) => p.v && p.echt && !gleich(p.v));
-    const wahl = auswaehlen(paare.map((p) => p.echt), { max: 5 });
+    const wahl = auswaehlen(paare.map((p) => p.echt), { max: 5, alles: true });
     const sicher = wahl.filter((w) => !w.warnung);
     return (sicher.length ? sicher : wahl).map((w) => ({ ...paare.find((p) => p.echt === w), echt: w }));
   };

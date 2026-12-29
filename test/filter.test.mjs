@@ -5,6 +5,7 @@ import { pruefeFilter, istAktiv, bahnarten, passt, faehrtDurchDieNacht, Filterfe
 import { filterAbfragen } from '../src/fahrplan.mjs';
 import { suche, Eingabefehler } from '../src/suche.mjs';
 import { staedteZu } from '../src/orte.mjs';
+import { analysieren } from '../src/empfehlung.mjs';
 
 const muster = (n) => JSON.parse(fs.readFileSync(new URL(`./muster-${n}.json`, import.meta.url)));
 const stadt = (n) => staedteZu(n)[0];
@@ -93,8 +94,11 @@ test('Griechenland: ohne Treffer hilft der gleiche Wochentag der laufenden Woche
 });
 
 test('Nightjet in den deutschen Daten: Linie 43N wird zu NJ 402 und führt in den richtigen Shop', async () => {
+  // direkt aus dem Muster: Die Suche lässt die Reise weg, die um 02:42 aus dem Nachtzug aussteigt
+  const alle = muster('bern-berlin-nacht').map((i) => analysieren(i, { heute: '2026-12-26', vonStadt: true, nachStadt: true }));
   const r = await sucheMit('bern-berlin-nacht', 'Bern', 'Berlin', { nacht: 'nur' });
-  const zuege = r.verbindungen.flatMap((v) => v.zuege.map((z) => ({ ...z, shop: v.kaeufe[z.kauf - 1].shop?.name })));
+  assert.ok(r.verbindungen.length && r.verbindungen.every((v) => !v.umstiege.some((u) => u.nachts)));
+  const zuege = alle.flatMap((v) => v.zuege.map((z) => ({ ...z, shop: v.kaeufe[z.kauf - 1].shop?.name })));
   assert.ok(zuege.every((z) => !/^\d+N$/.test(z.zug)));
   const nj = zuege.find((z) => z.zug === 'NJ 402');
   assert.deepEqual([nj.nacht, nj.nachtUnklar, nj.art], [true, false, 'Nightjet']);

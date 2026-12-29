@@ -277,6 +277,9 @@ const bequem = (i) => beginn(i) - 60 * MIN * (i.legs.filter((l) => l.mode !== 'W
 const nachRuhe = (heikel) => (a, b) => heikel(a) - heikel(b) || strapazen(a) - strapazen(b) || bequem(b) - bequem(a);
 const LANGE_WARTEN_MIN = 30 * 60; // mehr als eine Nacht im Hafenort ist zu viel
 const RESERVE_MIN = 120;
+const RESERVE_ZUG_MIN = 30; // so viel darf der Zug zum Hafen mindestens verspätet sein, sonst nimmt das Tool das nächste Schiff
+const VIEL_SPAETER_MIN = 360; // fährt das nächste erst so viel später, zeigt das Tool auch die knappe Reise, mit Warnung
+const SPAETER_MIN = 240; // so lang ist das Fenster, in dem der Dienst Abfahrten sucht
 const PUFFER_MIN = 60; // so viel Reserve vor dem Check-in ist erwünscht
 
 // Strecken, zu denen der Fahrplandienst nichts weiss, wohl aber eine andere Quelle: spart Abfragen
@@ -336,7 +339,11 @@ function spaetestes(l, danach, erstes, versatz) {
   return f;
 }
 
-async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
+/**
+ * nurSicher: nur Anreisen ohne zu knappen Umstieg, notfalls mit einem späteren Schiff.
+ * reserve: Minuten zwischen Zug und Schiff über das Nötige hinaus. verpasst(linien): Ohne Reserve ginge es viel früher.
+ */
+async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel, nurSicher = false, reserve = RESERVE_ZUG_MIN, verpasst = () => {} }) {
   const zuWeit = (o) => distanzKm(o, nach) > Math.min(distanzKm(von, nach) / 2, WEITERWEG_KM); // ein Schiff, das auf halbem Weg endet, ist kein Vorschlag
   let ort = von;
   let t = zeit;
@@ -349,6 +356,11 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
     const takt = !nah && !nr ? imTakt(l.von, von, 'hin', t) : null;
     const landweg = nr && !nah ? dazwischen(linien[nr - 1].nach, l.von) : null;
     let angebote = nah || landweg || (!nr && bekannt(l.von, von)) ? [] : await fahrt({ von: ort, nach: ziel, zeit: t });
+    if (nurSicher && angebote.length) {
+      const sicher = angebote.filter((a) => !heikel(a));
+      angebote = sicher.length ? sicher : (await fahrt({ von: ort, nach: ziel, zeit: new Date(+t + SPAETER_MIN * MIN) })).filter((a) => !heikel(a));
+      if (!angebote.length) return [];
+    }
     if (takt) { t = new Date(+t + takt.minuten * MIN); nah = true; }
     else if (landweg) { // von Hafen zu Hafen, dazu gibt es nur die Beschreibung
       if (offen) return []; // zwei Lücken in einer Reise sind kein Vorschlag
@@ -365,8 +377,10 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
       nah = true;
     }
     const frueheste = nah ? null : angebote.reduce((a, b) => (ende(b) < ende(a) ? b : a));
-    let f = naechste(l, new Date((nah ? +t : ende(frueheste)) + vorHafen), { versatz });
+    let f = naechste(l, new Date((nah ? +t : ende(frueheste) + reserve * MIN) + vorHafen), { versatz });
     if (!f) return [];
+    const knapp = nah || !reserve ? null : naechste(l, new Date(ende(frueheste) + vorHafen), { versatz });
+    if (knapp && +f.ab - knapp.ab > VIEL_SPAETER_MIN * MIN) verpasst(linien);
     if (linien[nr + 1]) f = spaetestes(l, linien.slice(nr + 1), f, versatz);
     if (takt) legs.push(imTakt(l.von, von, 'hin', new Date(+f.ab - vorHafen)));
     if (!nah) {
@@ -462,6 +476,11 @@ async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) 
  */
 export async function sucheMitFaehre({ von, nach, zeit, ankunft, versatz = 0, fahrt, heikel = () => 0 }) {
   const wahl = ketten(von, nach, { datum: datumPlus(ortszeit(zeit.toISOString(), von.tz).datum, versatz - (ankunft ? 4 : 0)) });
-  const teile = await Promise.all(wahl.map((k) => (ankunft ? rueckwaerts : vorwaerts)(k.linien, { von, nach, zeit, versatz, fahrt, heikel })));
-  return teile.flat();
+  const knappe = new Set();
+  const frage = { von, nach, zeit, versatz, fahrt, heikel, verpasst: (linien) => knappe.add(linien) };
+  const teile = (await Promise.all(wahl.map((k) => (ankunft ? rueckwaerts : vorwaerts)(k.linien, frage)))).flat();
+  // Klappt keine Anreise ohne zu knappen Umstieg, gehört eine dazu, die sicher ist, auch wenn sie später ankommt
+  if (!ankunft && teile.length && teile.every(heikel)) for (const k of wahl.slice(0, 2)) teile.push(...await vorwaerts(k.linien, { ...frage, nurSicher: true }));
+  for (const linien of [...knappe].slice(0, 2)) teile.push(...await vorwaerts(linien, { ...frage, reserve: 0, verpasst: undefined }));
+  return teile;
 }

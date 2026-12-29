@@ -7,7 +7,8 @@ import { ortszeit, ortszeitNachUtc, datumPlus, minutenZwischen } from './zeit.mj
 const MIN = 60000;
 export const SCHLAF_MIN = 7 * 60; // so lang muss eine Pause sein, damit sich ein Hotel lohnt
 const WACH_MIN = 20; // eine Ankunft kurz nach Mitternacht geht noch
-const FRUEHSTART_MIN = 90; // und eine Abfahrt ab halb vier auch, lieber als einen Tag früher los
+const SPIELRAUM_MIN = 90; // und eine Abfahrt ab halb vier auch, lieber als einen Tag früher los
+const ANBORD_MIN = 60; // so lange vor der Abfahrt ist man auf dem Schiff
 const LANGER_TAG_MIN = 17 * 60; // länger soll niemand am Stück unterwegs sein
 const FRUEH = '05:00';
 const ABENDS = '22:30';
@@ -20,6 +21,9 @@ const [ab, an] = [(l) => Date.parse(l.startTime), (l) => Date.parse(l.endTime)];
 const schlaefstDarin = (l) => l.mode === 'NIGHT_RAIL' || (l.mode === 'FERRY' && an(l) - ab(l) >= 5 * 60 * MIN)
   || faehrtDurchDieNacht({ ab: l.startTime, an: l.endTime, von: l.from, nach: l.to, dauerMin: minutenZwischen(l.startTime, l.endTime), modus: l.mode });
 
+/** Nächte, in denen man zwischen 0 und 5 Uhr umsteigt, wartet oder in einem Tageszug sitzt. */
+export const nachtsWach = (i) => zaehle(fahrtenVon(i), false);
+
 const gezaehlt = new WeakMap();
 /**
  * Wie oft eine Verbindung an die Kräfte geht: Nächte, in denen man zwischen 0 und 5 Uhr umsteigt, wartet oder in einem Tageszug sitzt,
@@ -29,21 +33,24 @@ export function strapazen(i) {
   if (!gezaehlt.has(i)) gezaehlt.set(i, zaehle(fahrtenVon(i)));
   return gezaehlt.get(i);
 }
-function zaehle(fahrten) {
+function zaehle(fahrten, mitTagen = true) {
   if (!fahrten.length) return 0;
   const [los, da, tz] = [ab(fahrten[0]), an(fahrten.at(-1)), fahrten[0].from.tz];
   const schlaf = fahrten.flatMap((l, n) => {
     const naechste = fahrten[n + 1];
-    return [schlaefstDarin(l) && [ab(l), an(l)], naechste && ab(naechste) - an(l) >= SCHLAF_MIN * MIN && [an(l), ab(naechste)]].filter(Boolean);
+    return [schlaefstDarin(l) && [ab(l) - (l.mode === 'FERRY' ? ANBORD_MIN * MIN : 0), an(l)], naechste && ab(naechste) - an(l) >= SCHLAF_MIN * MIN && [an(l), ab(naechste)]].filter(Boolean);
   });
   const wachAb = [los, ...schlaf.map(([, b]) => b)];
-  let n = [...schlaf.map(([a]) => a), da].filter((bis, k) => bis - wachAb[k] > LANGER_TAG_MIN * MIN).length;
+  let n = mitTagen ? [...schlaf.map(([a]) => a), da].filter((bis, k) => bis - wachAb[k] > LANGER_TAG_MIN * MIN).length : 0;
   for (let tag = ortszeit(fahrten[0].startTime, tz).datum; ; tag = datumPlus(tag, 1)) {
     const von = Math.max(+ortszeitNachUtc(tag, '00:00', tz), los);
     if (von >= da) return n;
     const bis = Math.min(+ortszeitNachUtc(tag, FRUEH, tz), da);
-    const wach = Math.max(0, bis - von) - schlaf.reduce((s, [a, b]) => s + Math.max(0, Math.min(b, bis) - Math.max(a, von)), 0);
-    if (wach > (von === los ? FRUEHSTART_MIN : WACH_MIN) * MIN) n += 1;
+    // Wer bis halb vier schläft oder vor halb zwei ins Bett kommt, hat genug von der Nacht, etwa wenn das Schiff um ein Uhr fährt oder früh anlegt
+    const auf = (b) => (b >= bis - SPIELRAUM_MIN * MIN ? bis : b);
+    const zu = (a) => (a <= von + SPIELRAUM_MIN * MIN ? von : a);
+    const wach = Math.max(0, bis - von) - schlaf.reduce((s, [a, b]) => s + Math.max(0, auf(b) - zu(a)), 0);
+    if (wach > (von === los ? SPIELRAUM_MIN : WACH_MIN) * MIN) n += 1;
   }
 }
 

@@ -7,7 +7,7 @@ import { shoplink, faehrlink, tagespreise, RUECKFAHRKARTE } from './shoplinks.mj
 import { aboFuer, EINE_PERSON } from './reisende.mjs';
 import { faehrtDurchDieNacht } from './filter.mjs';
 import { spanneVon } from './preise.mjs';
-import { SCHLAF_MIN } from './naechte.mjs';
+import { SCHLAF_MIN, nachtsWach } from './naechte.mjs';
 
 const WOCHENTAG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const runde = (grad) => Math.round(grad * 1000) / 1000;
@@ -319,6 +319,7 @@ const naechte = (stufe, von, bis) => (stufe === 'nacht' ? { naechte: Math.max(1,
 const imHotel = (x, y) => minutenZwischen(x.an, y.ab) >= SCHLAF_MIN && ortszeit(x.an, x.nach.tz).datum !== ortszeit(y.ab, y.von.tz).datum;
 
 const TAEGLICH = 7;
+const RESERVE_SCHIFF_MIN = 30; // weniger Reserve zwischen Zug und Schiff empfiehlt das Tool nicht
 /** Umstieg zwischen Zug und Schiff: Weg zum Hafen, Check-in, Folgen einer Verspätung. */
 function hafenwechsel(x, y, b, minuten, getrennt) {
   const aufsSchiff = Boolean(y.produkt.faehre);
@@ -337,12 +338,15 @@ function hafenwechsel(x, y, b, minuten, getrennt) {
   }
   if (stufe === 'kritisch') s.push(`Zu knapp. Plan hier mindestens ${b.min} Minuten ein, besser ${b.gut}.`);
   else if (stufe === 'nacht') s.push(`Hier brauchst du ${naechteText(an, ab)}.${!aufsSchiff && minuten > 24 * 60 ? ' Vorher fährt nichts, das dich früher ans Ziel bringt.' : ''}`);
+  const reserve = minuten - b.min;
+  const riskant = aufsSchiff && !x.produkt.faehre && stufe === 'knapp' && reserve < RESERVE_SCHIFF_MIN;
+  if (riskant) s.push(`Hat der Zug mehr als ${Math.max(reserve, 1)} ${reserve > 1 ? 'Minuten' : 'Minute'} Verspätung, fährt das Schiff ohne dich.`);
   else if (stufe === 'knapp') s.push(`Knapp. Besser wären ${b.gut} Minuten.`);
   if (getrennt && aufsSchiff && stufe !== 'nacht') {
     const tage = l ? new Set(l.abfahrten.flatMap((a) => a.tage)).size : TAEGLICH;
     s.push(`Verpasst du das Schiff, kann das Ticket verfallen.${tage < TAEGLICH ? ' Diese Linie fährt nicht jeden Tag.' : ''}`);
   }
-  return { ort: x.nach.name, nachOrt: null, minuten, stufe, getrennt, zugbindung: true, nachts: false, hafen: true, bedarf: b, text: s.join(' '), quellen: [], ...naechte(stufe, an, ab) };
+  return { ort: x.nach.name, nachOrt: null, minuten, stufe, getrennt, zugbindung: true, nachts: false, hafen: true, bedarf: b, text: s.join(' '), quellen: [], ...naechte(stufe, an, ab), ...(riskant ? { riskant } : {}) };
 }
 
 function umstiegVon(x, y, kaufX, kaufY, international) {
@@ -441,7 +445,9 @@ export function analysieren(itinerary, ctx) {
     + zuege.filter(istBus).reduce((n, z) => n + 0.2 * z.dauerMin, zuege.some(istBus) ? 60 : 0) // lange Busfahrten sind mühsam
     + (itinerary.offen ? rest(itinerary) + 60 : 0) + (zuege.some((z) => z.ausfall) ? 1000 : 0);
 
+  const wach = nachtsWach(itinerary);
   return {
+    ...(wach ? { wach } : {}), // Nächte auf Bahnsteigen oder in Tageszügen
     schluessel: zuege.map((z) => `${z.faehre || zugNummer(z.zug) || z.zug}@${z.ab.slice(0, 16)}`).join('|'),
     abIso: erste.ab, anIso: letzte.an, dauerMin, dauer: dauerText(dauerMin), punkte,
     ab: zeitpunkt(erste.ab, erste.von), an: zeitpunkt(letzte.an, letzte.nach), laender,
@@ -494,19 +500,43 @@ function plan(kaeufe) {
 // Fehlt am Anfang oder am Ende ein Teilstück im Fahrplan, zählt seine geschätzte Dauer beim Vergleichen mit. In der Mitte steckt sie schon in der Reisezeit.
 const rest = (v) => (v.offen && v.offen.wo !== 'Mitte' ? v.offen.minuten : 0);
 const gesamt = (v) => v.dauerMin + rest(v);
+const zuKnapp = (v) => v.umstiege.some((u) => u.stufe === 'kritisch' || u.riskant);
 const istBesser = (b, a) => b.umstiege.length <= a.umstiege.length
   && minutenZwischen(a.abIso, b.abIso) >= -15 && minutenZwischen(b.anIso, a.anIso) + rest(a) - rest(b) >= -15
-  && b.punkte < a.punkte;
+  && b.punkte < a.punkte
+  && zuKnapp(b) <= zuKnapp(a) && (b.wach ?? 0) <= (a.wach ?? 0); // eine unsichere oder schlaflose Reise verdrängt keine gute
 
-/** Entfernt Doppel und klar schlechtere Varianten, sortiert und vergibt Etiketten. */
-export function auswaehlen(liste, { max = 6, mitFaehre = false } = {}) {
+const RUHIG_LAENGER_MIN = 6 * 60;
+const EINFACHER_LAENGER_MIN = 3 * 60; // so viel länger darf es mit weniger Umstiegen dauern
+/** Vorschläge, die niemandem helfen, weil ein anderer in der Liste klar besser ist. */
+function ohneEntbehrliche(liste) {
+  // Gleiches letztes Schiff: Die Ankunft ist dieselbe, es zählt, wer kürzer und einfacher dorthin kommt
+  const muehsam = (v) => gesamt(v) + 30 * (v.umstiege.length + v.ticketzahl) + (v.offen?.minuten ?? 0) / 100;
+  const schiff = (v) => (v.zuege.at(-1).faehre ? `${v.zuege.at(-1).faehre}|${v.anIso}` : null);
+  const vergleich = (a, b) => zuKnapp(a) - zuKnapp(b) || (a.wach ?? 0) - (b.wach ?? 0) || muehsam(a) - muehsam(b);
+  const beste = new Map();
+  for (const v of [...liste].sort(vergleich)) if (!beste.has(schiff(v))) beste.set(schiff(v), v);
+  const einzeln = liste.filter((v) => { const b = schiff(v) && beste.get(schiff(v)); return !b || v === b || (v.umstiege.length < b.umstiege.length && !zuKnapp(v) && gesamt(v) - gesamt(b) <= EINFACHER_LAENGER_MIN); });
+  const sicher = einzeln.filter((v) => !zuKnapp(v));
+  const kurz = sicher.reduce((m, v) => (!m || gesamt(v) < gesamt(m) ? v : m), null);
+  return einzeln.filter((v) => {
+    // eine Nacht auf dem Bahnhof, obwohl es ohne höchstens sechs Stunden länger dauert
+    if (v.wach && sicher.some((b) => !b.wach && gesamt(b) - gesamt(v) <= RUHIG_LAENGER_MIN)) return false;
+    // mehr als einen Tag und um die Hälfte länger, ohne dass man viel weniger umsteigt
+    return !(kurz && gesamt(v) > 1.5 * gesamt(kurz) && gesamt(v) - gesamt(kurz) > 24 * 60 && v.umstiege.length * 2 > kurz.umstiege.length);
+  });
+}
+
+/** Entfernt Doppel und klar schlechtere Varianten, sortiert und vergibt Etiketten. alles: für den Reisetag, dort zählt jede Möglichkeit. */
+export function auswaehlen(liste, { max = 6, mitFaehre = false, alles = false } = {}) {
   const jeSchluessel = new Map();
   for (const v of liste.filter(Boolean)) {
     const alt = jeSchluessel.get(v.schluessel);
     if (!alt || v.punkte < alt.punkte) jeSchluessel.set(v.schluessel, v);
   }
   const alle = [...jeSchluessel.values()];
-  const gut = alle.filter((a) => !alle.some((b) => b !== a && istBesser(b, a))).sort((a, b) => istKritisch(a) - istKritisch(b) || a.punkte - b.punkte); // Unzuverlässiges nie zuoberst
+  const nuetzlich = alle.filter((a) => !alle.some((b) => b !== a && istBesser(b, a)));
+  const gut = (alles ? nuetzlich : ohneEntbehrliche(nuetzlich)).sort((a, b) => zuKnapp(a) - zuKnapp(b) || istKritisch(a) - istKritisch(b) || a.punkte - b.punkte); // Unzuverlässiges nie zuoberst
   // Varianten mit Übernachtung am Bahnhof nur zeigen, wenn es sonst kaum etwas gibt
   const ohneNacht = gut.filter((v) => !v.umstiege.some((u) => u.stufe === 'nacht'));
   if (ohneNacht.length >= 2) gut.splice(0, gut.length, ...ohneNacht);
@@ -535,7 +565,7 @@ export function auswaehlen(liste, { max = 6, mitFaehre = false } = {}) {
   return wahl;
 }
 
-const istKritisch = (v) => v.umstiege.some((u) => u.stufe === 'kritisch' || u.stufe === 'nacht');
+const istKritisch = (v) => v.umstiege.some((u) => u.stufe === 'kritisch' || u.stufe === 'nacht' || u.riskant);
 
 const TOLERANZ_MS = 60000;
 
