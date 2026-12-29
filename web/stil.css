@@ -225,14 +225,14 @@ main h2 { font-size: var(--h2); line-height: 1.08; }
 .fuss h2 { margin-bottom: 14px; font-size: var(--h2); line-height: 1.05; }
 .fuss a { text-decoration: none; }
 .fuss :focus-visible { outline-color: var(--aufbild); }
-.dabei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-bottom: 18px; }
+.dabei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-bottom: 14px; }
 .dabei a { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 12px 14px; border-radius: var(--rad2); background: rgb(255 255 255 / .11); font-size: .9375rem; line-height: 1.35; }
 .dabei span { flex: 1; }
 .dabei b { display: block; font-size: 1.0625rem; }
 .dabei svg:first-child { width: 30px; height: 30px; stroke-width: 1.6; }
-.wege { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; font-weight: 600; }
-.wege a { display: inline-flex; align-items: center; min-height: 44px; }
-.herkunft { margin-top: 10px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .2); font-size: .8125rem; line-height: 1.5; }
+.wege { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-size: .875rem; }
+.wege a { display: inline-flex; align-items: center; min-height: 24px; }
+.herkunft { margin-top: 8px; padding-top: 9px; border-top: 1px solid rgb(255 255 255 / .2); font-size: .8125rem; line-height: 1.4; }
 .herkunft a { text-decoration: underline; }
 /* Auch auf einer kurzen Seite reicht das Meer bis unten */
 .blatt:has(> .fuss) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
