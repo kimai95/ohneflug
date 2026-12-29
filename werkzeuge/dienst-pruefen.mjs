@@ -18,7 +18,7 @@ try {
   assert.match(seite.text, /<h1>Ohne Flug</);
   assert.match(seite.kopf.get('content-security-policy'), /default-src 'self'/);
   assert.equal((await ruf('GET', '/src/dienst.mjs')).status, 404);
-  for (const datei of ['/app.js', '/ablage.js', '/kontakt', '/datenschutz', '/karte.js', '/karte.json', '/preise.js', '/rueckplan.js', '/stil.css', '/szene.js', '/teilen.js', '/ueber', '/unterwegs.js', '/wohin.js', '/zeichen.svg', '/zugang', '/zugang.js']) assert.equal((await ruf('GET', datei)).status, 200, datei);
+  for (const datei of ['/app.js', '/ablage.js', '/anleitung', '/anleitung.js', '/kontakt', '/datenschutz', '/karte.js', '/karte.json', '/preise.js', '/rueckplan.js', '/stil.css', '/szene.js', '/teilen.js', '/ueber', '/unterwegs.js', '/wohin.js', '/zeichen.svg', '/zugang', '/zugang.js']) assert.equal((await ruf('GET', datei)).status, 200, datei);
   assert.equal((await ruf('GET', '/api/orte?q=Barcel')).daten[0].name, 'Barcelona');
 
   const [von, nach] = ['Zürich', 'Barcelona'].map((n) => staedteZu(n)[0]);
@@ -128,7 +128,7 @@ try {
   // Eingeladene Personen: eigene Adresse. Ohne Anmeldung ist dort nur die Anmeldeseite zu sehen
   const offen = ['anmelden.html', 'anmelden.js', 'szene.js', 'stil.css', 'zeichen.svg', 'app.webmanifest', 'symbol-180.png', 'symbol-192.png', 'symbol-512.png'];
   const falsch = { 'x-person': 'anna@example.org', 'x-rolle': 'betreiber', 'x-test-person': 'anna@example.org', 'cf-access-jwt-assertion': 'a.b.c', cookie: `__Host-ohneflug=${'A'.repeat(43)}` };
-  for (const datei of ['', 'zugang', 'ueber', ...fs.readdirSync(path.join(HIER, 'web')).filter((d) => !offen.includes(d) && !['kontakt.html', 'datenschutz.html'].includes(d))]) {
+  for (const datei of ['', 'zugang', 'ueber', 'anleitung', ...fs.readdirSync(path.join(HIER, 'web')).filter((d) => !offen.includes(d) && !['kontakt.html', 'datenschutz.html'].includes(d))]) {
     for (const kopf of [{}, falsch]) { const r = await gast('GET', `/${datei}`, null, kopf); assert.ok(r.status === 302 && r.weg === '/anmelden', `${datei}: ${r.status} ${r.weg}`); }
   }
   for (const datei of [...offen, 'kontakt', 'datenschutz']) assert.equal((await gast('GET', `/${datei.replace('.html', '')}`)).status, 200, datei);

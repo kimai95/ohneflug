@@ -1007,7 +1007,17 @@ navigator.serviceWorker?.addEventListener('message', (e) => { if (typeof e.data?
 const SAFARI = /^((?!chrome|chromium|crios|fxios|edgios|android).)*safari/i.test(navigator.userAgent);
 const alsApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 /** Meldungen gibt es nur für Eingeladene. Bei allen anderen steht da, wo die Reisen liegen. */
+/** Im Fuss steht nur, was noch etwas bringt: Wer die App oder ein Konto schon hat, sieht das an dieser Stelle. */
+function zeigeFuss() {
+  $('fuss-app').hidden = alsApp;
+  if (!['betreiber', 'konto', 'gast'].includes(rolle)) return;
+  const [titel, satz] = rolle === 'betreiber' ? ['Zugang', 'Einladungen, Abfragen und Fährzeiten'] : [rolle === 'konto' ? 'Dein Konto' : 'Dein Zugang', 'Abmelden oder löschen'];
+  $('fuss-konto').href = '/zugang';
+  $('fuss-konto').querySelector('span').replaceChildren(el('b', '', titel), ` ${satz}`);
+}
+zeigeFuss(); // ob es schon als App läuft, ist gleich klar
 function zeigeRolle() {
+  zeigeFuss();
   const WAR_DRIN = 'zugsuche-betreiber';
   try {
     if (['betreiber', 'konto', 'gast'].includes(rolle)) localStorage.setItem(WAR_DRIN, rolle);
@@ -1020,6 +1030,7 @@ function zeigeRolle() {
   if (rolle === 'besuch') wo.push(`Diese Reisen liegen nur in diesem Browser.${SAFARI && !alsApp ? ' Safari löscht sie, wenn du die Seite eine Woche lang nicht benutzt. In der App auf dem Home-Bildschirm bleiben sie.' : ''}`);
   if (['besuch', 'konto'].includes(rolle)) $('meldungen').hidden = true; else zeigeMeldungen();
   const satz = el('p', 'klein ablageort', wo.join(' '));
+  if (rolle === 'besuch' && SAFARI && !alsApp) satz.append(' ', Object.assign(el('a', '', 'So legst du sie an'), { href: '/anleitung#app' }), '.');
   if (satz.textContent) $('merk-reisen').after(satz);
   if (rolle === 'besuch') satz.after(Object.assign(el('a', 'nebenknopf', 'Auf allen Geräten speichern'), { href: '/anmelden?neu' }));
 }

@@ -12,7 +12,7 @@ import { nimmSpeicher } from './src/speicher.mjs';
 
 const PORT = Number(process.env.PORT || 4391);
 const HIER = path.dirname(fileURLToPath(import.meta.url));
-const DATEIEN = { '/': 'index.html', '/ueber': 'ueber.html', '/zugang': 'zugang.html', '/kontakt': 'kontakt.html', '/datenschutz': 'datenschutz.html', ...Object.fromEntries(['app.js', 'ablage.js', 'szene.js', 'karte.js', 'preise.js', 'rueckplan.js', 'teilen.js', 'unterwegs.js', 'wohin.js', 'zugang.js', 'stil.css', 'karte.json', 'zeichen.svg', 'meldungen.js', 'sw.js', 'app.webmanifest', 'symbol-180.png', 'symbol-192.png', 'symbol-512.png'].map((n) => [`/${n}`, n])) };
+const DATEIEN = { '/': 'index.html', '/ueber': 'ueber.html', '/anleitung': 'anleitung.html', '/zugang': 'zugang.html', '/kontakt': 'kontakt.html', '/datenschutz': 'datenschutz.html', ...Object.fromEntries(['app.js', 'anleitung.js', 'ablage.js', 'szene.js', 'karte.js', 'preise.js', 'rueckplan.js', 'teilen.js', 'unterwegs.js', 'wohin.js', 'zugang.js', 'stil.css', 'karte.json', 'zeichen.svg', 'meldungen.js', 'sw.js', 'app.webmanifest', 'symbol-180.png', 'symbol-192.png', 'symbol-512.png'].map((n) => [`/${n}`, n])) };
 const TYP = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webmanifest: 'application/manifest+json', png: 'image/png' };
 
 nimmSpeicher(speicherAufPlatte(process.env.ZUGSUCHE_SPEICHER || path.join(HIER, 'daten/zwischenspeicher')));

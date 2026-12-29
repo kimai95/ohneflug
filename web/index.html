@@ -32,6 +32,7 @@
     <symbol id="i-kalender" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></symbol>
     <symbol id="i-uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.6-4.200 3.600-6.300 7.500-6.300s6.900 2.100 7.500 6.300"/></symbol>
+    <symbol id="i-handy" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/></symbol>
     <symbol id="i-rueck" viewBox="0 0 24 24"><path d="M4 9h14M14 5l4 4-4 4M20 16H6M10 12.500 6 16l4 4"/></symbol>
     <symbol id="i-wunsch" viewBox="0 0 24 24"><path d="M4 7h9.800M18.200 7H20M4 17h1.800M10.200 17H20"/><circle cx="16" cy="7" r="2.200"/><circle cx="8" cy="17" r="2.200"/></symbol>
     <symbol id="i-kompass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></symbol>
@@ -142,9 +143,16 @@
       </section>
     </main>
     <footer class="fuss">
-      <p>Fahrplan: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous und seine Datenquellen</a>, Ortsdaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>. Kontrollier Zeiten und Bedingungen vor dem Kauf im Shop.</p>
-      <p><a href="ueber">Über das Tool: was es kann, was fehlt und woher die Daten kommen</a></p>
-      <p class="wege"><a href="kontakt">Kontakt</a> <a href="datenschutz">Datenschutz</a> <a href="zugang">Zugang</a> <!--QUELLCODE--></p>
+      <svg class="schiff" viewBox="0 -23 96 47" aria-hidden="true"><path class="s-rumpf" d="M4 6H92L82 24H14Z"/><path class="s-deckhaus" d="M14 6V-4H78l7 10ZM24-4v-9H66l5 9Z"/><path class="s-streifen" d="M50-13v-9h10v9Z"/><path class="s-fenster" d="M20-1h4.600v3.600H20zM28-1h4.600v3.600H28zM36-1h4.600v3.600H36zM44-1h4.600v3.600H44zM52-1h4.600v3.600H52zM60-1h4.600v3.600H60zM68-1h4.600v3.600H68z"/></svg>
+      <div class="fussinhalt">
+        <h2>Immer dabei</h2>
+        <div class="dabei">
+          <a id="fuss-app" href="anleitung#app"><svg aria-hidden="true"><use href="#i-handy"/></svg><span><b>Als App benutzen</b> Auf Handy und Computer</span><svg aria-hidden="true"><use href="#i-weiter"/></svg></a>
+          <a id="fuss-konto" href="anleitung#konto"><svg aria-hidden="true"><use href="#i-person"/></svg><span><b>Konto einrichten</b> Deine Reisen auf allen Geräten</span><svg aria-hidden="true"><use href="#i-weiter"/></svg></a>
+        </div>
+        <nav class="wege" aria-label="Mehr zu dieser Seite"><a href="ueber">Über das Tool</a> <a href="kontakt">Kontakt</a> <a href="datenschutz">Datenschutz</a> <a href="zugang">Zugang</a> <!--QUELLCODE--></nav>
+        <p class="herkunft">Fahrplan von <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous und seinen Datenquellen</a>, Ortsdaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>. Kontrollier Zeiten und Bedingungen vor dem Kauf im Shop.</p>
+      </div>
     </footer>
   </div>
   <script type="module" src="app.js"></script>

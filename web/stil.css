@@ -6,6 +6,8 @@
   --meer: #0f6272; --aufbild: #fff8e8; --rund: #fff8e8; --aufrund: #10262b; --banner: #0b5563; --aufbanner: #fff8e8;
   --t1: #c23a0c; --t2: #836000; --t3: #6a42b0; --t4: #1b7049; --t0: #5d6f73;
   --rot: #a3182f; --rotgrund: #fde5df; --gelb: #735100; --gelbgrund: #fbeabb; --gruen: #1b7049;
+  --see: #12707e; --tiefsee: #0b5563; --rumpf: #d6430f; --deckhaus: #12444f;
+  --welle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='12'%3E%3Cpath d='M0 12V6q18-10 36 0t36 0v6z'/%3E%3C/svg%3E");
   /* Karte */
   --k-meer: #2a8a95; --k-land: #f3e4c4; --k-kueste: #d9c294; --k-punkt: #c69a62; --k-saum: #fff; --k-schild: #10262b; --k-rand: #fffaf0;
   --k-w0: #0b5563; --k-w1: #2f9e8f; --k-w2: #f0a02e; --k-w3: #cc3f0c;
@@ -30,6 +32,7 @@
     --meer: #0a0f2c; --aufbild: #fff6e0; --rund: rgb(43 49 100 / .92); --aufrund: #fff6e0; --banner: #161b42; --aufbanner: #f7f0df;
     --t1: #ffb454; --t2: #8fd3c8; --t3: #cbb0ff; --t4: #f29bb0; --t0: #a5abcf;
     --rot: #ffb0ab; --rotgrund: #55254a; --gelb: #ffd27d; --gelbgrund: #463a52; --gruen: #86dcb0;
+    --see: #222b66; --tiefsee: #12183f; --rumpf: #e8637a; --deckhaus: #525c9f;
     --k-meer: #161d4d; --k-land: #2f3874; --k-kueste: #56609f; --k-punkt: #ffd9a0; --k-saum: #0a0f2c; --k-schild: #fff6e0; --k-rand: #0a0f2c;
     --k-w0: #fff3cf; --k-w1: #ffcf7a; --k-w2: #ff9d5c; --k-w3: #e8637a;
     --k-t1: #ffb454; --k-t2: #7fd6c8; --k-t3: #bfa0ff; --k-t4: #f58aa5; --k-t0: #a5abcf;
@@ -212,9 +215,30 @@ main h2 { font-size: var(--h2); line-height: 1.08; }
 .wohin-los span { flex: 1; }
 .wohin-los b { display: block; font-size: 1.0625rem; }
 .wohin-los svg:first-child { width: 34px; height: 34px; stroke-width: 1.6; }
-.fuss { margin-top: 26px; padding: 16px 4px max(36px, env(safe-area-inset-bottom)); border-top: 1px solid var(--linie); font-size: .875rem; color: var(--leise); }
-.fuss p + p { margin-top: 8px; }
-.wege { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+
+/* ---------- Fuss: Oben fährt der Zug, unten das Schiff ---------- */
+.fuss { position: relative; margin: 92px calc(50% - 50vw) 0; padding: 30px 0 max(30px, env(safe-area-inset-bottom)); background: linear-gradient(var(--see), var(--tiefsee)); color: var(--aufbanner); }
+.fuss::before { content: ""; position: absolute; z-index: 1; inset: -11px 0 auto; height: 12px; background: var(--see); -webkit-mask: var(--welle) 50% 0 / 72px 12px repeat-x; mask: var(--welle) 50% 0 / 72px 12px repeat-x; }
+.schiff { position: absolute; bottom: 100%; left: max(22px, 50% - 290px); width: 128px; height: 63px; stroke: none; }
+.schiff .s-rumpf { fill: var(--rumpf); } .schiff .s-deckhaus { fill: var(--deckhaus); } .schiff .s-fenster { fill: var(--s-licht); }
+.fussinhalt { width: min(620px, 100% - 36px); margin-inline: auto; }
+.fuss h2 { margin-bottom: 14px; font-size: var(--h2); line-height: 1.05; }
+.fuss a { text-decoration: none; }
+.fuss :focus-visible { outline-color: var(--aufbild); }
+.dabei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-bottom: 18px; }
+.dabei a { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 12px 14px; border-radius: var(--rad2); background: rgb(255 255 255 / .11); font-size: .9375rem; line-height: 1.35; }
+.dabei span { flex: 1; }
+.dabei b { display: block; font-size: 1.0625rem; }
+.dabei svg:first-child { width: 30px; height: 30px; stroke-width: 1.6; }
+.wege { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; font-weight: 600; }
+.wege a { display: inline-flex; align-items: center; min-height: 44px; }
+.herkunft { margin-top: 10px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .2); font-size: .8125rem; line-height: 1.5; }
+.herkunft a { text-decoration: underline; }
+/* Auch auf einer kurzen Seite reicht das Meer bis unten */
+.blatt:has(> .fuss) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+.blatt > main { flex: 1 0 auto; }
+.am-lesen { display: flex; flex-direction: column; }
+.am-lesen > main { flex: 1 0 auto; }
 
 /* ---------- Meldungen und Knöpfe ---------- */
 .meldung:not(:empty) { margin: 0 4px 14px; line-height: 1.42; color: var(--leise); }
@@ -397,7 +421,7 @@ body.unterwegs .tagesblatt { position: relative; z-index: 2; margin-top: -46px; 
 .planb h4 { margin: 0 0 6px; font-size: 1.0625rem; line-height: 1.3; }
 .planb .punkte + h4 { margin-top: 16px; }
 .rechte { margin-top: 12px; }
-.rechte summary, .anleitung summary { width: fit-content; min-height: 44px; line-height: 44px; font-weight: 600; cursor: pointer; }
+.rechte summary { width: fit-content; min-height: 44px; line-height: 44px; font-weight: 600; cursor: pointer; }
 .variante { padding: 10px 0 12px; border-top: 1px solid var(--linie); }
 .variante .zeiten b { font: var(--zifferndicke) 1.25rem/1.3 var(--ziffern); }
 .variante .nebenknopf { margin-top: 8px; }
@@ -421,12 +445,11 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
 .meldungen > p { margin-top: 6px; line-height: 1.42; }
 .meldungen > .taten + .klein { margin-top: 12px; }
 .meldungen > .klein:empty { display: none; }
-.anleitung ol { margin: 0 0 6px; padding-left: 22px; line-height: 1.42; }
-.anleitung li + li { margin-top: 5px; }
 
 /* ---------- Anmelden und Zugang ---------- */
 .am-tuer .kopf { height: calc(clamp(320px, 56svh, 520px) + env(safe-area-inset-top)); }
 .tuer { max-width: 460px; margin-inline: auto; margin-bottom: max(36px, env(safe-area-inset-bottom)); padding: 24px 22px 22px; }
+.am-tuer .fuss { margin-top: 0; padding-block: 12px max(12px, env(safe-area-inset-bottom)); }
 .tuer h2 { font-size: var(--h2); line-height: 1.05; overflow-wrap: anywhere; }
 .tuer h2 + p { margin-top: 8px; line-height: 1.45; }
 .tuer .los { margin-top: 18px; }
@@ -437,6 +460,35 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
 .tuer .textknopf + .klein { margin-top: 2px; }
 .einladen, #abmelden { margin-top: 18px; }
 .einladung-link { margin-top: 10px; padding: 10px 14px; border-radius: var(--rad3); background: var(--mulde); font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; user-select: all; }
+
+/* ---------- App und Konto ---------- */
+.vorschau { display: grid; grid-template-columns: repeat(4, 60px); justify-content: center; gap: 14px min(6vw, 30px); margin: 14px 0 16px; padding: 22px 14px 14px; border-radius: var(--rad); background: linear-gradient(var(--see), var(--tiefsee)); color: var(--aufbild); }
+.vorschau i { height: 60px; border-radius: 14px; background: rgb(255 255 255 / .13); }
+.vorschau span { width: 76px; margin-inline: -8px; font-size: .75rem; font-weight: 600; line-height: 1.3; text-align: center; }
+.vorschau img { display: block; margin: 0 auto 5px; border-radius: 14px; box-shadow: 0 6px 16px rgb(0 0 0 / .3); }
+.text .los { margin: 16px 0; }
+a.los { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.geraet { margin-top: 10px; border: 1px solid var(--randstrich); border-radius: var(--rad2); background: var(--karte); box-shadow: var(--hauch); }
+.geraet summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 16px; border-radius: var(--rad2); font-size: 1.0625rem; font-weight: 700; list-style: none; cursor: pointer; }
+.geraet summary::-webkit-details-marker { display: none; }
+.geraet[open] summary svg { transform: rotate(180deg); }
+.geraet > :not(summary) { margin: 6px 16px 16px; }
+/* Die Schritte sind Halte an einer Linie, der letzte ist das Ziel */
+.schritte { margin: 16px 0; padding: 0; list-style: none; counter-reset: halt; }
+.schritte li { position: relative; padding: 3px 0 18px 46px; counter-increment: halt; }
+.schritte li::before { content: counter(halt); position: absolute; z-index: 1; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--see); color: var(--aufbild); font: var(--zifferndicke) 1.0625rem/30px var(--ziffern); text-align: center; }
+.schritte li:not(:last-child)::after { content: ""; position: absolute; left: 13.5px; top: 28px; bottom: -2px; width: 3px; background: var(--linie); }
+.schritte li:last-child { padding-bottom: 0; }
+.schritte li:last-child::before { background: var(--knopf); color: var(--aufsignal); }
+.schritte small { display: block; margin-top: 4px; font-size: .875rem; color: var(--leise); }
+.taste { width: 28px; height: 28px; margin: -4px 1px; padding: 5px; border-radius: 8px; background: var(--mulde); color: var(--akzent); vertical-align: middle; }
+.browser { margin: 14px 0 0; }
+.browser dt { font-weight: 700; }
+.browser dd { margin: 0 0 12px; }
+.browser dd:last-child { margin-bottom: 0; }
+.text h3 { margin: 26px 0 6px; font-size: 1.375rem; line-height: 1.1; }
+.wissen { margin: 0; padding-left: 20px; }
+.wissen li + li { margin-top: 8px; }
 
 /* ---------- Über das Tool ---------- */
 .text { padding: max(22px, env(safe-area-inset-top)) 4px 48px; line-height: 1.55; }
@@ -459,7 +511,8 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
   .beispiel:hover, .zielkarte:hover { border-color: var(--akzent); }
   .nebenknopf:hover, .art:hover { border-color: var(--leise); }
   .los:hover, .kaufen:hover, .nebenknopf.jetzt:hover { filter: brightness(1.08); }
-  .zeile:hover .ruf, .textknopf:hover, .fuss a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .zeile:hover .ruf, .textknopf:hover, .wege a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .dabei a:hover { background: rgb(255 255 255 / .18); }
   .chip:not([aria-expanded=true]):hover, .feld select:hover, .feld input:hover { border-color: var(--linie); }
   .chip.leer:hover { color: var(--tinte); }
 }
@@ -468,7 +521,8 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
 
 /* ---------- Breite Fenster ---------- */
 @media (min-width: 1000px) {
-  .am-start .blatt { width: min(1080px, 100% - 80px); }
+  .am-start .blatt, .am-start .fussinhalt { width: min(1080px, 100% - 80px); }
+  .am-start .schiff { left: max(40px, 50vw - 540px); }
   .am-start .kopf { height: clamp(380px, 56vh, 540px); }
   .am-start .titel { left: max(40px, 50vw - 540px); top: 44px; }
   .am-start .titel h1 { font-size: 5.5rem; }
@@ -501,6 +555,7 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
   body:not(.am-start):not(.am-lesen) .blatt { --spalte: clamp(460px, 42vw, 600px); width: var(--spalte); margin-inline: 28px auto; }
   body:not(.am-start) .kopf { margin: 24px 0 0; height: 248px; border-radius: var(--rad) var(--rad) 0 0; }
   body:not(.am-start) .held { border-radius: var(--rad); }
+  body:not(.am-start):not(.am-lesen) .fuss { margin: 92px 0 24px; border-radius: 0 0 var(--rad) var(--rad); }
   .suchzeile { position: sticky; top: 12px; margin-inline: 14px; width: calc(100% - 28px); }
   .kartenblatt.daneben { position: fixed; inset: 24px 24px 24px calc(28px + clamp(460px, 42vw, 600px) + 28px); height: auto; border-radius: var(--rad); box-shadow: var(--schatten); }
 }
@@ -511,6 +566,9 @@ body.unterwegs #suche, body.unterwegs .suchzeile { display: none; }
   .am-start .s-zug { animation: einfahren 2.6s cubic-bezier(.16, .8, .3, 1); }
   .sucht .s-zug { animation: vorbeifahren var(--dauer) linear infinite; }
   .geist { animation: atmen 1.3s ease-in-out infinite alternate; }
+  /* Beim Hinunterscrollen fährt das Schiff los */
+  @supports (animation-timeline: view()) { .schiff { animation: auslaufen linear both; animation-timeline: view(); animation-range: cover; } }
+  @keyframes auslaufen { to { transform: translateX(min(62vw, 560px)); } }
   @keyframes auftauchen { from { opacity: 0; } }
   @keyframes einfahren { from { transform: translateX(-420px); } }
   @keyframes vorbeifahren { from { transform: translateX(var(--von)); } to { transform: translateX(var(--bis)); } }

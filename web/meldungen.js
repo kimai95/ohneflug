@@ -40,8 +40,8 @@ export function baueMeldungen(platz, { el, knopf, fehlertext, geaendert }) {
     const teile = [];
     if (!kann()) {
       teile.push(...(iphone && !alsApp()
-        ? [el('p', '', wann), el('details', 'anleitung', el('summary', '', 'So geht es auf dem iPhone'),
-          el('ol', '', el('li', '', 'Öffne diese Seite in Safari.'), el('li', '', 'Tipp auf «Teilen» und dann auf «Zum Home-Bildschirm».'), el('li', '', 'Öffne «Ohne Flug» über das neue Symbol, melde dich an und schalte die Meldungen hier ein.')))]
+        ? [el('p', '', `${wann} Auf dem iPhone geht das nur in der App. Leg sie an, melde dich darin an und schalte die Meldungen dort ein.`),
+          el('div', 'taten', Object.assign(el('a', 'nebenknopf', 'So legst du die App an'), { href: '/anleitung#app' }))]
         : [el('p', '', 'Dieser Browser kann keine Meldungen empfangen. Auf dem iPhone braucht es iOS 16.4 oder neuer.')]));
     } else if (Notification.permission === 'denied') {
       teile.push(el('p', '', `Meldungen sind für diese Seite gesperrt. Erlaube sie in den Einstellungen ${iphone ? 'des iPhones unter «Mitteilungen», «Ohne Flug»' : 'des Browsers'} und lade die Seite neu.`));

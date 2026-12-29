@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6272" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0f2c" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <title>App und Konto · Ohne Flug</title>
+  <meta name="description" content="So benutzt du «Ohne Flug» als App auf iPhone, Android und Computer, und so richtest du ein Konto ein.">
+  <link rel="icon" href="zeichen.svg" type="image/svg+xml">
+  <!-- Mit diesen Angaben öffnet das Symbol die Suche, auch wenn jemand es von dieser Seite aus anlegt -->
+  <link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" sizes="180x180" href="symbol-180.png">
+  <meta name="apple-mobile-web-app-title" content="Ohne Flug">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body class="am-lesen">
+  <svg class="vorrat" aria-hidden="true">
+    <symbol id="i-teilen" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 8 12 3.500 16.500 8M6 12H5v8.500h14V12h-1"/></symbol>
+    <symbol id="i-seite" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-mehr" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.400"/></symbol>
+    <symbol id="i-punkte" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.400"/></symbol>
+    <symbol id="i-dazu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
+    <symbol id="i-auf" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  </svg>
+  <main class="blatt text">
+    <p><a class="nebenknopf" href="/">Zurück zur Suche</a></p>
+    <h1>App und Konto</h1>
+    <p>Zum Suchen brauchst du beides nicht. Die App öffnest du mit einem Tipp, und mit einem Konto siehst du deine gemerkten Reisen auf allen Geräten.</p>
+
+    <section id="app">
+      <h2>Als App benutzen</h2>
+      <div class="vorschau" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><span><img src="symbol-180.png" alt="" width="60" height="60">Ohne Flug</span><i></i></div>
+      <p id="app-satz">Du legst nur ein Symbol an, wie bei jeder anderen App. Es kostet nichts, braucht keinen App Store und ist immer auf dem neusten Stand.</p>
+      <button type="button" id="installieren" class="los" hidden>Als App installieren</button>
+      <details class="geraet" id="iphone" open>
+        <summary>iPhone und iPad<svg aria-hidden="true"><use href="#i-auf"/></svg></summary>
+        <ol class="schritte">
+          <li>Öffne diese Seite in <b>Safari</b>.</li>
+          <li>Tipp auf <svg class="taste" role="img" aria-label="Teilen-Symbol"><use href="#i-teilen"/></svg> <b>Teilen</b>.<small>Siehst du das nicht, tipp bei der Adresse zuerst auf <svg class="taste" role="img" aria-label="drei Striche"><use href="#i-seite"/></svg> oder <svg class="taste" role="img" aria-label="drei Punkte"><use href="#i-mehr"/></svg>.</small></li>
+          <li>Scroll in der Liste hinunter und tipp auf <svg class="taste" role="img" aria-label="Plus-Symbol"><use href="#i-dazu"/></svg> <b>Zu Home-Bildschirm hinzufügen</b>.</li>
+          <li>Schalte <b>Als Web-App öffnen</b> ein, falls es dasteht, und tipp auf <b>Hinzufügen</b>.</li>
+          <li>Fertig. Öffne «Ohne Flug» ab jetzt über das Symbol.</li>
+        </ol>
+      </details>
+      <details class="geraet" id="android">
+        <summary>Android<svg aria-hidden="true"><use href="#i-auf"/></svg></summary>
+        <ol class="schritte">
+          <li>Öffne diese Seite in <b>Chrome</b>.</li>
+          <li>Tipp neben der Adresse auf <svg class="taste" role="img" aria-label="drei Punkte"><use href="#i-punkte"/></svg>.</li>
+          <li>Tipp auf <b>Installieren und Verknüpfung erstellen</b> und dann auf <b>Installieren</b>.<small>In anderen Browsern heisst es ähnlich, zum Beispiel «Zum Startbildschirm hinzufügen».</small></li>
+          <li>Fertig. Das Symbol liegt bei deinen Apps.</li>
+        </ol>
+      </details>
+      <details class="geraet" id="computer">
+        <summary>Mac und Windows<svg aria-hidden="true"><use href="#i-auf"/></svg></summary>
+        <dl class="browser">
+          <dt>Safari</dt><dd>Klick oben im Menü auf <b>Ablage</b> und dann auf <b>Zum Dock hinzufügen</b>.</dd>
+          <dt>Chrome</dt><dd>Klick rechts in der Adresszeile auf <b>Installieren</b>. Steht es nicht dort, klick auf <svg class="taste" role="img" aria-label="drei Punkte"><use href="#i-punkte"/></svg>, dann auf <b>Streamen, speichern und teilen</b> und <b>Seite als App installieren</b>.</dd>
+          <dt>Edge</dt><dd>Klick oben rechts auf <svg class="taste" role="img" aria-label="drei Punkte"><use href="#i-mehr"/></svg>, dann auf <b>Weitere Tools</b>, <b>Apps</b> und <b>Diese Website als App installieren</b>.</dd>
+          <dt>Firefox</dt><dd>Das geht nicht auf jedem Computer. Ein Lesezeichen tut es auch.</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section id="konto">
+      <h2>Konto einrichten</h2>
+      <p>Du brauchst kein Passwort, keinen Namen und keine E-Mail-Adresse. Dein Gerät ist der Schlüssel. Benutzt du auf dem iPhone die App, richte das Konto gleich dort ein.</p>
+      <ol class="schritte">
+        <li>Tipp hier unten auf <b>Konto einrichten</b> und auf der nächsten Seite nochmals.</li>
+        <li>Dein Gerät fragt, ob es einen <b>Passkey</b> sichern soll. Das ist der Schlüssel zu deinem Konto. Bestätige mit Face ID, Fingerabdruck oder dem Code deines Geräts.</li>
+        <li>Fertig. Reisen, die du in diesem Browser gemerkt hast, liegen jetzt im Konto.</li>
+      </ol>
+      <a class="los" href="/anmelden?neu">Konto einrichten</a>
+
+      <h3>Auf dem zweiten Gerät</h3>
+      <p>Tipp dort auf <a href="/anmelden">Anmelden</a>. Richte kein neues Konto ein, sonst hast du zwei.</p>
+      <dl class="browser">
+        <dt>Handy und Computer beide von Apple</dt><dd>Mit demselben Apple Account ist der Schlüssel schon da. Bestätige einfach. Das Gleiche gilt für Android und Chrome mit demselben Google-Konto.</dd>
+        <dt>Gemischt, zum Beispiel iPhone und Windows</dt><dd>Wähl am Computer <b>Smartphone</b> und scann den Code auf dem Bildschirm mit der Kamera deines Handys.</dd>
+      </dl>
+
+      <h3>Gut zu wissen</h3>
+      <ul class="wissen">
+        <li>Auf dem iPhone sind App und Safari getrennt. Melde dich in der App einmal an, auch wenn du es in Safari schon bist.</li>
+        <li>Lösch den Eintrag «Ohne Flug» nicht aus der Passwortliste deines Geräts. Ohne ihn kommst du nicht mehr in dein Konto, und niemand kann es dir zurückgeben.</li>
+        <li>Willst du das Konto nicht mehr, löschst du es unter <a href="/zugang">Zugang</a> samt allen Reisen.</li>
+        <li>Hast du eine Einladung bekommen, öffne den Link darin. Dann brauchst du kein eigenes Konto.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="fuss">
+    <svg class="schiff" viewBox="0 -23 96 47" aria-hidden="true"><path class="s-rumpf" d="M4 6H92L82 24H14Z"/><path class="s-deckhaus" d="M14 6V-4H78l7 10ZM24-4v-9H66l5 9Z"/><path class="s-streifen" d="M50-13v-9h10v9Z"/><path class="s-fenster" d="M20-1h4.600v3.600H20zM28-1h4.600v3.600H28zM36-1h4.600v3.600H36zM44-1h4.600v3.600H44zM52-1h4.600v3.600H52zM60-1h4.600v3.600H60zM68-1h4.600v3.600H68z"/></svg>
+    <div class="fussinhalt"><nav class="wege" aria-label="Mehr zu dieser Seite"><a href="/">Suche</a> <a href="ueber">Über das Tool</a> <a href="kontakt">Kontakt</a> <a href="datenschutz">Datenschutz</a> <a href="zugang">Zugang</a></nav></div>
+  </footer>
+  <script type="module" src="anleitung.js"></script>
+</body>
+</html>

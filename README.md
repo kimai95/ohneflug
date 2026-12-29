@@ -110,6 +110,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `web/szene.js` | Gezeichnete Bilder als SVG: die Szene mit Zug und Schiff und zehn Städte. `bildFuer(ort)` sagt, ob es zu einem Ort ein Bild gibt |
 | `web/stil.css` | Aussehen. Hell ist es ein Reiseplakat, dunkel ein Nachtzug, je nach Einstellung des Geräts. Alle Farben stehen oben als Variablen, auch die der Karte und der Bilder. Schriften sind die des Geräts (Futura und Didot bei Apple, sonst ein Ersatz) |
 | `web/ueber.html` | Seite «Über das Tool»: was es kann, was fehlt, Quellen |
+| `web/anleitung.*` | Seite «App und Konto»: Schritte je Gerät. Die Bezeichnungen der Menüs stammen aus den Hilfeseiten von [Apple](https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios) und [Google](https://support.google.com/chrome/answer/9658361?hl=de) (Stand 29.12.2026) und ändern sich mit neuen Versionen |
 | `web/kontakt.html`, `web/datenschutz.html`, `src/kontakt.mjs` | Kontakt und Datenschutz. Die Angaben setzt der Dienst beim Ausliefern ein |
 | `web/ablage.js` | Wo die gemerkten Reisen liegen: beim Dienst oder nur im Browser |
 | `web/karte.js`, `web/karte.json` | Karte mit der gewählten Reise in den Ticketfarben. Die Daten baut `werkzeuge/karte-bauen.mjs` aus der Bahnhofsliste und den Küsten von Natural Earth (gemeinfrei) |
@@ -223,7 +224,7 @@ Der Knopf «Reisetag und Plan B» steht bei jeder gemerkten Reise. Am Tag der Re
 
 ## Meldungen aufs Handy
 
-Unter «Gemerkte Reisen» lassen sich Meldungen je Gerät einschalten und mit einer Probemeldung prüfen. Je Reise lassen sie sich abwählen. Auf dem iPhone geht es nur in der App: Seite in Safari öffnen, «Teilen», «Zum Home-Bildschirm», dann über das Symbol öffnen und anmelden.
+Unter «Gemerkte Reisen» lassen sich Meldungen je Gerät einschalten und mit einer Probemeldung prüfen. Je Reise lassen sie sich abwählen. Auf dem iPhone geht es nur in der App. Wie man sie anlegt, steht auf der Seite `/anleitung`.
 
 - **Was gemeldet wird:** Ausfall, Verspätung der nächsten Abfahrt ab 5 Minuten und dann bei je 10 Minuten Änderung, neues Gleis, knapper oder verpasster Anschluss mit Plan B, Entwarnung, nach der Ankunft der Hinweis auf Geld zurück ab 60 Minuten. Dazu der Verkaufsstart um 9 Uhr.
 - **Wann der Wächter schaut:** ab 24 Stunden vor der Abfahrt stündlich, ab 3 Stunden alle 10 Minuten, rund um Abfahrt und Ankunft alle 5 Minuten. Nachts ruht er, ausser es steht in den nächsten 3 Stunden etwas an.
