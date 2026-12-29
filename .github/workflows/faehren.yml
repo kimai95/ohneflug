@@ -1,0 +1,35 @@
+# Fährzeiten: Montags liest ein geplanter Lauf von Claude die Fahrpläne und legt das Ergebnis in einen Zweig claude/fahrplan-….
+# Dieser Ablauf prüft die Lieferung mit dem Programm aus main und übernimmt nur daten/faehren.json. Er braucht keine Schlüssel.
+# Die Seite holt sich die Tabelle danach selbst und prüft sie nochmals (src/faehrtabelle.mjs).
+name: Fährzeiten
+
+on:
+  schedule:
+    - cron: "23 7-20 * * 1" # montags stündlich, bis die Lieferung da ist
+    - cron: "41 9 * * 2" # dienstags: Ist überhaupt etwas gekommen?
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: faehren
+  cancel-in-progress: false
+
+jobs:
+  annehmen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Lieferung prüfen und übernehmen
+        run: |
+          git config user.name "Joel Kilcher"
+          git config user.email "320504004+kimai95@users.noreply.github.com"
+          node werkzeuge/faehren-annehmen.mjs ${{ github.event.schedule == '41 9 * * 2' && '--wache' || '' }}

@@ -2,7 +2,7 @@
 // Aufruf: PORT=4394 WRANGLER=<Pfad zu wrangler> node werkzeuge/oeffentlich-pruefen.mjs
 // Mit «--luecke» prüft es nur, dass ohne vollständige Angaben nichts öffentlich wird, mit «--notbremse» nur die Grenze pro Tag für Besuche.
 import assert from 'node:assert/strict';
-import { basis, beende, gast, haus, mass, raeumeAuf, ruf, starte, suchen } from './dienst-starten.mjs';
+import { basis, beende, fahrplan, gast, haus, mass, raeumeAuf, ruf, starte, suchen } from './dienst-starten.mjs';
 import { staedteZu } from '../src/orte.mjs';
 import { neuerPasskey } from '../test/passkey.mjs';
 
@@ -12,14 +12,14 @@ const [von, nach] = ['Zürich', 'Barcelona'].map((n) => staedteZu(n)[0]);
 const frage = (zeit) => ({ von, nach, datum: '2027-01-20', zeit, reisende: { ohne: 2 } });
 const [luecke, notbremse] = ['--luecke', '--notbremse'].map((w) => process.argv.includes(w));
 
-const dienst = await starte('OEFFENTLICH:ja', ...(luecke ? angaben.slice(1) : angaben), ...(notbremse ? ['BESUCH_TAG:6'] : ['KONTEN_TAG:2']));
+const dienst = await starte('OEFFENTLICH:ja', ...(luecke ? angaben.slice(1) : angaben), ...(notbremse ? ['BESUCH_TAG:6'] : ['KONTEN_TAG:2', `FAEHREN_QUELLE:http://127.0.0.1:${fahrplan.address().port}/faehren.json`]));
 try {
   if (luecke) {
     const { rolle, abfragen } = (await ruf('GET', '/api/zugang')).daten;
     assert.equal(rolle, 'betreiber', 'Ohne Namen darf die Seite nicht öffentlich werden');
     assert.equal(abfragen.grenzeBesuch, null); // ohne Besuche keine Grenze, die man zeigen müsste
   } else if (notbremse) await pruefeNotbremse();
-  else await pruefe();
+  else { await pruefeFaehren(); await pruefe(); }
   console.log(luecke ? 'Ohne vollständige Angaben bleibt der Dienst geschlossen: gut.' : notbremse ? 'Notbremse geprüft: alles gut.' : 'Öffentlicher Dienst geprüft: alles gut.');
 } finally {
   await beende(dienst);
@@ -49,6 +49,13 @@ async function pruefeNotbremse() {
   assert.ok(mass.abfragen > 5);
   const { abfragen } = (await ruf('GET', '/api/zugang', null, anna)).daten;
   assert.deepEqual([abfragen.grenzeBesuch, abfragen.tage.at(-1).besuch, abfragen.tage.at(-1).verbindungen], [6, 5, mass.abfragen]);
+}
+
+/** Der Dienst holt die Fährzeiten, sobald jemand die Seite benutzt. Fremde sehen nur, von wann sie sind. */
+async function pruefeFaehren() {
+  let lage; let n = 0;
+  do { await new Promise((r) => { setTimeout(r, 200); }); lage = (await ruf('GET', '/api/faehren')).daten; n += 1; } while (!lage.geholt && n < 40);
+  assert.deepEqual([lage.stand, lage.fehler, Object.keys(lage)], ['2090-01-02', null, ['stand', 'geholt', 'fehler']]);
 }
 
 /** Jemand richtet selbst ein Konto ein. */

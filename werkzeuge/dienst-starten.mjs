@@ -28,10 +28,13 @@ export const [bern, basel] = [halt('Bern', 46.949, 7.437), halt('Basel SBB', 47.
 export const zug = { mode: 'LONG_DISTANCE', displayName: 'IC 961', agencyName: 'Schweizerische Bundesbahnen SBB', from: { ...bern, scheduledTrack: '4' }, to: basel, startTime: zugAb, scheduledStartTime: zugAb, endTime: zugAn, scheduledEndTime: zugAn, headsign: 'Basel SBB', intermediateStops: [] };
 const spaeter = (iso) => new Date(Date.parse(iso) + 20 * 60e3).toISOString();
 export const post = [];
+// Die Fährtabelle, wie sie nach einem Wochenlauf im Repository steht
+const neueFaehren = JSON.parse(fs.readFileSync(path.join(HIER, 'daten/faehren.json'))); neueFaehren[0].gelesen = '2090-01-02';
 export const fahrplan = http.createServer((req, res) => {
   if (req.url.startsWith('/push/')) { const teile = []; req.on('data', (d) => teile.push(d)).on('end', () => { post.push({ an: req.url, kopf: req.headers, paket: Buffer.concat(teile) }); res.writeHead(201).end(); }); return; }
   if (req.url.includes('/stoptimes')) { res.end(JSON.stringify({ stopTimes: [{ ...zug, tripId: 'x', realTime: true, place: { scheduledDeparture: zugAb } }] })); return; }
   if (req.url.includes('/v5/trip')) { res.end(JSON.stringify({ legs: [{ ...zug, realTime: true, from: { ...zug.from, scheduledDeparture: zugAb, departure: spaeter(zugAb) }, to: { ...basel, scheduledArrival: zugAn, arrival: spaeter(zugAn) } }] })); return; }
+  if (req.url === '/faehren.json') { res.setHeader('etag', '"1"'); if (req.headers['if-none-match'] === '"1"') { res.writeHead(304).end(); return; } res.end(JSON.stringify(neueFaehren)); return; }
   if (req.url === '/kurse') { res.end("<Cube time='2026-12-24'><Cube currency='CHF' rate='0.9'/><Cube currency='GBP' rate='0.8'/></Cube>"); return; }
   if (req.url.includes('/one-to-all')) { Readable.from(halteText()).pipe(res); return; }
   mass.abfragen += 1; offen += 1; mass.hoechstens = Math.max(mass.hoechstens, offen);

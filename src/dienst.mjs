@@ -3,7 +3,9 @@ import { DurableObject } from 'cloudflare:workers';
 import { werIst } from './anmeldung.mjs';
 import { antworte, json, SCHUTZ } from './anwendung.mjs';
 import { alsBesuch, grenzeTag, nimmGrenzen, vergiss } from './bremse.mjs';
-import { richteEin, speicherInDatenbank, merklisteInDatenbank, meldeablageInDatenbank, zaehlerInDatenbank, zugangInDatenbank } from './datenbank.mjs';
+import { faehrablageInDatenbank, richteEin, speicherInDatenbank, merklisteInDatenbank, meldeablageInDatenbank, zaehlerInDatenbank, zugangInDatenbank } from './datenbank.mjs';
+import { GRUNDTABELLE, nimmTabelle } from './faehren.mjs';
+import { nachfuehrung } from './faehrtabelle.mjs';
 import { kontaktAus, mitKontakt } from './kontakt.mjs';
 import { melderMit } from './melder.mjs';
 import { merklisteMit } from './merkliste.mjs';
@@ -19,6 +21,7 @@ export class Zugsuche extends DurableObject {
     nimmSpeicher(speicherInDatenbank(ctx.storage.sql));
     nimmZaehler(zaehlerInDatenbank(ctx.storage.sql));
     nimmGrenzen({ tag: env.BESUCH_TAG, stunde: env.BESUCH_STUNDE });
+    this.faehren = nachfuehrung({ grund: GRUNDTABELLE, quelle: env.FAEHREN_QUELLE, ablage: faehrablageInDatenbank(ctx.storage.sql), nimm: nimmTabelle });
     this.liste = (person, wie) => merklisteMit(merklisteInDatenbank(ctx.storage.sql, person), wie);
     this.zugang = zugangMit(zugangInDatenbank(ctx.storage.sql), { kontenProTag: istOeffentlich(env) ? Number(env.KONTEN_TAG) || 0 : 0 });
     this.zugang.raeumeAuf(); // der Dienst schläft nach jeder Pause ein und kommt darum oft hier vorbei
@@ -48,6 +51,9 @@ export class Zugsuche extends DurableObject {
     vergiss();
     const [person, rolle, name] = ['x-person', 'x-rolle', 'x-name'].map((k) => decodeURIComponent(request.headers.get(k) ?? '') || null);
     const { pathname } = new URL(request.url);
+    const pflege = this.faehren.pflege(); // beim Eintippen der Orte, damit die Suche danach schon die neuen Zeiten hat
+    if (pflege) this.ctx.waitUntil(pflege);
+    if (pathname === '/api/faehren') return json(this.faehren.lage());
     if (pathname.startsWith('/anmelden/') || pathname.startsWith('/api/zugang')) {
       const offen = istOeffentlich(this.env); // dann gibt es nur noch eine Adresse für alle
       return antworteZugang(request, { zugang: this.zugang, rolle, person, name, gasthaus: offen ? this.env.HAUPTHAUS : this.env.GASTHAUS, netz: netz(request), abfragen: () => ({ ...abfragen(), grenzeBesuch: offen ? grenzeTag() : null }) });

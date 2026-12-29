@@ -2,7 +2,7 @@
 // Jede Angabe hat eine Quelle oder ist als «nicht belegt» gekennzeichnet.
 // Stand der Recherche: 26.12.2026.
 
-import { LINIEN, linieMit, checkinMin } from './faehren.mjs';
+import { GRUNDTABELLE, linieMit, checkinMin } from './faehren.mjs';
 
 export const STAND = '2026-12-26';
 
@@ -101,7 +101,7 @@ const kombiFuer = (id) => KOMBI.filter(([r]) => r.test(id)).map(([, s]) => s);
 
 // Je Reederei ein Shop. Führt eine Linie auf eine eigene Buchungsseite, gilt diese.
 const shopId = (reederei) => `faehre:${reederei}`;
-for (const l of LINIEN) SHOPS[shopId(l.reederei)] ??= { name: l.reederei, url: l.buchung };
+for (const l of GRUNDTABELLE) SHOPS[shopId(l.reederei)] ??= { name: l.reederei, url: l.buchung };
 
 export const TRAINLINE = { name: 'Trainline', url: 'https://www.thetrainline.com/de' };
 const TL_LAENDER = new Set(['CH', 'DE', 'AT', 'FR', 'IT', 'ES']);

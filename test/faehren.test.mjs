@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LINIEN, HAFENORTE, abfahrtenAm, naechste, ketten, sucheMitFaehre, linieMit, checkinMin, transferMin } from '../src/faehren.mjs';
+import './faehren-muster.mjs';
 import { gebietVon } from '../src/land.mjs';
 import { ortszeit } from '../src/zeit.mjs';
 import { analysieren, aufteilen } from '../src/empfehlung.mjs';
@@ -33,18 +34,6 @@ test('Gebiete: was ohne Fähre erreichbar ist', () => {
   assert.equal(g('GB', 54.6, -5.93), 'IE');
   assert.equal(g('SE', 57.64, 18.3), 'GOTLAND');
   assert.equal(g('FI', 60.17, 24.94), 'FI');
-});
-
-test('Fährtabelle: jede Linie ist vollständig, belegt und plausibel', () => {
-  assert.ok(LINIEN.length >= 40, `${LINIEN.length} Linien`);
-  assert.equal(new Set(LINIEN.map((l) => l.id)).size, LINIEN.length);
-  for (const l of LINIEN) {
-    assert.ok(l.quellen.length, `${l.id} ohne Quelle`);
-    assert.ok(SHOPS[`faehre:${l.reederei}`]?.url.startsWith('https://'), `${l.id} ohne Shop`);
-    assert.notEqual(l.fusspassagiere, false, `${l.id} nimmt keine Fusspassagiere`);
-    for (const h of [l.von, l.nach]) assert.ok(gebietVon(h), l.id);
-    assert.ok(!/ß/.test(JSON.stringify(l)), `${l.id}: ss statt ß`);
-  }
 });
 
 test('Fahrplan: Wochentag, Gültigkeit und nächste Abfahrt', () => {

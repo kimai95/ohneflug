@@ -7,7 +7,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "assets": { "directory": "web", "binding": "ASSETS", "run_worker_first": true },
-  "vars": { "HAUPTHAUS": "https://ohneflug.app", "GASTHAUS": "https://mit.ohneflug.app", "OEFFENTLICH": "nein", "BESUCH_TAG": "600", "BESUCH_STUNDE": "100", "KONTEN_TAG": "50" },
+  "vars": { "HAUPTHAUS": "https://ohneflug.app", "GASTHAUS": "https://mit.ohneflug.app", "OEFFENTLICH": "nein", "BESUCH_TAG": "600", "BESUCH_STUNDE": "100", "KONTEN_TAG": "50", "FAEHREN_QUELLE": "https://raw.githubusercontent.com/kimai95/ohneflug/main/daten/faehren.json" },
   "ratelimits": [
     { "name": "ANMELDEGRENZE", "namespace_id": "4391", "simple": { "limit": 30, "period": 60 } },
     { "name": "BESUCHSGRENZE", "namespace_id": "4392", "simple": { "limit": 300, "period": 60 } },

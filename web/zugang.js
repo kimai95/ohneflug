@@ -73,6 +73,15 @@ function zeigeAbfragen({ tage, hoechster, richtwert, grenzeBesuch }) {
   $('abfragen').hidden = false;
 }
 
+/** Ob der Wochenlauf für die Fähren noch arbeitet. Er liest jeden Montag einen Teil der Linien neu. */
+async function zeigeFaehren() {
+  const { stand: tag, fehler } = await ruf('GET', '/api/faehren');
+  const am = tagText(`${tag}T12:00`); const alt = Date.now() - Date.parse(`${tag}T12:00`) > 9 * 86400e3;
+  $('faehrstand').className = `stand ${alt || fehler ? 'vielleicht' : 'offen'}`;
+  $('faehrstand').textContent = fehler ? `Beim letzten Abholen gab es einen Fehler. Es gelten die Zeiten vom ${am}.` : alt ? `Zuletzt nachgeführt am ${am}. Der Wochenlauf steht vielleicht still.` : `Zuletzt nachgeführt am ${am}.`;
+  $('faehren').hidden = false;
+}
+
 $('einladen').addEventListener('submit', (e) => {
   e.preventDefault();
   mach(async () => {
@@ -110,6 +119,7 @@ mach(async () => {
     $('einladen').hidden = false;
     zeigePersonen(r.personen);
     zeigeAbfragen(r.abfragen);
+    zeigeFaehren().catch(() => {}); // fehlt am eigenen Rechner
     if (r.konten) {
       $('kontenstand').textContent = r.konten.alle ? `${r.konten.alle === 1 ? 'Ein Konto' : `${zahl(r.konten.alle)} Konten`}, davon ${zahl(r.konten.neu)} aus den letzten sieben Tagen. Wem sie gehören, weiss das Tool nicht.` : 'Noch hat niemand ein Konto eingerichtet.';
       $('konten').hidden = false;

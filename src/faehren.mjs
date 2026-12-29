@@ -6,7 +6,9 @@ import { distanzKm, gebietVon, LANDNAMEN } from './land.mjs';
 import { ortszeitNachUtc, ortszeit, datumPlus, tageZwischen } from './zeit.mjs';
 
 const MIN = 60000;
-export const LINIEN = FAEHREN.filter((l) => l.fusspassagiere !== false);
+/** Die Tabelle, mit der das Programm ausgeliefert ist. Im Betrieb kann nimmTabelle eine neuere einsetzen. */
+export const GRUNDTABELLE = FAEHREN;
+export let LINIEN = [];
 const ANSCHLUESSE = ANSCHLUSSLISTE;
 export const linieMit = (id) => LINIEN.find((l) => l.id === id);
 
@@ -26,8 +28,15 @@ const INSELNAMEN = {
   Valletta: ['Malta'], Lerwick: ['Shetland'], Kirkwall: ['Orkney'], 'Tanger Ville': ['Marokko'], Tanger: ['Marokko'], Tunis: ['Tunesien'], Kopenhagen: ['Copenhagen'], Klaipeda: ['Klaipėda'],
 };
 /** Häfen ohne Bahnhof oder jenseits des Meers, damit sie als Start und Ziel wählbar sind. */
-export const HAFENORTE = [...new Map(LINIEN.filter(fahrplan).flatMap((l) => [l.von, l.nach]).filter((h) => !h.bahnhof || gebiet(h) !== 'KONTINENT')
+export let HAFENORTE = [];
+const hafenorte = () => [...new Map(LINIEN.filter(fahrplan).flatMap((l) => [l.von, l.nach]).filter((h) => !h.bahnhof || gebiet(h) !== 'KONTINENT')
   .map((h) => [ohneKlammer(h.ort), { art: 'stadt', name: ohneKlammer(h.ort), zusatz: `Fährhafen, ${LANDNAMEN[h.land] ?? h.land}`, namen: [ohneKlammer(h.ort), h.ort, ...(INSELNAMEN[ohneKlammer(h.ort)] ?? [])], b: { l: h.land, y: halt(h).lat, x: halt(h).lon, tz: h.tz } }])).values()];
+
+export function nimmTabelle(tabelle) {
+  LINIEN = tabelle.filter((l) => l.fusspassagiere !== false);
+  HAFENORTE = hafenorte();
+}
+nimmTabelle(GRUNDTABELLE);
 
 // ---------- Fahrplan ----------
 

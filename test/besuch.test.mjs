@@ -54,7 +54,7 @@ test('Besuch: Reisen vom Gerät bekommen den Stand von heute, Unlesbares fällt 
 });
 
 test('Besuch: Kalendereintrag und Reisetag mit der Reise aus der Anfrage', async () => {
-  const spaet = reise(0);
+  const spaet = JSON.parse(JSON.stringify(reise(0)).replaceAll('2027-', '2099-')); // immer weit voraus, egal wann der Test läuft
   const alsKalender = (eintrag) => ruf('POST', '/api/geraet/kalender', { eintrag });
   const zu = structuredClone(spaet);
   for (const k of zu.verbindung.kaeufe) k.verkauf = { stufe: 'zu', text: '', ab: '2099-01-01', termine: { fruehestens: '2099-01-01' } };

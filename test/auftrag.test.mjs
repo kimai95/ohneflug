@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { starte, auftragMit, warteAuf, verwirf } from '../src/auftrag.mjs';
 import { suche } from '../src/suche.mjs';
 import { sucheMitFaehre } from '../src/faehren.mjs';
+import './faehren-muster.mjs';
 import { staedteZu } from '../src/orte.mjs';
 
 const stadt = (n) => staedteZu(n)[0];

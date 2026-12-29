@@ -26,8 +26,8 @@ const [von, nach] = ['Zürich', 'Stockholm'].map((n) => staedteZu(n)[0]);
 const HEUTE = '2026-12-26';
 const reisende = { ohne: 2, halbtax: 0, ga: 0 };
 /** Reise weit voraus: Der Verkauf ist beim Merken noch zu. */
-const angaben = async (datum = '2027-09-08') => {
-  const r = await suche({ von, nach, datum, reisende }, { jetzt: new Date(`${HEUTE}T10:00:00Z`), hole: async () => musterAm(datum), teil: async () => [] });
+const angaben = async (datum = '2027-09-08', heute = HEUTE) => {
+  const r = await suche({ von, nach, datum, reisende }, { jetzt: new Date(`${heute}T10:00:00Z`), hole: async () => musterAm(datum), teil: async () => [] });
   return { verbindung: { ...r.verbindungen[0], geschaetzt: r.geschaetzt }, frage: { von, nach, datum, zeit: '07:00', reisende, rueckfahrt: { richtung: 'hin', datum: '2027-09-20' } } };
 };
 
@@ -119,7 +119,10 @@ test('Server: merken, Kalender laden, entfernen, fremde Seiten abweisen', async 
     q.on('error', schlecht); q.end(koerper);
   });
   const jsonKopf = { 'content-type': 'application/json' };
-  const koerper = JSON.stringify(await angaben('2027-11-24'));
+  // Der Server rechnet mit dem echten Datum. Darum ein Mittwoch in rund elf Monaten, da ist der Verkauf immer zu
+  const heute = new Date().toISOString().slice(0, 10);
+  const inWochen = Math.ceil((Date.parse(heute) - Date.parse('2027-01-20')) / (7 * 86400e3)) + 47;
+  const koerper = JSON.stringify(await angaben(new Date(Date.parse('2027-01-20') + inWochen * 7 * 86400e3).toISOString().slice(0, 10), heute));
   assert.equal((await ruf('POST', '/api/gemerkt', { ...jsonKopf, 'sec-fetch-site': 'cross-site', koerper })).status, 403);
   assert.equal((await ruf('GET', '/api/gemerkt', { host: 'boese.example' })).status, 403);
   assert.equal((await ruf('POST', '/api/gemerkt', { 'content-type': 'text/plain', koerper })).status, 415);

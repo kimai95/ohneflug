@@ -96,6 +96,7 @@ Vor dem Veröffentlichen prüfen, dann hochladen. `wrangler` muss nicht hier ins
 | `src/uebernachtung.mjs` | Städte für eine Nacht unterwegs wählen und zwei Tagesreisen verbinden |
 | `src/reisende.mjs` | Personenzahl, Halbtax und GA: welches Ticket es braucht und wo das Abo hilft |
 | `src/faehren.mjs` | Fährlinien wählen und mit Zug, Hafenweg und Check-in verketten |
+| `src/faehrtabelle.mjs` | Neue Fährzeiten im Betrieb holen, prüfen und einsetzen |
 | `src/shoplinks.mjs` | Links in die Shops mit Strecke und Datum |
 | `src/preise.mjs`, `daten/preise-frankreich.json` | Preisspannen der SNCF und Wechselkurse der Europäischen Zentralbank |
 | `web/preise.js`, `web/teilen.js` | Eingetragene Preise lesen, umrechnen und zusammenzählen, Reise als Text zum Verschicken |
@@ -291,7 +292,15 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 - Einzelne Tage ohne Schiff stehen im Feld `ausfall` (bisher Stockholm–Turku von Silja im Januar 2027 und Kiel–Oslo von Color Line vom 10.01. bis 05.02.2027, dort fährt nur jeden zweiten Tag ein Schiff).
 - Ein Schiff, das den grössten Teil des Wegs abdeckt, etwa Kiel–Oslo, fällt bei der Vorauswahl nie weg.
 - Kein Fahrplan gefunden: Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
-- Die Tabelle veraltet. Darum liest man jede Woche die 40 dringendsten Linien neu, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
+- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 40 dringendsten Linien neu, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
+
+So kommen die neuen Zeiten auf die Seite, ohne dass jemand etwas hochlädt:
+
+1. Der Lauf legt eine einzige Datei in einen Zweig `claude/fahrplan-…`: `daten/faehren-aenderungen.json`.
+2. GitHub prüft sie mit dem Programm aus `main` (`.github/workflows/faehren.yml`, `werkzeuge/faehren-annehmen.mjs`), lässt alle Tests laufen und übernimmt nur `daten/faehren.json`. Stimmt etwas nicht, bleibt der alte Stand, der Zweig heisst danach `gestoppt/<Datum>`, und GitHub schickt eine Mail. Kommt neun Tage lang nichts, ebenso.
+3. Der Dienst holt die Tabelle höchstens alle sechs Stunden (`FAEHREN_QUELLE`, `src/faehrtabelle.mjs`), sobald jemand die Seite benutzt, und prüft sie nochmals. Er übernimmt nur Fahrzeiten, Hinweise und Quellen auf bekannten Websites. Linien, Häfen, Reedereien und Buchungsadressen kommen immer aus dem hochgeladenen Programm. `GET /api/faehren` zeigt den Stand.
+
+Falsche Zeiten nimmt man mit `git revert` in `main` zurück oder korrigiert sie mit einer Lieferung. Ältere Zeiten als die im hochgeladenen Programm nimmt der Dienst nicht an.
 
 ## Grenzen
 

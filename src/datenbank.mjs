@@ -32,6 +32,12 @@ export const speicherInDatenbank = (sql) => ({
   },
 });
 
+/** Die zuletzt geholte Fährtabelle, siehe faehrtabelle.mjs. */
+export const faehrablageInDatenbank = (sql) => ({
+  lies: () => { const [z] = sql.exec("SELECT wert FROM eigenes WHERE name = 'faehren'").toArray(); return z ? JSON.parse(z.wert) : null; },
+  schreibe: (z) => { sql.exec("INSERT OR REPLACE INTO eigenes (name, wert) VALUES ('faehren', ?)", JSON.stringify(z)); },
+});
+
 /** Zahlen je Tag, siehe zaehler.mjs. */
 export const zaehlerInDatenbank = (sql) => ({
   zaehle(tag, w, behalteAb) {

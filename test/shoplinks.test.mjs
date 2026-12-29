@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shoplink, faehrlink, tagespreise } from '../src/shoplinks.mjs';
 import { LINIEN } from '../src/faehren.mjs';
+import './faehren-muster.mjs';
 
 const O = {
   bern: ['Bern', 46.9488, 7.4391], zuerich: ['Zürich HB', 47.3781, 8.5375], basel: ['Basel SBB', 47.5474, 7.5896], amsterdam: ['Amsterdam Centraal', 52.3789, 4.9003],
