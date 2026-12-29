@@ -32,6 +32,8 @@ const tagKurz = (d) => { const [j, m, t] = d.split('-').map(Number); return `${T
 const inTagen = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const amStueck = (text) => text.replaceAll(' ', '\u00a0'); // «4 Std. 28 Min.» bricht nie um
 const mehr = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+const tageBis = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const tagePlus = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 
 const STILL = ['127.0.0.1', 'localhost'].includes(location.hostname) ? 'Läuft das Programm noch?' : 'Lade die Seite neu.';
 
@@ -119,7 +121,7 @@ function ortsfeld(id) {
 }
 const von = ortsfeld('von');
 const nach = ortsfeld('nach');
-const halt = ortsfeld('halt');
+const via = ortsfeld('via');
 
 // ---------- Preise ----------
 
@@ -245,7 +247,7 @@ function strich(v) {
     stueck.style.flexGrow = z.dauerMin;
     s.append(stueck);
     const u = v.umstiege[i];
-    if (u) s.append(el('span', `punkt ${u.stufe}`, u.stufe === 'hotel' && symbol('bett')));
+    if (u) s.append(el('span', `punkt ${u.stufe}`, (u.stufe === 'hotel' || u.stufe === 'halt') && symbol(u.stufe === 'hotel' ? 'bett' : 'via')));
   });
   return s;
 }
@@ -300,8 +302,8 @@ function ticket(v, k, reisende) {
 
 function reise(v) {
   const ol = el('ol', 'reise');
-  const reisetag = (nr, datum) => v.uebernachtung && ol.append(el('li', 'reisetag', `Tag ${nr}, ${datumText(datum)}`));
-  reisetag(1, v.ab.datum);
+  const reisetag = (datum) => v.uebernachtung && ol.append(el('li', 'reisetag', `Tag ${tageBis(v.ab.datum, datum) + 1}, ${datumText(datum)}`));
+  reisetag(v.ab.datum);
   const zub = (wo) => v.zubringer.filter((z) => z.wo === wo).forEach((z) => ol.append(el('li', 'umstieg', el('b', '', `${z.zug}, ${z.dauerMin} Min.`), z.hafen ? ` ${z.text || `Von ${z.von} nach ${z.nach}.`}` : ` von ${z.von} ${z.fuss ? 'bis' : 'nach'} ${z.nach}.${z.fuss ? '' : z.sbb ? ' Die SBB verkauft meist ein Ticket für die ganze Strecke.' : ' Ticket vor Ort kaufen.'}`)));
   const selbst = (wo) => v.offen?.wo === wo && ol.append(el('li', 'umstieg knapp', el('b', '', `Den Weg ${v.offen.strecke} planst du selbst. `), v.offen.text, ' ', v.offen.quelle && link(v.offen.quelle.titel, v.offen.quelle.url)));
   selbst('Start');
@@ -319,9 +321,12 @@ function reise(v) {
     const mitWeg = v.offen?.vorZug === i + 1; // zwischen zwei Häfen
     if (mitWeg) selbst('Mitte');
     if (u?.stufe === 'hotel') {
-      ol.append(el('li', 'umstieg hotel', el('b', '', `Übernachtung in ${v.uebernachtung.stadt}. `), u.text));
-      reisetag(2, v.zuege[i + 1].ab.datum);
+      const { stadt, naechte } = v.uebernachtung;
+      ol.append(el('li', 'umstieg hotel', el('b', '', naechte ? `Unterbruch in ${stadt}, ${mehr(naechte, 'Nacht', 'Nächte')}. ` : `Übernachtung in ${stadt}. `), u.text));
+      reisetag(v.zuege[i + 1].ab.datum);
       zub('Nacht');
+    } else if (u?.stufe === 'halt') {
+      ol.append(el('li', 'umstieg hotel', el('b', '', `Unterbruch in ${v.unterbruch.stadt}, ${amStueck(zeitText(u.minuten))}${u.minuten % 60 ? '' : '.'} `), u.text));
     } else if (u) {
       const h = Math.floor(u.minuten / 60);
       const li = el('li', `umstieg ${u.stufe}`, el('b', '', `${amStueck((h >= 48 ? [`${Math.floor(h / 24)} Tage`, h % 24 && `${h % 24} Std.`] : [h && `${h} Std.`, (u.minuten % 60 || !h) && `${u.minuten % 60} Min.`]).filter(Boolean).join(' '))} ${mitWeg ? 'bis zum nächsten Schiff, dieser Weg eingerechnet' : u.stufe === 'nacht' ? 'Aufenthalt' : 'zum Umsteigen'}. `), u.text);
@@ -354,16 +359,24 @@ function schaetzhinweis(r, was) {
     ? [el('b', '', `Für den ${tag} gibt es noch keinen Zugfahrplan. `), `Du siehst als Richtwert die ${was} vom gleichen Wochentag, dem ${vom}. An deinem Tag können andere Züge fahren.${wieder}`]
     : [el('b', '', 'Fahrplan geschätzt. '), `Für den ${tag} sind noch nicht alle Züge bekannt. Du siehst die ${was} vom gleichen Wochentag, dem ${vom}. Zeiten und Zugnummern können abweichen.${wieder}`]));
 }
+/** Ein Hotel oder ein gewünschter Unterbruch ist kein Umstieg. */
+const umstiegszahl = (v) => v.umstiege.filter((u) => u.stufe !== 'hotel' && u.stufe !== 'halt').length;
+const zeitText = (min) => [Math.floor(min / 60) && `${Math.floor(min / 60)} Std.`, (min % 60 || min < 60) && `${min % 60} Min.`].filter(Boolean).join(' ');
+/** Wo die Reise unterbrochen ist und wie lange die beiden Teile dauern. */
+function haltText(v) {
+  const h = v.uebernachtung ?? v.unterbruch;
+  return h ? `${v.unterbruch ? 'Unterbruch' : h.naechte > 1 ? `${h.naechte} Nächte` : 'Nacht'} in ${h.stadt}, unterwegs ${h.tage.map(amStueck).join(' und ')}` : null;
+}
 /** Zeiten, Orte und dazwischen Dauer, Linie und Umstiege. */
 function fahrplanzeile(v, frage) {
   const [erster, letzter] = [v.zuege[0], v.zuege.at(-1)];
   // Beginnt oder endet die Reise mit einem Weg ohne Zug, gilt die Zeit am gesuchten Ort
   const ortVon = v.ab.zeit === erster.ab.zeit ? erster.ab.ort : frage.von.name;
   const ortNach = v.an.zeit === letzter.an.zeit ? letzter.an.ort : frage.nach.name;
-  const umstiege = v.umstiege.filter((u) => u.stufe !== 'hotel').length;
+  const umstiege = umstiegszahl(v);
   return el('span', 'fahrplan',
     el('span', 'ab', el('b', '', v.ab.zeit), el('span', '', ortVon), v.ab.datum !== frage.datum && el('span', '', tagKurz(v.ab.datum))),
-    el('span', 'mitte', el('span', '', v.uebernachtung ? 'zwei Tage' : v.dauer), strich(v), el('span', '', umstiege ? mehr(umstiege, 'Umstieg', 'Umstiege') : v.uebernachtung ? 'ohne Umstieg' : 'direkt')),
+    el('span', 'mitte', el('span', '', v.uebernachtung ? (v.uebernachtung.naechte ? `${tageBis(v.ab.datum, v.an.datum) + 1} Tage` : 'zwei Tage') : v.dauer), strich(v), el('span', '', umstiege ? mehr(umstiege, 'Umstieg', 'Umstiege') : v.uebernachtung ? 'ohne Umstieg' : 'direkt')),
     el('span', 'an', el('b', '', v.an.zeit), el('span', '', ortNach), v.an.datum !== v.ab.datum && el('span', '', tagKurz(v.an.datum))));
 }
 /** Was unten auf dem Billett steht: wie viele Tickets und wo. */
@@ -374,8 +387,8 @@ function ticketzeile(v) {
 }
 const eckdaten = (v) => {
   const nacht = v.uebernachtung;
-  const umstiege = v.umstiege.filter((u) => u.stufe !== 'hotel').length;
-  return [nacht ? `Nacht in ${nacht.stadt}, unterwegs ${nacht.tage.join(' und ')}` : v.dauer, umstiege ? mehr(umstiege, 'Umstieg', 'Umstiege') : nacht ? 'ohne Umstieg' : 'direkt', v.ticketzahl ? mehr(v.ticketzahl, 'Ticket', 'Tickets') : 'kein Ticket nötig', ...(v.zuege.some((z) => z.nacht) ? ['mit Nachtzug'] : [])].map((x) => (nacht ? x : amStueck(x))).join(', ');
+  const umstiege = umstiegszahl(v);
+  return [haltText(v) ?? v.dauer, umstiege ? mehr(umstiege, 'Umstieg', 'Umstiege') : nacht ? 'ohne Umstieg' : 'direkt', v.ticketzahl ? mehr(v.ticketzahl, 'Ticket', 'Tickets') : 'kein Ticket nötig', ...(v.zuege.some((z) => z.nacht) ? ['mit Nachtzug'] : [])].map((x) => (haltText(v) ? x : amStueck(x))).join(', ');
 };
 /** Zuerst die Strecke, dann der Kauf mit dem Rat dazu. */
 const fahrtUndKauf = (v, reisende) => [el('h3', '', 'So fährst du'), el('div', 'kartenplatz'), reise(v), el('h3', 'kauf', 'So kaufst du'), el('p', 'plan', v.plan), el('div', 'tickets', ...v.kaeufe.map((k) => ticket(v, k, reisende)), kasse(v, reisende))];
@@ -392,10 +405,10 @@ function reisekarte(v, nr, frage) {
   const wert = richtwert(v); if (wert) etiketten.append(el('span', 'etikett tag', wert));
   if (v.offen) etiketten.append(el('span', 'etikett warn', `ohne ${v.offen.strecke.replace(/^von /, '').replace(' nach ', '–')}`));
   const inhalt = el('div', 'inhalt', el('div', 'plankopf', el('div', 'merken', merkknopf(v, frage), teilknopf(v, frage, inTagen(0))), zuTickets(v)), ...fahrtUndKauf(v, frage.reisende));
-  if (nacht && !$('halt').value) inhalt.append(knopf(`Mehr Verbindungen mit Nacht in ${nacht.stadt}`, () => { halt.setze(nacht.ort); suchen(); }));
+  if (nacht && !nacht.naechte) inhalt.append(knopf(`Mehr Verbindungen mit Nacht in ${nacht.stadt}`, () => { mitNacht(false); setzeVia({ ort: nacht.ort, naechte: 1 }); suchen(); }));
   inhalt.id = `inhalt-${kartennummer += 1}`;
   const ruf = el('span', 'ruf');
-  const zeile = el('button', 'zeile', etiketten, fahrplanzeile(v, frage), nacht && el('span', 'zuege', `Nacht in ${nacht.stadt}, unterwegs ${nacht.tage.join(' und ')}`), zugliste(v),
+  const zeile = el('button', 'zeile', etiketten, fahrplanzeile(v, frage), haltText(v) && el('span', 'zuege', haltText(v)), zugliste(v),
     el('span', 'abschnitt', el('span', 'was', ticketzeile(v), summenzeile(v, frage.reisende)), ruf));
   zeile.type = 'button'; zeile.setAttribute('aria-controls', inhalt.id);
   const k = el('article', 'karte-reise', zeile, inhalt);
@@ -517,7 +530,7 @@ function merkeintrag(g) {
     } catch (e) { merkMelde(merkFehler(e)); }
   });
   return el('article', 'gemerkt',
-    el('h3', '', `${g.frage.von.name} – ${g.frage.nach.name}, ${datumText(v.ab.datum)}`),
+    el('h3', '', `${g.frage.von.name} – ${g.frage.nach.name}${g.frage.via ? ` über ${g.frage.via.ort.name}` : ''}, ${datumText(v.ab.datum)}`),
     el('p', 'eckdaten', [`${v.ab.zeit} – ${v.an.zeit}${v.an.datum > v.ab.datum ? ` am ${datumText(v.an.datum)}` : ''}`, eckdaten(v), ...(personen > 1 ? [`${personen} Personen`] : [])].join(', ')),
     summenzeile(v, g.frage.reisende),
     el('p', `stand ${g.stand.stufe}`, g.stand.text),
@@ -558,7 +571,8 @@ function sucheWieder(f, { rueckzeit = null, wieder = false } = {}) {
   if (rueckzeit) $('rueckzeit').value = rueckzeit;
   for (const n of FILTER) { $(`f-${n}`).value = f.filter?.[n] ?? ''; if ($(`f-${n}`).selectedIndex < 0) $(`f-${n}`).selectedIndex = 0; }
   zeigeFilter();
-  mitNacht(Boolean(f.zwischenhalt)); halt.setze(f.zwischenhalt?.name ? f.zwischenhalt : null);
+  mitNacht(f.zwischenhalt === 'auto');
+  setzeVia(f.via ?? (f.zwischenhalt?.name ? { ort: f.zwischenhalt, naechte: 1 } : null)); // frühere Reisen mit einer festen Übernachtung
   suchen({ wieder });
 }
 
@@ -582,7 +596,7 @@ function zeigeFilter() {
 }
 /** Was in den zugeklappten Teilen des Formulars eingestellt ist. */
 const personenText = (r) => [r.ohne && (r.halbtax || r.ga ? `${r.ohne} ohne Abo` : mehr(r.ohne, 'Person', 'Personen')), r.halbtax && `${r.halbtax} mit Halbtax`, r.ga && `${r.ga} mit GA`].filter(Boolean).join(', ');
-const wunschText = () => [$('nacht').checked && `Nacht ${$('halt').value.trim() ? `in ${$('halt').value.trim()}` : 'unterwegs'}`, $('bus').checked && 'mit Fernbus', $('faehre').checked && 'mit Fähre', filterText(filterWerte())].filter(Boolean).join(', ');
+const wunschText = () => [viaText(), $('nacht').checked && 'Nacht unterwegs', $('bus').checked && 'mit Fernbus', $('faehre').checked && 'mit Fähre', filterText(filterWerte())].filter(Boolean).join(', ');
 function zeigeStand() {
   const r = reisende(); const anzahl = r.ohne + r.halbtax + r.ga; const abo = r.halbtax || r.ga;
   const setze = (id, text, laut) => { $(`s-${id}`).textContent = text; $(`s-${id}`).closest('.chip').setAttribute('aria-label', laut ?? text); };
@@ -593,8 +607,32 @@ function zeigeStand() {
   $('rueck-weg').hidden = !$('rueck').value;
   const wunsch = wunschText();
   document.querySelector('[data-fach=rueck]').classList.toggle('leer', !$('rueck').value);
-  document.querySelector('[data-fach=wuensche]').classList.toggle('leer', !wunsch);
+  document.querySelector('[data-fach=wuensche]').classList.toggle('leer', !wunsch || wunsch === viaText());
+  $('via-ab-feld').hidden = !haltWerte().naechte; $('via-zurueck-feld').hidden = !$('rueck').value;
   $('s-wuensche').textContent = [abo && personenText(r), $('rueck').value && `Rückfahrt ab ${$('rueckzeit').value}`, wunsch].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase());
+}
+// Via-Ort: über ihn führt die Reise, auf Wunsch mit Unterbruch
+const viaOffen = () => !$('via-feld').hidden;
+const haltWerte = () => { const [art, n] = [$('via-dauer').value[0], Number($('via-dauer').value.slice(1))]; return { stunden: art === 's' ? n : 0, naechte: art === 'n' ? n : 0, ab: $('via-ab').value || '08:00' }; };
+const haltWort = ({ stunden, naechte }) => (naechte ? mehr(naechte, 'Nacht', 'Nächte') : stunden ? `${mehr(stunden, 'Stunde', 'Stunden')} Unterbruch` : '');
+const viaText = () => (viaOffen() && $('via').value.trim() ? [`über ${$('via').value.trim()}`, haltWort(haltWerte())].filter(Boolean).join(', ') : null);
+function zeigeVia(an) {
+  $('via-feld').hidden = !an; $('via-halt').hidden = !an;
+  document.querySelector('.orte').classList.toggle('mit-via', an);
+  $('via-knopf').classList.toggle('leer', !an); $('via-knopf').setAttribute('aria-expanded', String(an));
+  $('nacht').disabled = an; if (an) $('nacht').checked = false; // beides zusammen geht nicht
+  if (!an) { via.setze(null); $('via-dauer').value = ''; $('via-zurueck').checked = false; }
+  zeigeStand();
+}
+/** v: { ort, stunden, naechte, ab, zurueck } oder null */
+function setzeVia(v) {
+  zeigeVia(Boolean(v));
+  if (!v) return;
+  via.setze(v.ort);
+  const wert = v.naechte ? `n${v.naechte}` : v.stunden ? `s${v.stunden}` : '';
+  $('via-dauer').value = wert; if ($('via-dauer').selectedIndex < 0) $('via-dauer').value = '';
+  $('via-ab').value = v.ab ?? '08:00'; $('via-zurueck').checked = Boolean(v.zurueck);
+  zeigeStand();
 }
 /** Unter den Knöpfen ist höchstens ein Fach offen. */
 function oeffneFach(name) {
@@ -758,7 +796,7 @@ const melde = (text, fehler = false) => { $('meldung').textContent = text; $('me
 let suchnummer = 0;
 const warteBild = () => $('ergebnis').replaceChildren(...[1, 2, 3].map(() => { const g = el('div', 'geist'); g.setAttribute('aria-hidden', 'true'); return g; }));
 const reisende = () => ({ ohne: Number($('r-ohne').value), halbtax: Number($('r-halbtax').value), ga: Number($('r-ga').value) });
-const mitNacht = (an) => { $('nacht').checked = an; $('halt-feld').hidden = !an; zeigeStand(); };
+const mitNacht = (an) => { if (an && viaOffen()) zeigeVia(false); $('nacht').checked = an; zeigeStand(); };
 
 const warte = (ms) => new Promise((r) => { setTimeout(r, ms); });
 /** Wartet, bis die Seite wieder vorne ist: Bei gesperrtem Handy oder in einer anderen App scheitert jede Anfrage. */
@@ -807,9 +845,16 @@ async function suchen({ offenLassen = false, ausflugsziel = false, wieder = fals
   clearTimeout(filterUhr);
   const nr = ++suchnummer;
   const nachtAn = $('nacht').checked;
-  const [a, b, c] = await Promise.all([von.fertig(), nach.fertig(), nachtAn ? halt.fertig() : null]);
-  const fehlt = !a ? ['von', 'Startort'] : !b ? ['nach', 'Zielort'] : nachtAn && !c && $('halt').value.trim() ? ['halt', 'Ort für die Übernachtung'] : null;
-  if (fehlt) { formular(true); suchtBild(false); if (fehlt[0] === 'halt') oeffneFach('wuensche'); $('ergebnis').replaceChildren(); melde(''); $('formfehler').textContent = $(fehlt[0]).value.trim() ? `Diesen Ort kenne ich nicht: ${$(fehlt[0]).value.trim()}. Wähl ihn aus der Vorschlagsliste.` : `Es fehlt der ${fehlt[1]}.`; $(fehlt[0]).focus(); return; }
+  if (viaOffen() && !$('via').value.trim()) zeigeVia(false); // leer gelassen heisst ohne
+  const [a, b, c] = await Promise.all([von.fertig(), nach.fertig(), viaOffen() ? via.fertig() : null]);
+  const fehlt = !a ? ['von', 'Startort'] : !b ? ['nach', 'Zielort'] : viaOffen() && !c ? ['via', 'Via-Ort'] : null;
+  if (fehlt) { formular(true); suchtBild(false); $('ergebnis').replaceChildren(); melde(''); $('formfehler').textContent = $(fehlt[0]).value.trim() ? `Diesen Ort kenne ich nicht: ${$(fehlt[0]).value.trim()}. Wähl ihn aus der Vorschlagsliste.` : `Es fehlt der ${fehlt[1]}.`; $(fehlt[0]).focus(); return; }
+  const unterbruch = c ? { ort: c, ...haltWerte(), zurueck: $('via-zurueck').checked } : null;
+  const fruehestens = unterbruch?.naechte && $('richtung').value === 'ab' ? tagePlus($('datum').value, unterbruch.naechte) : null;
+  if (fruehestens && $('rueck').value && $('rueck').value < fruehestens) {
+    formular(true); suchtBild(false); oeffneFach('rueck');
+    $('formfehler').textContent = `Mit ${mehr(unterbruch.naechte, 'Nacht', 'Nächten')} in ${c.name} kommst du frühestens am ${datumText(fruehestens)} an. Wähl für die Rückfahrt einen späteren Tag.`; $('rueck').focus(); return;
+  }
   $('formfehler').textContent = '';
   const knopfLos = document.querySelector('.los');
   knopfLos.disabled = true;
@@ -819,14 +864,14 @@ async function suchen({ offenLassen = false, ausflugsziel = false, wieder = fals
   merklisteOffen(false);
   reisetagWeg();
   $('wohin').hidden = true; leinwand.style.cursor = '';
-  suchtBild(true); kopf(`${a.name} nach`, b.name); karteIn(null);
+  suchtBild(true); kopf(`${a.name} ${c ? `über ${c.name} ` : ''}nach`, b.name); karteIn(null);
   if (!offenLassen) $('zurueck').hidden = !ausflugsziel;
   if (ausflugsziel) $('zurueck').replaceChildren(symbol('zurueck'), `Alle Ziele ab ${ausflug.von.name}`);
   warteBild();
   const rueck = $('rueck').value;
   const frage = {
     von: a, nach: b, datum: $('datum').value, zeit: $('zeit').value, ankunft: $('richtung').value === 'an', bus: $('bus').checked, faehre: $('faehre').checked, filter: filterWerte(),
-    reisende: reisende(), zwischenhalt: nachtAn ? c ?? 'auto' : null, rueckfahrt: rueck ? { richtung: 'hin', datum: rueck } : null,
+    reisende: reisende(), zwischenhalt: nachtAn ? 'auto' : null, via: unterbruch, rueckfahrt: rueck ? { richtung: 'hin', datum: rueck } : null,
   };
   zeigeStand();
   schreibeSuchzeile(frage);
@@ -836,7 +881,7 @@ async function suchen({ offenLassen = false, ausflugsziel = false, wieder = fals
     window.scrollTo({ top: 0 });
   }
   const wege = [frage];
-  if (rueck) wege.push({ ...frage, von: b, nach: a, datum: rueck, zeit: $('rueckzeit').value, ankunft: false, rueckfahrt: { richtung: 'zurueck', datum: rueck } });
+  if (rueck) wege.push({ ...frage, via: unterbruch?.zurueck ? unterbruch : null, von: b, nach: a, datum: rueck, zeit: $('rueckzeit').value, ankunft: false, rueckfahrt: { richtung: 'zurueck', datum: rueck } });
   try { localStorage.setItem('zugsuche', JSON.stringify({ von: a, nach: b, reisende: frage.reisende })); } catch { /* ohne Speicher geht es auch */ }
   const gefunden = [];
   const gilt = () => nr === suchnummer;
@@ -844,8 +889,8 @@ async function suchen({ offenLassen = false, ausflugsziel = false, wieder = fals
   try {
     for (const [i, w] of wege.entries()) {
       karte.zeigeWunsch(w.von, w.nach, true);
-      const was = `Ich suche ${i ? 'die Rückfahrt ' : ''}${w.von.name} – ${w.nach.name} …`;
-      melde(was);
+      const was = w.via ? (i ? 'Ich suche die Rückfahrt.' : '') : `Ich suche ${i ? 'die Rückfahrt ' : ''}${w.von.name} – ${w.nach.name} …`; // mit Via nennt der Dienst die Teilstrecke
+      melde(was || `Ich suche ${w.von.name} – ${w.via.ort.name} …`);
       const seit = Date.now();
       const r = await auftrag('/api/suche', w, gilt, (stand) => melde([was, stand, Date.now() - seit > 9000 && 'Du kannst das Handy weglegen, die Suche läuft weiter.'].filter(Boolean).join(' ')));
       if (!gilt()) return;
@@ -905,12 +950,21 @@ function warumNichts(r, richtung) {
 function zeige(r, erg, sage, richtung, frage) {
   const { geschaetzt } = r;
   for (const v of r.verbindungen) { v.geschaetzt = geschaetzt; v.schaetzung = r.schaetzung ?? null; }
-  const ganzerTag = r.filter.nacht === 'nur' || r.zwischenhalt;
+  const ganzerTag = r.filter.nacht === 'nur' || r.zwischenhalt || r.via?.naechte;
   const nurNacht = r.filter.nacht === 'nur';
   const blaettern = (frueher, spaeter) => el('div', 'blaettern', knopf(frueher, () => verschiebe(ganzerTag ? -24 : -5, richtung)), knopf(spaeter, () => verschiebe(ganzerTag ? 24 : 5, richtung)));
   const andererTag = () => blaettern(ganzerTag ? 'Einen Tag früher' : 'Früher suchen', ganzerTag ? 'Einen Tag später' : 'Später suchen');
+  if (!r.verbindungen.length && r.via) {
+    const l = r.luecke?.art === 'pause' ? r.luecke : null;
+    sage(r.via.fehlt === 'passt' ? `Über ${r.via.name} finde ich am ${datumText(r.datum)} nichts, das ${r.gefiltert ? `zu deinen Filtern passt: ${filterText(r.filter)}` : 'zeitlich zusammenpasst'}.`
+      : `Von ${r.via.strecke[0]} nach ${r.via.strecke[1]} finde ich an diesen Tagen nichts.${l ? ` Das nächste Schiff nach meinem Fahrplan: ${l.reederei} ${l.von}–${l.nach} am ${datumText(l.ab)}.` : ''}`);
+    const wege = andererTag();
+    wege.prepend(knopf(`Ohne ${r.via.name} suchen`, () => { zeigeVia(false); suchen(); }));
+    erg.append(wege);
+    return;
+  }
   if (!r.verbindungen.length && r.zwischenhalt) {
-    sage(r.zwischenhalt.auto ? `Für den ${datumText(r.datum)} finde ich keine Reise von ${r.von} nach ${r.nach} mit einer Nacht unterwegs. Gib selbst einen Ort für die Übernachtung ein oder such ohne.`
+    sage(r.zwischenhalt.auto ? `Für den ${datumText(r.datum)} finde ich keine Reise von ${r.von} nach ${r.nach} mit einer Nacht unterwegs. Gib unter «Via» selbst einen Ort ein oder such ohne.`
       : `Mit einer Nacht in ${r.zwischenhalt.stadt} finde ich am ${datumText(r.datum)} nichts, das in zwei Tagen geht. Versuch einen anderen Ort oder lass das Feld leer.`);
     const wege = andererTag();
     wege.prepend(knopf('Ohne Übernachtung suchen', () => { mitNacht(false); suchen(); }));
@@ -938,7 +992,8 @@ function zeige(r, erg, sage, richtung, frage) {
     return;
   }
   const n = r.verbindungen.length;
-  sage(`${mehr(n, r.zwischenhalt ? 'Reise' : 'Verbindung', r.zwischenhalt ? 'Reisen' : 'Verbindungen')}${r.zwischenhalt ? ' mit einer Nacht unterwegs' : ''}${r.gefiltert ? `, gefiltert: ${filterText(r.filter)}` : ''}.${$('rueck').value ? '' : ' Gleiche Farbe heisst gleiches Ticket.'}`);
+  const mitHalt = r.zwischenhalt || haltWort(r.via ?? {});
+  sage(`${mehr(n, mitHalt ? 'Reise' : 'Verbindung', mitHalt ? 'Reisen' : 'Verbindungen')}${r.zwischenhalt ? ' mit einer Nacht unterwegs' : r.via ? ` über ${r.via.name}${haltWort(r.via) ? `, ${haltWort(r.via)}` : ''}` : ''}${r.gefiltert ? `, gefiltert: ${filterText(r.filter)}` : ''}.${$('rueck').value ? '' : ' Gleiche Farbe heisst gleiches Ticket.'}`);
   if (r.ohneHotel) erg.append(el('p', 'schaetzung', el('b', '', 'Mit einer Nacht im Hotel geht es nicht. '), `Von ${r.von} nach ${r.nach} finde ich nichts, das in zwei Tagen mit Fahrten nur am Tag geht. Du siehst darum die Verbindungen ohne Hotel, meist mit Nachtfahrten.`));
   const lage = r.nurFaehre ? ['Ohne Fähre geht es nicht. ', 'Die Fährzeiten stammen aus einer eigenen Tabelle. Kontrollier sie im Shop der Reederei, bevor du etwas kaufst.']
     : r.meer ? ['Eine durchgehende Bahnlinie gibt es hier nicht. ', 'Du siehst Verbindungen mit Fähre und, wo es sie gibt, mit Fernbus. Die Fährzeiten stammen aus einer eigenen Tabelle. Kontrollier sie im Shop der Reederei, bevor du etwas kaufst.']
@@ -954,7 +1009,7 @@ function zeige(r, erg, sage, richtung, frage) {
   }
   const beste = r.verbindungen[0];
   const lang = !beste.zuege.some((z) => z.nacht) && (beste.dauerMin > 13 * 60 || beste.zuege.some((z) => z.bus && z.dauerMin > 240)) || beste.umstiege.some((u) => u.stufe === 'nacht');
-  if (lang && !r.ohneHotel && !r.zwischenhalt && !r.meer && !nurNacht) erg.append(vorschlag());
+  if (lang && !r.ohneHotel && !r.zwischenhalt && !r.via && !r.meer && !nurNacht) erg.append(vorschlag());
   erg.append(...r.verbindungen.map((v, i) => reisekarte(v, i, frage)));
   frischePreise();
   erg.append(ganzerTag ? andererTag() : blaettern('Frühere Verbindungen', 'Spätere Verbindungen'));
@@ -1002,12 +1057,15 @@ function zurStartseite() {
 }
 $('heim').addEventListener('click', zurStartseite);
 
-$('nacht').addEventListener('change', () => { mitNacht($('nacht').checked); if ($('nacht').checked) $('halt').focus(); });
-for (const id of ['datum', 'zeit', 'richtung', 'rueck', 'rueckzeit', 'r-ohne', 'r-halbtax', 'r-ga', 'bus', 'faehre', 'halt']) $(id).addEventListener('change', zeigeStand);
+$('nacht').addEventListener('change', () => mitNacht($('nacht').checked));
+$('via-knopf').addEventListener('click', () => { zeigeVia(!viaOffen()); if (viaOffen()) $('via').focus(); });
+$('via-weg').addEventListener('click', () => { zeigeVia(false); $('via-knopf').focus(); });
+for (const id of ['via', 'via-dauer', 'via-ab', 'via-zurueck']) $(id).addEventListener('change', zeigeStand);
+for (const id of ['datum', 'zeit', 'richtung', 'rueck', 'rueckzeit', 'r-ohne', 'r-halbtax', 'r-ga', 'bus', 'faehre']) $(id).addEventListener('change', zeigeStand);
 for (const b of document.querySelectorAll('[data-fach]')) b.addEventListener('click', () => oeffneFach(b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.fach));
 $('rueck-weg').addEventListener('click', () => { $('rueck').value = ''; oeffneFach(null); zeigeStand(); });
 $('suchzeile').addEventListener('click', () => { formular(true); $('von').focus({ preventScroll: true }); });
-mitNacht($('nacht').checked); // der Browser stellt nach dem Neuladen manchmal alte Werte wieder her
+zeigeVia(false); mitNacht($('nacht').checked); // der Browser stellt nach dem Neuladen manchmal alte Werte wieder her
 for (const f of FILTER) $(`f-${f}`).addEventListener('change', filterGeaendert);
 $('filter-weg').addEventListener('click', ohneFilter);
 zeigeFilter(); // der Browser stellt nach dem Neuladen manchmal alte Werte wieder her

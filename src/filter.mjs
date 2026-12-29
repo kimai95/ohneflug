@@ -45,11 +45,13 @@ export function faehrtDurchDieNacht({ ab, an, von, nach, dauerMin, modus }) {
 }
 
 /** Passt eine bewertete Verbindung zu den Filtern? */
+const AUFENTHALT = new Set(['halt', 'hotel']);
 export function passt(f, v) {
+  const umstiege = v.umstiege.filter((u) => !AUFENTHALT.has(u.stufe)); // ein gewünschter Unterbruch ist kein Umstieg
   const nacht = v.zuege.some((z) => z.nacht);
   return (f.nacht === 'egal' || (f.nacht === 'nur') === nacht)
     && (f.zuege === 'alle' || !v.zuege.some((z) => z.fern))
-    && (f.umstiege === null || v.umstiege.length <= f.umstiege)
-    && v.umstiege.every((u) => u.minuten >= f.umsteigezeit)
+    && (f.umstiege === null || umstiege.length <= f.umstiege)
+    && umstiege.every((u) => u.minuten >= f.umsteigezeit)
     && (f.tickets === null || (v.ticketzahl ?? v.kaeufe.length) <= f.tickets);
 }

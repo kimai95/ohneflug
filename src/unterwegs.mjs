@@ -96,6 +96,7 @@ async function zugstand(z, jetzt, dienst) {
 
 /** So viele Minuten braucht es wirklich. Die Reserve für getrennte Tickets zählt am Reisetag nicht mehr. */
 export function noetig(u) {
+  if (!u.bedarf) return { gut: 30, weg: 10 }; // nach einem Hotel oder einem Unterbruch am Via-Ort
   if (u.hafen) return { gut: u.bedarf.min, weg: u.bedarf.min };
   if (u.nachOrt || u.bedarf.min >= 60) {
     const reserve = u.getrennt && u.zugbindung && !u.quellen?.length && u.bedarf.min < 60 ? 22 : 0;
@@ -116,7 +117,7 @@ function anschluss(u, x, y, sx, sy) {
   if (sx.zustand === 'aus') return { ...basis, stufe: 'weg', text: `${x.zug} fällt aus, darum klappt dieser Anschluss nicht.` };
   if (zeit < n.weg) return { ...basis, stufe: 'weg', text: `Du kommst voraussichtlich um ${an} an, aber ${y.zug} fährt schon um ${ab}.` };
   if (zeit < n.gut) return { ...basis, stufe: 'knapp', text: `Nur ${zeit} Minuten. Geh direkt ${gleis ? `zu ${gleis}` : 'zum Anschluss'} und frag schon im Zug, ob der Anschluss wartet.` };
-  const pause = u.stufe === 'nacht' || u.stufe === 'hotel' || zeit >= 300;
+  const pause = ['nacht', 'hotel', 'halt'].includes(u.stufe) || zeit >= 300;
   return { ...basis, stufe: 'gut', text: pause ? `Du hast ${dauerText(zeit)} bis zum Anschluss.` : `Du hast ${zeit} Minuten${u.nachOrt ? ` für den Wechsel nach ${u.nachOrt}` : ''}${gleis ? `. ${y.zug} fährt ab ${gleis}` : ''}.` };
 }
 

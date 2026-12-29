@@ -34,6 +34,7 @@
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.6-4.200 3.600-6.300 7.500-6.300s6.900 2.100 7.500 6.300"/></symbol>
     <symbol id="i-handy" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/></symbol>
     <symbol id="i-rueck" viewBox="0 0 24 24"><path d="M4 9h14M14 5l4 4-4 4M20 16H6M10 12.500 6 16l4 4"/></symbol>
+    <symbol id="i-via" viewBox="0 0 24 24"><path d="M4 18c0-7 5-2 8-6s3-6 8-6"/><circle cx="12" cy="12" r="2.6"/></symbol>
     <symbol id="i-wunsch" viewBox="0 0 24 24"><path d="M4 7h9.800M18.200 7H20M4 17h1.800M10.200 17H20"/><circle cx="16" cy="7" r="2.200"/><circle cx="8" cy="17" r="2.200"/></symbol>
     <symbol id="i-kompass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></symbol>
     <symbol id="i-auf" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
@@ -59,6 +60,11 @@
           <input id="von" type="text" enterkeyhint="next" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="von-liste" placeholder="Wo startest du?">
           <ul id="von-liste" role="listbox" aria-label="Vorschläge für den Startort" hidden></ul>
         </div>
+        <div id="via-feld" class="feld ortfeld" hidden>
+          <label for="via">Via</label>
+          <input id="via" type="text" enterkeyhint="next" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="via-liste" placeholder="Über welchen Ort?">
+          <ul id="via-liste" role="listbox" aria-label="Vorschläge für den Via-Ort" hidden></ul>
+        </div>
         <div class="feld ortfeld">
           <label for="nach">Nach</label>
           <input id="nach" type="text" enterkeyhint="done" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="nach-liste" placeholder="Wohin geht es?">
@@ -66,11 +72,20 @@
         </div>
         <button type="button" id="tauschen" class="tausch" aria-label="Start und Ziel tauschen" title="Start und Ziel tauschen"><svg aria-hidden="true"><use href="#i-tausch"/></svg></button>
       </div>
+      <div id="via-halt" class="via-halt" hidden>
+        <div class="felder zwei">
+          <div class="feld"><label for="via-dauer">Unterbruch</label><select id="via-dauer"><option value="">keiner, nur umsteigen</option><option value="s1">1 Stunde</option><option value="s2">2 Stunden</option><option value="s3">3 Stunden</option><option value="s4">4 Stunden</option><option value="s6">6 Stunden</option><option value="s8">8 Stunden</option><option value="n1">1 Nacht</option><option value="n2">2 Nächte</option><option value="n3">3 Nächte</option><option value="n4">4 Nächte</option><option value="n5">5 Nächte</option><option value="n6">6 Nächte</option><option value="n7">7 Nächte</option><option value="n10">10 Nächte</option><option value="n14">14 Nächte</option></select></div>
+          <div id="via-ab-feld" class="feld" hidden><label for="via-ab">Weiter ab</label><input id="via-ab" type="time" value="08:00"></div>
+        </div>
+        <label id="via-zurueck-feld" class="haken" hidden><input id="via-zurueck" type="checkbox"> Auch auf der Rückfahrt</label>
+        <button type="button" id="via-weg" class="textknopf">Via entfernen</button>
+      </div>
       <p id="formfehler" class="formfehler" role="alert"></p>
       <div class="wahl">
         <div class="chip datum"><svg aria-hidden="true"><use href="#i-kalender"/></svg><label class="nur-vorlesen" for="datum">Datum</label><span id="s-datum" aria-hidden="true"></span><input id="datum" type="date" required></div>
         <button type="button" class="chip zeit" data-fach="zeit" aria-controls="w-zeit" aria-expanded="false"><svg aria-hidden="true"><use href="#i-uhr"/></svg><span id="s-zeit"></span></button>
         <button type="button" class="chip" data-fach="reisende" aria-controls="w-reisende" aria-expanded="false"><svg aria-hidden="true"><use href="#i-person"/></svg><span id="s-reisende"></span></button>
+        <button type="button" id="via-knopf" class="chip leer" aria-controls="via-feld" aria-expanded="false"><svg aria-hidden="true"><use href="#i-via"/></svg><span>Via</span></button>
         <button type="button" class="chip leer" data-fach="rueck" aria-controls="w-rueck" aria-expanded="false"><svg aria-hidden="true"><use href="#i-rueck"/></svg><span id="s-rueck">Rückfahrt</span></button>
         <button type="button" class="chip leer" data-fach="wuensche" aria-controls="w-wuensche" aria-expanded="false"><svg aria-hidden="true"><use href="#i-wunsch"/></svg><span>Wünsche</span></button>
       </div>
@@ -96,12 +111,7 @@
       </div>
       <div id="w-wuensche" class="fach" hidden>
         <div class="haken-reihe">
-          <label class="haken"><input id="nacht" type="checkbox" aria-controls="halt-feld"> Übernachtung unterwegs einplanen</label>
-          <div id="halt-feld" class="feld ortfeld halt-feld" hidden>
-            <label for="halt">Übernachten in (freiwillig)</label>
-            <input id="halt" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="halt-liste" placeholder="Leer lassen für Vorschläge">
-            <ul id="halt-liste" role="listbox" aria-label="Vorschläge für die Übernachtung" hidden></ul>
-          </div>
+          <label class="haken"><input id="nacht" type="checkbox"> Stadt für eine Übernachtung vorschlagen</label>
           <label class="haken"><input id="bus" type="checkbox"> Fernbusse mitsuchen, wo die Bahn fehlt</label>
           <label class="haken"><input id="faehre" type="checkbox"> Fähren zeigen, auch wenn es ohne geht</label>
         </div>

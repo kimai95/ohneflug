@@ -162,7 +162,7 @@ select { appearance: none; background-image: var(--pfeil); background-repeat: no
 .formfehler:not(:empty) { margin-top: 10px; padding: 10px 14px; border-radius: var(--rad3); background: var(--rotgrund); color: var(--rot); font-weight: 600; line-height: 1.35; }
 .wahl { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 10px; }
 .wahl::after { content: ""; order: 1; flex: 0 0 100%; }
-[data-fach=rueck], [data-fach=wuensche] { order: 2; }
+#via-knopf, [data-fach=rueck], [data-fach=wuensche] { order: 2; }
 .chip { position: relative; flex: 1 1 auto; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; border: 1.5px solid transparent; border-radius: var(--rad3); background: var(--mulde); font-size: .96875rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .chip svg { width: 19px; height: 19px; color: var(--akzent); }
 .chip span { overflow: hidden; text-overflow: ellipsis; }
@@ -181,13 +181,15 @@ select { appearance: none; background-image: var(--pfeil); background-repeat: no
 .haken-reihe { display: grid; gap: 2px; padding-bottom: 12px; }
 .haken { display: flex; gap: 12px; align-items: center; min-height: 42px; line-height: 1.3; cursor: pointer; }
 .haken input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--signal); }
-.halt-feld { margin: 0 0 8px 34px; }
+.mit-via .wegzeichen::after { content: ""; position: absolute; left: 3px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 3px var(--mulde); }
+.via-halt { margin-top: 10px; padding: 12px 14px 14px; border-radius: var(--rad2); background: var(--mulde); }
+.via-halt .feld input, .via-halt .feld select { background-color: var(--karte); }
+.via-halt .felder:not(:has(> :nth-child(2):not([hidden]))) { grid-template-columns: 1fr; }
 .textknopf { min-height: 44px; margin: 6px 0 -8px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wunschtext:not(:empty) { margin: 10px 2px 0; color: var(--leise); font-size: .9375rem; line-height: 1.4; }
 .los { font: var(--losschrift); width: 100%; min-height: 58px; margin-top: 12px; padding: 6px 12px; border: 0; border-radius: var(--rad3); background: var(--knopf); color: var(--aufsignal); font-size: min(var(--los), 6.6vw); line-height: 1.1; cursor: pointer; }
 .los:disabled { opacity: .75; cursor: wait; }
 [role=listbox] { position: absolute; z-index: 5; top: calc(100% + 4px); left: -30px; right: 12px; margin: 0; padding: 6px; list-style: none; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--rad2); box-shadow: var(--schatten); max-height: 340px; overflow: auto; }
-.halt-feld [role=listbox] { left: 0; right: 0; }
 [role=option] { padding: 9px 12px; border-radius: 10px; line-height: 1.35; cursor: pointer; }
 [role=option] b { display: block; }
 [role=option] span { font-size: .875rem; color: var(--leise); }
@@ -315,8 +317,8 @@ main h2 { font-size: var(--h2); line-height: 1.08; }
 .eng .punkt { display: none; }
 .punkt { flex: none; width: 10px; height: 10px; margin-inline: 1px; border: 2.500px solid var(--leise); border-radius: 50%; }
 .punkt.kritisch, .punkt.nacht { width: 12px; height: 12px; border-color: var(--rot); background: var(--rot); }
-.punkt.hotel { width: 24px; height: 24px; display: grid; place-items: center; border-width: 1.5px; border-style: dashed; }
-.punkt.hotel svg { width: 15px; height: 15px; }
+.punkt.hotel, .punkt.halt { width: 24px; height: 24px; display: grid; place-items: center; border-width: 1.5px; border-style: dashed; }
+.punkt.hotel svg, .punkt.halt svg { width: 15px; height: 15px; }
 .zuege { display: block; margin-top: 11px; color: var(--leise); font-size: .90625rem; line-height: 1.45; }
 .zuege + .zuege { margin-top: 3px; }
 .zuege span { white-space: nowrap; }
@@ -542,10 +544,14 @@ a.los { display: flex; align-items: center; justify-content: center; text-decora
   .am-start .orte .ortfeld + .ortfeld [role=listbox] { left: 30px; }
   .am-start .tausch { left: calc(50% + 10px); right: auto; margin-left: -23px; }
   .am-start .wahl::after { display: none; }
-  .am-start .wahl { display: grid; grid-template-columns: 1.35fr 1fr .6fr 1.2fr 1fr; }
+  .am-start .wahl { display: grid; grid-template-columns: 1.35fr 1fr .6fr .7fr 1.2fr 1fr; }
   .am-start .fach:not(#w-wuensche) { max-width: 620px; }
   .am-start #w-wuensche .haken-reihe { grid-template-columns: repeat(3, auto); justify-content: start; gap: 2px 32px; }
-  .am-start #w-wuensche .halt-feld { order: 1; grid-column: 1 / -1; width: 360px; margin-left: 0; }
+  .am-start .orte.mit-via { grid-template-columns: 1fr 1fr 1fr; }
+  .am-start .orte.mit-via .ortfeld + .ortfeld { padding-left: 24px; }
+  .am-start .orte.mit-via .ortfeld + .ortfeld + .ortfeld { padding-right: 66px; }
+  .am-start .mit-via .tausch { left: auto; right: 12px; margin-left: 0; }
+  .am-start .via-halt { max-width: 620px; }
   .am-start #w-wuensche .felder { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .am-start .merkliste { max-width: 760px; }
   .am-start main { padding-top: 34px; }

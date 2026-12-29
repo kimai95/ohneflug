@@ -196,17 +196,28 @@ Nachtzug (nur mit, ohne), höchstens 0 bis 3 Umstiege, Umsteigezeit ab 20 bis 60
 - Der Fahrplandienst kennzeichnet nicht jeden Nachtzug. Als Nachtzug gilt darum auch ein Zug, der spätestens um 1 Uhr losfährt, frühestens um 4 Uhr ankommt und mindestens 5 Stunden braucht, ausser Hochgeschwindigkeitszüge. Dort steht «fährt über Nacht», weil offen ist, ob es Betten gibt.
 - In den deutschen Daten heisst der Nightjet nach seiner Linie, etwa «43N». Das Tool macht daraus die Zugnummer, etwa NJ 402.
 
+## Via und Unterbruch
+
+Der Knopf «Via» öffnet ein Feld zwischen «Von» und «Nach» (`src/via.mjs`, Angabe `via: { ort, stunden, naechte, ab }` bei `POST /api/suche`).
+
+- Das Tool sucht die beiden Teile einzeln und setzt sie zusammen, auch mit Fähre. Das braucht etwa doppelt so viele Abfragen wie eine gewöhnliche Suche.
+- Ohne Unterbruch ist es ein Umstieg. Hält ein Zug am Via-Ort, bleibt man sitzen. Beim Ticket steht, dass man im Shop «über …» eingeben soll.
+- Mit Unterbruch gibt es bis zu vier Reisen und immer zwei Tickets. Die Zeit am Via-Ort zählt beim Vergleichen nicht, nur die Fahrzeit.
+- Stunden zählen als Mindestdauer. Bei Nächten gilt «Weiter ab». Fährt an diesem Tag danach nichts mehr, sucht das Tool ab 05:00. Fährt gar nichts, werden es mehr Nächte, und das steht dabei.
+- Bei «Ankunft bis» rechnet es vom Ziel her. Auf der Rückfahrt gilt der Via-Ort nur mit dem Häkchen «Auch auf der Rückfahrt».
+- Grenzen: ein Via-Ort, höchstens 12 Stunden oder 14 Nächte.
+
 ## Übernachtung unterwegs
 
-Das Häkchen «Übernachtung unterwegs einplanen» teilt die Reise auf zwei Tage auf, mit einer Nacht im Hotel.
+Das Häkchen «Stadt für eine Übernachtung vorschlagen» teilt die Reise auf zwei Tage auf, mit einer Nacht im Hotel.
 
-- Ohne Ortsangabe wählt das Tool bis zu fünf grosse Städte auf dem Weg und zeigt die besten bis zu drei. Mit Ortsangabe zeigt es bis zu vier Verbindungen über diesen Ort.
+- Das Tool wählt bis zu fünf grosse Städte auf dem Weg und zeigt die besten bis zu drei. Wer die Stadt schon kennt, gibt sie unter «Via» ein.
 - Ankunft am ersten Tag bis 23:30, Weiterfahrt ab 06:00, dazwischen mindestens 8 Stunden.
 - Ein Fernbus kommt nur dort dazu, wo die Bahn fehlt. Bern–Porto geht darum mit dem Zug bis Vigo und von dort mit dem Bus.
 - Bei «Ankunft bis» gilt das Datum für den zweiten Tag.
 - Geht es ab einer Stadt nicht mit der Bahn weiter, fragt das Tool das für weiter entfernte Städte nicht nochmals. Kommt man von zwei Städten nicht ans Ziel, hört es auf.
 - Gibt es in zwei Tagen nichts, zeigt es die Reise ohne Hotel und sagt das, etwa Bern–Istanbul.
-- Grenzen: nur eine Nacht. Für Reisen mit Fähre muss man den Ort selbst angeben. Mit dem Filter «nur mit Nachtzug» geht es nicht zusammen.
+- Grenzen: nur eine Nacht. Für Reisen mit Fähre muss man den Ort unter «Via» selbst angeben. Mit dem Filter «nur mit Nachtzug» geht es nicht zusammen.
 
 ## Wohin?
 

@@ -44,7 +44,7 @@ export function verschiebe(verbindung, tage) {
       ...verschoben(verschoben(l, ['startTime', 'scheduledStartTime'], l.from.tz, tage), ['endTime', 'scheduledEndTime'], l.to.tz, tage),
       from: verschoben(l.from, AM_HALT, l.from.tz, tage), to: verschoben(l.to, AM_HALT, l.to.tz, tage),
       ...(l.intermediateStops ? { intermediateStops: l.intermediateStops.map((s) => verschoben(s, AM_HALT, s.tz ?? l.from.tz, tage)) } : {}),
-      zurueck: tage,
+      zurueck: (l.zurueck ?? 0) + tage,
     })),
   };
 }

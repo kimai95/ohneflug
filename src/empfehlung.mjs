@@ -1,6 +1,6 @@
 // Macht aus den rohen Verbindungen des Fahrplandienstes eine Kaufempfehlung.
 import { landVon, distanzKm } from './land.mjs';
-import { ortszeit, minutenZwischen, tageZwischen, datumPlus, datumText, dauerText } from './zeit.mjs';
+import { ortszeit, ortszeitNachUtc, minutenZwischen, tageZwischen, datumPlus, datumText, dauerText } from './zeit.mjs';
 import { produktVon, SHOPS, TRAINLINE, QUELLEN, imAjc } from './regeln.mjs';
 import { transferMin, VONBORD_MIN } from './faehren.mjs';
 import { shoplink, faehrlink, tagespreise, RUECKFAHRKARTE } from './shoplinks.mjs';
@@ -56,7 +56,7 @@ function abschnittVon(leg) {
   const a = {
     modus: nightjetNummer(leg) ? 'NIGHT_RAIL' : leg.mode, zug: zugName(leg), betreiber: leg.agencyName || '', betreiberUrl: leg.agencyUrl || '',
     richtung: leg.headsign ? bahnhofName(leg.headsign) : '', von, nach, ab: leg.scheduledStartTime || leg.startTime, an: leg.scheduledEndTime || leg.endTime,
-    gleisAb: leg.from.scheduledTrack || leg.from.track || '', hochgerechnet: Boolean(leg.loopedCalendarSince) || leg.gesichert === false, vom: leg.vom ?? null, ausfall: Boolean(leg.cancelled), faehre: leg.faehre ?? null, hinweis: leg.hinweis ?? '', ...(leg.zurueck ? { zurueck: leg.zurueck } : {}),
+    gleisAb: leg.from.scheduledTrack || leg.from.track || '', hochgerechnet: Boolean(leg.loopedCalendarSince) || leg.gesichert === false, vom: leg.vom ?? null, ausfall: Boolean(leg.cancelled), faehre: leg.faehre ?? null, hinweis: leg.hinweis ?? '', haupt: Boolean(leg.haupt), ...(leg.zurueck ? { zurueck: leg.zurueck } : {}),
     halte: (leg.intermediateStops ?? []).map((s) => ({ ...ort(s), zeit: s.scheduledDeparture ?? s.departure ?? s.scheduledArrival ?? s.arrival })),
   };
   a.dauerMin = minutenZwischen(a.ab, a.an);
@@ -83,7 +83,7 @@ function gleicherZug(x, y) {
 /** Zerlegt eine Verbindung in Hauptzüge und Umstiege. */
 export function zerlegen(itinerary, { vonStadt = false, nachStadt = false, linienbus = false } = {}) {
   const fahrten = itinerary.legs.filter((l) => l.mode !== 'WALK').map(abschnittVon);
-  const markiert = fahrten.map((a, i) => ({ a, nah: istNahverkehr(a, i > 0 && i < fahrten.length - 1, linienbus) }));
+  const markiert = fahrten.map((a, i) => ({ a, nah: !a.haupt && istNahverkehr(a, i > 0 && i < fahrten.length - 1, linienbus) }));
   if (!markiert.some((m) => !m.nah)) markiert.forEach((m) => { m.nah = false; });
   const erster = markiert.findIndex((m) => !m.nah);
   const letzter = markiert.findLastIndex((m) => !m.nah);
@@ -398,6 +398,24 @@ function umstiegVon(x, y, kaufX, kaufY, international) {
   return { ort: x.nach.name, nachOrt: b.wechsel ? y.von.name : null, minuten, stufe, getrennt, zugbindung, nachts, bedarf: b, text: saetze.join(' '), quellen: [b.quelle, kulanz && 'ajc'].filter(Boolean).map((q) => QUELLEN[q]), ...naechte(stufe, anZeit, abZeit) };
 }
 
+/** Der gewünschte Unterbruch am Via-Ort. */
+function unterbruchAm(x, y, halt, { versatzTage = 0, ankunft = false }) {
+  const [an, ab] = [ortszeit(x.an, x.nach.tz), ortszeit(y.ab, y.von.tz)];
+  const minuten = minutenZwischen(x.an, y.ab);
+  const wechsel = distanzKm(x.nach, y.von) >= WECHSEL_KM;
+  const naechte = halt.naechte && tageZwischen(halt.tag, ab.datum);
+  const s = [`${halt.ohneAnkunft ? 'Weiter' : `Ankunft um ${an.zeit}, weiter`} ${an.datum === ab.datum ? '' : `am ${datumText(datumPlus(ab.datum, versatzTage))} `}um ${ab.zeit}${wechsel ? ` ab ${y.von.name}` : ''}.`];
+  if (!halt.naechte && an.datum !== ab.datum) s.push('Dazwischen liegt eine Nacht.');
+  if (halt.naechte && !ankunft) {
+    if (naechte > halt.naechte) s.push(`Vorher fährt nichts, darum ${naechte - halt.naechte > 1 ? `${naechte - halt.naechte} Nächte` : 'eine Nacht'} länger als gewünscht.`);
+    else if (ab.zeit < halt.weiterAb) s.push('Später fährt an diesem Tag nichts mehr.');
+  }
+  return {
+    ort: x.nach.name, nachOrt: wechsel ? y.von.name : null, minuten, stufe: halt.naechte ? 'hotel' : 'halt', getrennt: true, zugbindung: true, nachts: false, bedarf: null, quellen: [], text: s.join(' '),
+    ...(halt.naechte ? { naechte } : {}),
+  };
+}
+
 // ---------- Verbindung bewerten ----------
 
 const FERN = new Set(['HIGHSPEED_RAIL', 'LONG_DISTANCE', 'NIGHT_RAIL']);
@@ -423,11 +441,19 @@ export function analysieren(itinerary, ctx) {
   for (const z of zuege) z.produkt = { gewicht: z.dauerMin, betreiber: z.betreiber, ...produktVon({ modus: z.modus, betreiber: z.betreiber, zug: z.zug, vonLand: z.von.land, nachLand: z.nach.land, dauerMin: z.dauerMin, faehre: z.faehre, klein: z.modus === 'FERRY' && !grosseFaehre(z) }) };
   // Nach einer Nacht im Hotel beginnt ein neues Ticket: Ein durchgehendes schützt dort nicht, und so passt es zu «Übernachtung unterwegs»
   const hotel = zuege.map((z, i) => i).filter((i) => i > 0 && !zuege[i].faehre && !zuege[i - 1].faehre && !(zuege[i].produkt.linienbus && zuege[i - 1].produkt.linienbus) && imHotel(zuege[i - 1], zuege[i]));
-  const gruppen = aufteilen(zuege.map((z) => z.produkt), hotel);
+  const { halt } = itinerary;
+  // Via-Ort: der erste Zug nach dem Halt. Bleibt man sitzen, gibt es keinen
+  const nachHalt = halt ? zuege.findIndex((z, i) => i > 0 && Date.parse(z.ab) >= Date.parse(halt.ab)) : -1;
+  const unterbruch = halt && (halt.stunden || halt.naechte) ? nachHalt : -1;
+  if (halt && (halt.stunden || halt.naechte) && nachHalt < 1) return null;
+  const gruppen = aufteilen(zuege.map((z) => z.produkt), unterbruch > 0 ? [...hotel, unterbruch] : hotel);
   const kaeufe = gruppen.map((g, i) => kaufVon(g, i + 1, zuege, ctx));
+  // Ein Ticket über den Via-Ort hinweg: Der Shop schlägt sonst den kürzesten Weg vor
+  if (halt) gruppen.forEach((g, i) => { if (g.ende - g.start > 1 && Date.parse(zuege[g.start].ab) < Date.parse(halt.ab) && Date.parse(zuege[g.ende - 1].an) > Date.parse(halt.ab)) kaeufe[i].hinweise.unshift(`Gib im Shop «über ${halt.ort.name}» ein, sonst schlägt er vielleicht einen anderen Weg vor.`); });
   const kaufIndex = zuege.map((_, i) => gruppen.findIndex((g) => i >= g.start && i < g.ende));
   const laender = [...new Set(zuege.flatMap((z) => [z.von.land, z.nach.land]).filter(Boolean))];
   const umstiege = zuege.slice(1).map((y, i) => umstiegVon(zuege[i], y, kaeufe[kaufIndex[i]], kaeufe[kaufIndex[i + 1]], laender.length > 1));
+  if (unterbruch > 0) umstiege[unterbruch - 1] = unterbruchAm(zuege[unterbruch - 1], zuege[unterbruch], halt, ctx);
 
   // Haltestellen heissen oft nur «Bus Station» oder «Co-Op»: Am Rand der Reise gehört der Ort dazu
   const mitOrt = (o, ziel) => { if (ziel && distanzKm(o, ziel) < STADT_KM && !gleichGeschrieben(o.name).includes(gleichGeschrieben(ziel.name))) o.name = `${ziel.name}, ${o.name}`; };
@@ -436,17 +462,23 @@ export function analysieren(itinerary, ctx) {
   const erste = vorlauf[0] ?? zuege[0];
   const letzte = nachlauf.at(-1) ?? zuege.at(-1);
   const dauerMin = minutenZwischen(erste.ab, letzte.an);
-  const strafe = { gut: 0, knapp: 35, kritisch: 240, nacht: 300 };
+  const strafe = { gut: 0, knapp: 35, kritisch: 240, nacht: 300, halt: 0, hotel: 0 };
   // Abstand zum Wunsch: bei «Abfahrt ab» das Warten bis zur Abfahrt, bei «Ankunft bis» die zu frühe Ankunft
   const warten = !ctx.wunschzeit ? 0 : Math.max(0, ctx.ankunft ? minutenZwischen(letzte.an, ctx.wunschzeit) : minutenZwischen(ctx.wunschzeit, erste.ab));
-  const punkte = dauerMin + 25 * umstiege.length + 15 * (kaeufe.length - 1) + 0.3 * warten + 120 * umstiege.filter((u) => u.nachts).length
+  // Die Zeit am Via-Ort ist gewünscht und kostet nichts. Danach zählt das Warten wie am Anfang der Reise
+  const pause = unterbruch > 0 ? umstiege[unterbruch - 1].minuten : 0;
+  const los = unterbruch > 0 && !ctx.ankunft ? (halt.naechte ? +ortszeitNachUtc(ortszeit(zuege[unterbruch].ab, halt.ort.tz).datum, halt.weiterAb, halt.ort.tz) : Date.parse(zuege[unterbruch - 1].an) + halt.stunden * 3600e3) : null;
+  const spaeter = los === null ? 0 : Math.max(0, minutenZwischen(new Date(los).toISOString(), zuege[unterbruch].ab));
+  const punkte = dauerMin - pause + 0.3 * spaeter + 25 * umstiege.length + 15 * (kaeufe.length - 1) + 0.3 * warten + 120 * umstiege.filter((u) => u.nachts).length
     + 25 * umstiege.filter((u) => u.getrennt && u.zugbindung).length // Restrisiko, auch bei genug Zeit
     + umstiege.reduce((n, u) => n + (u.stufe === 'knapp' && !u.getrennt ? 10 : strafe[u.stufe]), 0)
     + zuege.filter(istBus).reduce((n, z) => n + 0.2 * z.dauerMin, zuege.some(istBus) ? 60 : 0) // lange Busfahrten sind mühsam
     + (itinerary.offen ? rest(itinerary) + 60 : 0) + (zuege.some((z) => z.ausfall) ? 1000 : 0);
 
   const wach = nachtsWach(itinerary);
+  const aufenthalt = unterbruch > 0 && { stadt: halt.ort.name, ort: halt.ort, tage: [[erste.ab, zuege[unterbruch - 1].an], [zuege[unterbruch].ab, letzte.an]].map(([a, b]) => dauerText(minutenZwischen(a, b))) };
   return {
+    ...(aufenthalt ? (halt.naechte ? { uebernachtung: { ...aufenthalt, naechte: umstiege[unterbruch - 1].naechte } } : { unterbruch: aufenthalt }) : {}), ...(aufenthalt ? { fahrtMin: dauerMin - pause } : {}),
     ...(wach ? { wach } : {}), // Nächte auf Bahnsteigen oder in Tageszügen
     schluessel: zuege.map((z) => `${z.faehre || zugNummer(z.zug) || z.zug}@${z.ab.slice(0, 16)}`).join('|'),
     abIso: erste.ab, anIso: letzte.an, dauerMin, dauer: dauerText(dauerMin), punkte,
@@ -458,7 +490,7 @@ export function analysieren(itinerary, ctx) {
       kauf: kaufIndex[i] + 1, hochgerechnet: z.hochgerechnet, vom: z.vom, ausfall: z.ausfall, ...(z.zurueck ? { zurueck: z.zurueck } : {}),
       weg: [z.von, ...z.halte, z.nach].filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map((p) => [runde(p.lat), runde(p.lon)]), // für die Karte
     })),
-    offen: itinerary.offen ? { ...itinerary.offen, vorZug: itinerary.offen.vor ? zuege.findIndex((z) => z.faehre === itinerary.offen.vor) : null } : null, umstiege, kaeufe, ticketzahl: kaeufe.filter((k) => !k.frei).length, plan: kaufplan(kaeufe),
+    offen: itinerary.offen ? { ...itinerary.offen, vorZug: itinerary.offen.vorHalt ? nachHalt : itinerary.offen.vor ? zuege.findIndex((z) => z.faehre === itinerary.offen.vor) : null } : null, umstiege, kaeufe, ticketzahl: kaeufe.filter((k) => !k.frei).length, plan: kaufplan(kaeufe),
     zubringer: [...fussweg(itinerary, ctx, 'Start'), ...[...vorlauf.map((v) => ({ ...v, wo: 'Start' })), ...nachlauf.map((v) => ({ ...v, wo: 'Ziel' }))]
       .map((v) => ({ wo: v.wo, zug: v.zug, von: v.von.name, nach: v.nach.name, dauerMin: v.dauerMin, hafen: v.modus === 'TRANSFER', sbb: Boolean(ctx.linienbus) && v.von.land === 'CH' && v.nach.land === 'CH', text: v.hinweis })), ...fussweg(itinerary, ctx, 'Ziel')],
   };
@@ -499,7 +531,7 @@ function plan(kaeufe) {
 
 // Fehlt am Anfang oder am Ende ein Teilstück im Fahrplan, zählt seine geschätzte Dauer beim Vergleichen mit. In der Mitte steckt sie schon in der Reisezeit.
 const rest = (v) => (v.offen && v.offen.wo !== 'Mitte' ? v.offen.minuten : 0);
-const gesamt = (v) => v.dauerMin + rest(v);
+const gesamt = (v) => (v.fahrtMin ?? v.dauerMin) + rest(v);
 const zuKnapp = (v) => v.umstiege.some((u) => u.stufe === 'kritisch' || u.riskant);
 const istBesser = (b, a) => b.umstiege.length <= a.umstiege.length
   && minutenZwischen(a.abIso, b.abIso) >= -15 && minutenZwischen(b.anIso, a.anIso) + rest(a) - rest(b) >= -15
@@ -507,6 +539,7 @@ const istBesser = (b, a) => b.umstiege.length <= a.umstiege.length
   && zuKnapp(b) <= zuKnapp(a) && (b.wach ?? 0) <= (a.wach ?? 0); // eine unsichere oder schlaflose Reise verdrängt keine gute
 
 const RUHIG_LAENGER_MIN = 6 * 60;
+const SPUERBAR_MIN = 10;
 const EINFACHER_LAENGER_MIN = 3 * 60; // so viel länger darf es mit weniger Umstiegen dauern
 /** Vorschläge, die niemandem helfen, weil ein anderer in der Liste klar besser ist. */
 function ohneEntbehrliche(liste) {
@@ -547,8 +580,25 @@ export function auswaehlen(liste, { max = 6, mitFaehre = false, alles = false } 
     const schiff = alle.filter((v) => v.zuege.some((z) => z.faehre)).sort((a, b) => istKritisch(a) - istKritisch(b) || a.punkte - b.punkte)[0];
     if (schiff) wahl.splice(Math.min(wahl.length, max - 1), 1, schiff);
   }
-  if (!wahl.length) return [];
+  return etikettiere(wahl);
+}
 
+/** Mit Unterbruch sind Hin- und Weiterreise frei wählbar: die besten Paare, aber jeder Teil höchstens zweimal. teile(v): Kennung der beiden Hälften. */
+export function auswaehlenMitUnterbruch(liste, teile, max = 4) {
+  const wahl = []; const oft = new Map();
+  for (const v of [...liste].sort((a, b) => zuKnapp(a) - zuKnapp(b) || istKritisch(a) - istKritisch(b) || a.punkte - b.punkte)) {
+    if (wahl.length === max) break;
+    if (teile(v).some((t) => (oft.get(t) ?? 0) >= 2)) continue;
+    for (const t of teile(v)) oft.set(t, (oft.get(t) ?? 0) + 1);
+    wahl.push(v);
+  }
+  // Gesamtzeit und eine Minute Unterschied sagen hier nichts: Ein Etikett bekommt nur, wer spürbar kürzer fährt
+  const kurz = wahl.reduce((m, v) => (!m || v.fahrtMin < m.fahrtMin ? v : m), null);
+  return etikettiere(wahl).map((v, i) => { v.etiketten = v.etiketten.filter((e) => e !== 'Schnellste'); if (v === kurz && i && wahl[0].fahrtMin - v.fahrtMin >= SPUERBAR_MIN) v.etiketten.push('Kürzeste Fahrzeit'); return v; });
+}
+
+function etikettiere(wahl) {
+  if (!wahl.length) return [];
   const kuerzeste = Math.min(...wahl.map(gesamt));
   const wenigste = Math.min(...wahl.map((v) => v.umstiege.length));
   const erste = (f) => wahl.findIndex(f);
