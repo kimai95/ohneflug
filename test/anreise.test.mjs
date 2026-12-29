@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sucheMitFaehre } from '../src/faehren.mjs';
 import { analysieren } from '../src/empfehlung.mjs';
-import { strapazen, muehe, mitHotel, ausgeruht } from '../src/naechte.mjs';
+import { strapazen, muehe, aufwand, mitHotel, ausgeruht } from '../src/naechte.mjs';
 import { inWoche, langeVoraus, verschiebe } from '../src/woche.mjs';
 import { suche } from '../src/suche.mjs';
 import { ortszeitNachUtc } from '../src/zeit.mjs';
@@ -68,6 +68,14 @@ for (const [nachtzug, ab] of [[true, '21:04'], [false, '12:04']]) {
     }
   });
 }
+
+test('Aufwand: am Abend los mit einer Nacht unterwegs, statt am Morgen los und einen Tag am Hafen warten', () => {
+  const schiff = +new Date('2027-01-24T13:00:00Z');
+  const abends = reise('Bern 23 18:00 > Basel 23 22:00 | Basel 24 07:00 > Hamburg 24 11:00');
+  const morgens = reise('Bern 23 07:00 > Hamburg 23 15:00');
+  assert.ok(aufwand(abends, schiff) < aufwand(morgens, schiff));
+  assert.ok(muehe(abends) > muehe(morgens)); // unterwegs allein sieht der Morgen besser aus, das war der Fehler
+});
 
 test('Woche je Teilstück: möglichst nah am Reisetag, sonst die gesicherte Zeit, Sommerzeit stimmt', async () => {
   const heute = '2027-01-20';

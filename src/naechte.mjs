@@ -60,9 +60,18 @@ export function muehe(i) {
   return (an(fahrten.at(-1)) - ab(fahrten[0])) / MIN - geschlafen + 30 * (fahrten.length - 1 - pausen.length) + 120 * (pausen.length + nachtzuege.length) + spaet;
 }
 
+const FRUEHER_LOS = 0.3; // eine Stunde früher aufbrechen wiegt so viel wie 18 Minuten Fahrt
+/** Der ganze Aufwand für den Weg zum Schiff: die Mühe unterwegs, eine Nacht im Hafenort und wie viel früher man von zu Hause weg muss. */
+export function aufwand(i, spaetestens) {
+  const fahrten = fahrtenVon(i);
+  const da = fahrten.at(-1);
+  const amHafen = spaetestens - an(da) >= SCHLAF_MIN * MIN && ortszeit(da.endTime, da.to.tz).datum !== ortszeit(new Date(spaetestens).toISOString(), da.to.tz).datum;
+  return muehe(i) + (amHafen ? 120 : 0) + FRUEHER_LOS * (spaetestens - ab(fahrten[0])) / MIN;
+}
+
 /**
  * Los geht es am Tag vor dem Schiff. Reicht das nicht, dann so, dass man am Abend davor im Hafenort ist: mit dem Nachtzug oder mit einer Nacht unterwegs.
- * Die am wenigsten mühsame Reise gewinnt. null: So geht es nicht.
+ * Die Reise mit dem kleinsten Aufwand gewinnt. null: So geht es nicht.
  */
 export async function ausgeruht({ von, nach, fruehestens, spaetestens, fahrt, heikel }) {
   const tz = von.tz || 'Europe/Zurich';
@@ -74,7 +83,7 @@ export async function ausgeruht({ von, nach, fruehestens, spaetestens, fahrt, he
   };
   let gut = await suche(1, '07:00');
   if (!gut.length) gut = [...await suche(1, '22:00', true), ...await suche(2, '07:00')];
-  return gut.sort((a, b) => heikel(a) - heikel(b) || muehe(a) - muehe(b))[0] ?? null;
+  return gut.sort((a, b) => heikel(a) - heikel(b) || aufwand(a, spaetestens) - aufwand(b, spaetestens))[0] ?? null;
 }
 
 /** Die letzte grössere Stadt, in der man am ersten Abend rechtzeitig ankommt. */

@@ -4,7 +4,7 @@ import FAEHREN from '../daten/faehren.json' with { type: 'json' };
 import ANSCHLUSSLISTE from '../daten/anschluesse.json' with { type: 'json' };
 import { distanzKm, gebietVon, griechisch, LANDNAMEN } from './land.mjs';
 import { ortszeitNachUtc, ortszeit, datumPlus, tageZwischen } from './zeit.mjs';
-import { strapazen, muehe, brauchtHotel, ausgeruht, mitHotel, amMorgen } from './naechte.mjs';
+import { strapazen, aufwand, brauchtHotel, ausgeruht, mitHotel, amMorgen } from './naechte.mjs';
 
 const MIN = 60000;
 const NAH_KM = 5;
@@ -384,7 +384,7 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
         const bis = spaetestens - (new Set(l.abfahrten.flatMap((a) => a.tage)).size < 7 ? RESERVE_MIN * MIN : 0);
         const gut = !strapazen(wahl) && !zuFrueh;
         const ruhig = await ausgeruht({ von: { ...ort, tz: ort.tz ?? l.von.tz }, nach: ziel, fruehestens: +t, spaetestens: bis, fahrt, heikel });
-        if (gut) wahl = ruhig && muehe(ruhig) < muehe(wahl) ? ruhig : wahl;
+        if (gut) wahl = ruhig && aufwand(ruhig, bis) < aufwand(wahl, bis) ? ruhig : wahl;
         else wahl = ruhig ?? await mitHotel([...rechtzeitig, ...spaeter], { nach: ziel, spaetestens: bis, fahrt }) ?? (zuFrueh && spaeter[0] ? spaeter[0] : wahl);
       }
       legs.push(...wahl.legs);
