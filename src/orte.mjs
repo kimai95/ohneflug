@@ -90,7 +90,10 @@ export function ortschaften(roh, text, { ungefaehr = false } = {}) {
 
 /** Eine grössere Stadt in der Nähe, wenn bis zum Ort selbst nichts fährt. */
 export function naechsteStadt(ort) {
-  const naehe = ({ land, lat, lon, g }) => { const km = distanzKm(ort, { lat, lon }); return km < NAH_KM || km > 250 ? Infinity : km + (30 - g) * 2 + (land === ort.land ? 0 : 40); };
+  return stadtImUmkreis(ort, 250) ?? stadtImUmkreis(ort, 500); // im hohen Norden liegt die nächste weit weg
+}
+function stadtImUmkreis(ort, umkreis) {
+  const naehe = ({ land, lat, lon, g }) => { const km = distanzKm(ort, { lat, lon }); return km < NAH_KM || km > umkreis ? Infinity : km + (30 - g) * 2 + (land === ort.land ? 0 : 40); };
   const alle = [...WEITERE.filter((w) => !w.linienbus).map((w) => ({ ...alsOrt(w), g: 20 })), ...STAEDTE.map((s) => ({ art: 'stadt', name: s.name, zusatz: LANDNAMEN[s.land], land: s.land, lat: s.lat, lon: s.lon, tz: s.tz, g: 30 })), ...index.filter((e) => e.art === 'stadt' && e.g >= 11).map((e) => ({ ...alsOrt(e), g: e.g }))];
   const beste = alle.map((o) => ({ o, n: naehe(o) })).reduce((a, b) => (b.n < a.n ? b : a));
   if (beste.n === Infinity) return null;

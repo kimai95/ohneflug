@@ -157,6 +157,7 @@ test('Suche: fährt nichts bis zum Ort, nennt sie eine Stadt in der Nähe', asyn
   const r = await suche({ ...frage, nach: dorf }, nichts);
   assert.deepEqual([r.luecke.art, r.luecke.ort, r.luecke.start, r.luecke.stadt.name], ['ort', 'Omiš', false, 'Split']);
   assert.equal((await suche({ ...frage, von: dorf, nach: VON }, nichts)).luecke.start, true);
+  assert.equal(naechsteStadt(ort('Nordkap')).name, 'Tromsø');
   assert.equal(naechsteStadt({ name: 'Mitten im Meer', land: 'IS', lat: 60, lon: -30 }), null);
   const winter = await suche({ ...frage, nach: ort('Reykjavik') }, nichts);
   assert.equal(winter.luecke.art, 'pause');

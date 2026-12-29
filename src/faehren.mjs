@@ -191,6 +191,9 @@ export function schiffsluecke(von, nach, datum) {
   for (const [ort, g, linien] of [[nach, ziel, LINIEN.filter((l) => gebiet(l.nach) === ziel)], [von, start, LINIEN.filter((l) => gebiet(l.von) === start)]]) {
     if (g !== 'KONTINENT' && !linien.some(fahrplan)) return linien.length ? { art: 'ohne', ...zeig(linien[0]) } : { art: 'keins', ort: ort.name };
   }
+  // Alle Schiffe über das Meer hierher ohne Fahrplan: Schiffe von Insel zu Insel helfen dann nicht (Malta und Gozo)
+  const direkt = LINIEN.filter((l) => gebiet(l.von) === start && gebiet(l.nach) === ziel);
+  if (direkt.length && !direkt.some(fahrplan)) return { art: 'ohne', ...zeig(direkt[0]) };
   const [hinaus, hinein] = [LINIEN.filter((l) => gebiet(l.von) === start && gebiet(l.nach) !== start), LINIEN.filter((l) => gebiet(l.nach) === ziel && gebiet(l.von) !== ziel)];
   const woche = (n) => { // erst schnell schauen, ob überhaupt etwas fährt
     const tag = datumPlus(datum, 7 * n);

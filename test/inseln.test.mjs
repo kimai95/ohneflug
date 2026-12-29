@@ -58,6 +58,7 @@ test('Inseln: ohne jeden Weg zum Hafen kommt kein Vorschlag, der erst weit weg b
 
 test('Inseln: Fehlt der Fahrplan für die erste von zwei Fähren, sagt das Tool, für welche', () => {
   assert.deepEqual([schiffsluecke(ZUERICH, staedteZu('Gozo')[0], '2027-07-14')].map((l) => [l?.art, l?.von, l?.nach]), [['ohne', 'Pozzallo', 'Valletta']]);
+  assert.deepEqual([schiffsluecke(ZUERICH, staedteZu('Malta')[0], '2027-07-14')].map((l) => [l?.art, l?.von, l?.nach]), [['ohne', 'Pozzallo', 'Valletta']]); // ein Schiff Gozo–Valletta hilft nicht
 });
 
 test('Inseln: kennt der Fahrplan den Weg zwischen zwei Häfen nicht, bleibt er als Lücke mit geschätzter Zeit', async () => {
