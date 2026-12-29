@@ -76,27 +76,57 @@ export const LANDNAMEN = {
   XK: 'Kosovo', CY: 'Zypern', JE: 'Jersey', GG: 'Guernsey', IM: 'Isle of Man', GI: 'Gibraltar', SM: 'San Marino',
 };
 
-/** Griechische Inseln mit eigener Fährlinie in der Tabelle: [Name, Süd, Nord, West, Ost]. Die übrigen zählen zum Festland, dort sucht der Fahrplandienst. */
-const INSELN_GR = [
-  ['KRETA', 34.7, 35.75, 23.3, 26.5], ['SANTORIN', 36.3, 36.5, 25.3, 25.5], ['PAROS', 36.95, 37.2, 24.95, 25.32], ['NAXOS', 36.9, 37.22, 25.32, 25.65],
-  ['MYKONOS', 37.38, 37.52, 25.25, 25.5], ['RHODOS', 35.85, 36.5, 27.65, 28.3], ['KOS', 36.65, 36.93, 26.9, 27.4], ['KORFU', 39.33, 39.85, 19.6, 20.15],
-];
+/**
+ * Inseln mit eigener Fährlinie in der Tabelle: [Name, Süd, Nord, West, Ost]. Ein Name darf mehrere Felder haben, das erste passende gilt.
+ * Alle anderen Inseln zählen zum Festland, dort sucht der Fahrplandienst (Schottland, Dänemark, Norwegen, Åland).
+ */
+const INSELN = {
+  GR: [
+    ['KRETA', 34.7, 35.75, 23.3, 26.5], ['SANTORIN', 36.3, 36.5, 25.3, 25.5], ['PAROS', 36.95, 37.2, 24.95, 25.32], ['NAXOS', 36.9, 37.22, 25.32, 25.65],
+    ['MYKONOS', 37.38, 37.52, 25.25, 25.5], ['RHODOS', 35.85, 36.5, 27.65, 28.3], ['KOS', 36.65, 36.93, 26.9, 27.4], ['KORFU', 39.33, 39.85, 19.6, 20.15],
+    ['MILOS', 36.63, 36.78, 24.3, 24.56], ['IOS', 36.64, 36.79, 25.23, 25.4], ['SYROS', 37.35, 37.52, 24.83, 24.99], ['TINOS', 37.52, 37.7, 24.95, 25.27],
+    ['SIFNOS', 36.88, 37.05, 24.62, 24.78], ['SERIFOS', 37.09, 37.23, 24.4, 24.57], ['FOLEGANDROS', 36.57, 36.68, 24.82, 25], ['AMORGOS', 36.76, 36.94, 25.74, 26.1],
+    ['SAMOS', 37.6, 37.83, 26.55, 27.08], ['CHIOS', 38.1, 38.62, 25.83, 26.18], ['LESBOS', 38.95, 39.4, 25.8, 26.62], ['PATMOS', 37.26, 37.4, 26.48, 26.62],
+    ['KARPATHOS', 35.38, 35.9, 27.05, 27.28], ['LEMNOS', 39.77, 40.05, 25.02, 25.47], ['ZAKYNTHOS', 37.63, 37.94, 20.6, 21], ['KEFALONIA', 38.03, 38.5, 20.32, 20.83],
+    ['SKIATHOS', 39.12, 39.22, 23.38, 23.53], ['SKOPELOS', 39.05, 39.22, 23.55, 23.8], ['ALONISSOS', 39.1, 39.35, 23.8, 24.1], ['AEGINA', 37.66, 37.79, 23.41, 23.57],
+    ['HYDRA', 37.28, 37.4, 23.37, 23.6], ['SPETSES', 37.23, 37.285, 23.08, 23.19], ['POROS', 37.4965, 37.55, 23.44, 23.54], ['THASOS', 40.55, 40.8, 24.5, 24.8],
+    ['PAXOS', 39.13, 39.26, 20.1, 20.24], ['KYTHIRA', 36.12, 36.4, 22.88, 23.13],
+  ],
+  HR: [
+    ['HVAR', 43.11, 43.235, 16.35, 17.1], ['BRAC', 43.25, 43.42, 16.4, 16.92], ['VIS', 42.98, 43.1, 16.02, 16.3], ['KORCULA', 42.88, 42.968, 16.6, 17.22],
+    ['MLJET', 42.68, 42.81, 17.28, 17.77], ['LASTOVO', 42.7, 42.8, 16.7, 17], ['UGLJAN', 44.03, 44.16, 15, 15.205], ['DUGIOTOK', 43.85, 44.17, 14.8, 15.19],
+    ['RAB', 44.68, 44.86, 14.64, 14.88], ['LOSINJ', 44.4, 44.8, 14.25, 14.6], ['LOSINJ', 44.8, 45.19, 14.25, 14.46],
+  ],
+  IT: [
+    ['SARDINIEN', 38.8, 41.35, 8, 9.95], ['CAPRI', 40.53, 40.567, 14.18, 14.28], ['ISCHIA', 40.68, 40.78, 13.84, 13.975], ['PROCIDA', 40.73, 40.785, 13.975, 14.045],
+    ['ELBA', 42.7, 42.88, 10.08, 10.46], ['GIGLIO', 42.3, 42.4, 10.85, 10.95], ['CAPRAIA', 43, 43.09, 9.77, 9.87],
+    ['LIPARI', 38.43, 38.545, 14.88, 14.99], ['VULCANO', 38.35, 38.43, 14.91, 15.01], ['SALINA', 38.52, 38.6, 14.78, 14.88], ['STROMBOLI', 38.76, 38.83, 15.17, 15.26],
+    ['FAVIGNANA', 37.89, 37.98, 12.24, 12.4], ['LAMPEDUSA', 35.48, 35.55, 12.5, 12.66], ['PANTELLERIA', 36.7, 36.86, 11.9, 12.07], ['USTICA', 38.68, 38.74, 13.13, 13.22],
+  ],
+  FR: [['BELLE-ILE', 47.27, 47.4, -3.28, -3.03], ['GROIX', 47.6, 47.67, -3.55, -3.4], ['PORQUEROLLES', 42.96, 43.015, 6.15, 6.27]],
+  GB: [['SCILLY', 49.8, 50, -6.5, -6.1]],
+  MT: [['GOZO', 36.005, 36.1, 14.15, 14.36]],
+  ES: [['FORMENTERA', 38.6, 38.81, 1.35, 1.65]],
+};
+/** Alle Namen, für die Tests. */
+export const INSELGEBIETE = [...new Set(Object.values(INSELN).flat().map(([name]) => name))];
+const inselVon = (land, lat, lon) => INSELN[land]?.find(([, s, n, w, o]) => lat >= s && lat <= n && lon >= w && lon <= o)?.[0] ?? null;
+const GRIECHISCH = new Set(['GR', ...INSELN.GR.map(([name]) => name)]);
 /** Gehört das Gebiet zu Griechenland, Festland oder Insel? */
-export const griechisch = (gebiet) => gebiet === 'GR' || INSELN_GR.some(([name]) => name === gebiet);
-const inselGr = (lat, lon) => INSELN_GR.find(([, s, n, w, o]) => lat >= s && lat <= n && lon >= w && lon <= o)?.[0] ?? 'GR';
+export const griechisch = (gebiet) => GRIECHISCH.has(gebiet);
 
 /**
  * Gebiet, in dem man ohne Fähre reisen kann. Der Kontinent schliesst Grossbritannien (Tunnel),
- * Skandinavien (Öresund) und Sizilien (der Zug fährt auf die Fähre) ein.
+ * Skandinavien (Öresund) und Sizilien (der Zug fährt auf die Fähre) ein. Auch Åland zählt dazu: Das Schiff ab Schweden kennt der Fahrplandienst.
  */
 export function gebietVon({ land, lat, lon }) {
+  const insel = inselVon(land, lat, lon);
+  if (insel) return insel;
   switch (land) {
-    case 'GR': return inselGr(lat, lon);
-    case 'FI': case 'AX': case 'AL': case 'IE': case 'MT': case 'IS': case 'FO': case 'MA': case 'TN': case 'CY': case 'JE': case 'GG': case 'IM': return land;
+    case 'GR': case 'FI': case 'AL': case 'IE': case 'MT': case 'IS': case 'FO': case 'MA': case 'TN': case 'CY': case 'JE': case 'GG': case 'IM': return land;
     case 'PT': return lon < -20 ? 'AZOREN' : lon < -12 ? 'MADEIRA' : 'KONTINENT';
     case 'NO': return lat > 73 ? 'SPITZBERGEN' : 'KONTINENT';
     case 'GB': return lon < -5.35 && lat > 54 && lat < 55.35 ? 'IE' : lat > 59.6 ? 'SHETLAND' : lat > 58.7 ? 'ORKNEY' : 'KONTINENT';
-    case 'IT': return lon > 8 && lon < 9.95 && lat > 38.8 && lat < 41.35 ? 'SARDINIEN' : 'KONTINENT';
     case 'FR': return lon > 8.5 && lat < 43.1 ? 'KORSIKA' : 'KONTINENT';
     case 'ES': return lon > 1.1 && lat < 40.2 ? (lon < 1.8 ? 'IBIZA' : lon > 3.7 ? 'MENORCA' : 'MALLORCA') : lat < 36 && lon < -5.2 && lon > -5.5 ? 'MA' : lat < 30 ? 'KANAREN' : 'KONTINENT';
     case 'SE': return lon > 18 && lat < 58.1 ? 'GOTLAND' : 'KONTINENT';

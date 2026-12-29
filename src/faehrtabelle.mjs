@@ -37,7 +37,7 @@ export function maengel(l) {
     if (!ZEIT.test(a?.ab) || !ZEIT.test(a.an) || !Number.isInteger(a.anTag) || !Array.isArray(a.tage) || !a.tage.length || a.tage.some((t) => !Number.isInteger(t) || t < 1 || t > 7)) { aus.push(`Abfahrt unlesbar ${JSON.stringify(a)}`); continue; }
     if ((a.von && !TAG.test(a.von)) || (a.bis && !TAG.test(a.bis)) || (a.von && a.bis && a.von > a.bis)) aus.push(`Gültigkeit unlesbar ${a.von} ${a.bis}`);
     const min = minuten(l, a); const kmh = km / (min / 60);
-    if (min < 20 || kmh > 75 || kmh < 6) aus.push(`Überfahrt ${a.ab}–${a.an} (+${a.anTag}) dauert ${Math.round(min / 6) / 10} Std. für ${Math.round(km)} km Luftlinie`);
+    if (min < (km < 12 ? 8 : 20) || kmh > 75 || kmh < (km < 12 ? 3 : 6)) aus.push(`Überfahrt ${a.ab}–${a.an} (+${a.anTag}) dauert ${Math.round(min / 6) / 10} Std. für ${Math.round(km)} km Luftlinie`);
   }
   return aus;
 }
@@ -69,7 +69,7 @@ export function verbinde(grund, neu) {
 }
 
 const STUNDE = 3600e3;
-const HOECHSTENS = 1.2e6; // Zeichen, so viel fasst eine Zeile der Datenbank
+const HOECHSTENS = 1.7e6; // Zeichen. Eine Zeile der Datenbank fasst 2 MB, Umlaute zählen dort doppelt
 /**
  * Hält die Fährzeiten aktuell. Höchstens alle sechs Stunden fragt der Dienst nach, nach einem Fehler eine Stunde später.
  * ablage: { lies(), schreibe(z) } mit z = { etag, geholt, text }. nimm: bekommt die neue Tabelle.

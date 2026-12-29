@@ -127,13 +127,14 @@ async function einfach({ von, nach, datum, zeit = '07:00', ankunft = false, bus 
 
   let ersatzBus = false;
   const lauf = async (tag) => {
-    let alles = linienbus;
+    let alles = linienbus || meer; // zum Hafen und auf der Insel fährt oft nur ein Bus
     const wunsch = ortszeitNachUtc(tag, zeit, (ankunft ? nach.tz : von.tz) || 'Europe/Zurich');
     const ctx = { heute, versatzTage: tageZwischen(tag, datum), ankunft, wunschzeit: wunsch.toISOString(), vonStadt: von.art === 'stadt' && !von.linienbus, nachStadt: nach.art === 'stadt' && !nach.linienbus, linienbus: alles,
       orte: { Start: von.linienbus && von, Ziel: nach.linienbus && nach }, reisende, rueckfahrt };
     const heikel = (i) => (analysieren(i, ctx)?.umstiege.some((u) => u.stufe === 'kritisch') ? 1 : 0);
-    const mitFaehre = (mitBus = bus) => { schritt('Ich prüfe Fähren und die Züge zum Hafen.'); return sucheMitFaehre({ von, nach, zeit: wunsch, ankunft, versatz: ctx.versatzTage, fahrt: (f) => land(gebietVon(f.von), mitBus, filter)(f), heikel }); };
+    const mitFaehre = (mitBus = bus, weit = false) => { schritt(weit ? 'Mit dem Zug komme ich nicht zum Hafen. Ich suche auch mit dem Bus.' : 'Ich prüfe Fähren und die Züge zum Hafen.'); return sucheMitFaehre({ von, nach, zeit: wunsch, ankunft, versatz: ctx.versatzTage, fahrt: (f) => land(gebietVon(f.von), mitBus, filter)(weit ? { ...f, von: { ...f.von, linienbus: true } } : f), heikel }); };
     let schiffe = meer || faehre ? await mitFaehre() : [];
+    if (nurFaehre && !schiffe.length && !gefiltert) schiffe = await mitFaehre(true, true);
     let roh = meer ? [] : await hole({ von, nach, zeit: wunsch, ankunft, bus, gebiet, filter, linienbus });
     // Nur mit der Bahn geht es nicht: Fernbus und Fähre dazunehmen. Mit Filter sagt das Tool lieber, dass nichts passt.
     if (!roh.length && (!nurFaehre || (inGriechenland && !schiffe.length)) && (meer || !gefiltert)) {

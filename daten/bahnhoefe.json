@@ -6180,7 +6180,7 @@
 {"n":"Milano Rogoredo","l":"IT","y":45.43367,"x":9.23901,"tz":"Europe/Rome","g":5,"s":["Mailand","Milan"],"stadt":{"n":"Milano","de":"Mailand","s":["Milano","Mailand","Milan"],"fr":"Milan"},"k":{"db":"8300418","uic":"8301820"}},
 {"n":"Milano Porta Garibaldi","l":"IT","y":45.48444,"x":9.1873,"tz":"Europe/Rome","g":6,"s":["Mailand","Milan"],"stadt":{"n":"Milano","de":"Mailand","s":["Milano","Mailand","Milan"],"fr":"Milan"},"k":{"db":"8300047","uic":"8301645","sbb":"8301645"}},
 {"n":"Modena","l":"IT","y":44.65462,"x":10.92995,"tz":"Europe/Rome","g":5,"s":["Modène"],"k":{"db":"8300214","uic":"8305032"}},
-{"n":"Napoli Centrale","l":"IT","y":40.85283,"x":14.27307,"tz":"Europe/Rome","g":10,"s":["Neapel","Naples"],"stadt":{"n":"Napoli","de":"Neapel","s":["Napoli","Neapel","Naples"],"fr":"Naples"},"k":{"db":"8300239","uic":"8309218"}},
+{"n":"Napoli Centrale","l":"IT","y":40.853,"x":14.272,"tz":"Europe/Rome","g":10,"s":["Neapel","Naples"],"stadt":{"n":"Napoli","de":"Neapel","s":["Napoli","Neapel","Naples"],"fr":"Naples"},"k":{"db":"8300239","uic":"8309218"}},
 {"n":"Oulx-Cesana-Clavière-Sestrières","l":"IT","y":45.03878,"x":6.83113,"tz":"Europe/Rome","g":6,"s":[],"k":{"db":"8300010","uic":"8300204","renfe":"8300011"}},
 {"n":"Parma","l":"IT","y":44.81022,"x":10.32857,"tz":"Europe/Rome","g":5,"s":["Parme"],"k":{"db":"8300215","uic":"8305014"}},
 {"n":"Piacenza","l":"IT","y":45.0521,"x":9.70636,"tz":"Europe/Rome","g":5,"s":["Plaisance"],"k":{"db":"8300230","uic":"8305000"}},

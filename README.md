@@ -138,7 +138,7 @@ Nach gut einem Dutzend Abfragen kurz nacheinander bremst der Fahrplandienst auf 
 ## Orte ohne Bahnhof
 
 - `src/orte.mjs` schaut zuerst in die eigenen Listen. Ist noch unklar, was gemeint ist, fragt es den Fahrplandienst nach Ortschaften (OpenStreetMap). Das ist eine leichte Abfrage. Bei bekannten Städten fällt sie weg.
-- Solche Orte tragen `linienbus: true`. Die Suche nimmt dann Linienbus, Seilbahn und kleine Fähre von Anfang an dazu, bis 25 Minuten zu Fuss zur Haltestelle. Findet sie mit der Bahn allein nichts, tut sie das auch bei Bahnhöfen.
+- Solche Orte tragen `linienbus: true`. Die Suche nimmt dann Linienbus, Seilbahn und kleine Fähre von Anfang an dazu, bis 40 Minuten zu Fuss zur Haltestelle. Findet sie mit der Bahn allein nichts, tut sie das auch bei Bahnhöfen.
 - In einer solchen Reise zählt der Bus aufs Land als eigene Fahrt mit genauer Zeit, sonst wäre er nur Nahverkehr. Mehrere Linienbusse des gleichen Betreibers sind ein Ticket.
 - In Island fahren die Überlandbusse nur an einzelnen Tagen, darum sucht das Tool dort bis zu drei Tage weit.
 - Findet es nichts, sagt `luecke` in der Antwort, warum: `pause` (das Schiff fährt erst später wieder), `vorbei`, `ohne` (Linie ohne Fahrplan), `keins` (keine Fähre in der Tabelle) oder `ort` mit einer Stadt in der Nähe.
@@ -293,7 +293,7 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 
 ## Fähren
 
-337 Linien je Richtung und Reederei, 311 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
+577 Linien je Richtung und Reederei, 551 davon mit Fahrplan (erstmals gelesen am 26.12.2026, Quellen stehen bei jeder Linie, das Datum der letzten Lesung im Feld `gelesen`).
 
 - Ohne Landweg (Finnland, Irland, Griechenland, Sardinien, Korsika, Balearen und andere) sucht das Tool die Fähre von selbst. Sonst mit dem Häkchen «Fähren zeigen».
 - Für viele Linien sind erst die Fahrten bis Anfang Januar 2027 belegt. Danach nimmt das Tool den gleichen Wochentag der letzten belegten Woche und nennt die Zeit «nur Richtwert». Ein schon bekannter Sommerfahrplan steht daneben im Feld `spaeter`.
@@ -301,10 +301,16 @@ Die Preise eines Tags holt das Tool nicht selbst, sondern führt zur Ansicht im 
 - Einzelne Tage ohne Schiff stehen im Feld `ausfall` (bisher Stockholm–Turku von Silja im Januar 2027 und Kiel–Oslo von Color Line vom 10.01. bis 05.02.2027, dort fährt nur jeden zweiten Tag ein Schiff).
 - Ein Schiff, das den grössten Teil des Wegs abdeckt, etwa Kiel–Oslo, fällt bei der Vorauswahl nie weg.
 - Korsika und Sardinien: alle Strecken von Corsica Ferries, dazu Bonifacio–Santa Teresa mit Ichnusa Lines. Dort ist jede Abfahrt einzeln belegt (Feld `lueckenlos`): Vor der ersten und nach der letzten zeigt das Tool nichts.
-- Griechische Inseln: ab Piräus nach Kreta, Santorini, Paros, Naxos, Mykonos, Rhodos und Kos, nach Korfu ab Igoumenitsa, Bari und Ancona. Die Zeiten stammen vom Fährportal GTP, nicht von den Reedereien. Belegt sind Januar bis März und Juni bis September 2027. Für Chania und Igoumenitsa–Korfu war der Sommer noch nicht veröffentlicht. Fähren von Insel zu Insel fehlen.
-- Den Landweg zwischen zwei Häfen, etwa Patras–Piräus, kennt der Fahrplandienst nicht. Das Tool rechnet ihn mit einer festen Dauer aus `daten/anschluesse.json` ein und sagt, dass man ihn selbst plant. Fehlen in einer Reise zwei Teilstücke, zeigt es sie nicht.
-- Kein Fahrplan gefunden: Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
-- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 40 dringendsten Linien neu und sucht bei sechs Reedereien nach dem Sommerfahrplan. Corsica Ferries und Ichnusa Lines gehören nicht dazu, ihre Website weist den Lauf ab. Sie liest man am eigenen Rechner nach, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
+- Kleine Inseln stehen in `src/land.mjs` (`INSELN`) als eigenes Gebiet, sobald sie eine Linie in der Tabelle haben. Alle anderen zählen zum Festland, dort kennt der Fahrplandienst das Schiff (Schottland, Dänemark, Norwegen, Åland).
+- Griechenland: Die Zeiten stammen vom Fährportal GTP, nicht von den Reedereien (Stichprobe am 29.12.2026: sieben Tage, alle richtig). Wo der Sommer 2027 noch nicht veröffentlicht war, etwa für Samos, Chios, Lesbos, die Sporaden und Thasos, sind die Zeiten im Sommer Richtwerte. Fähren von Insel zu Insel fehlen.
+- Kroatien: amtliche Jahresfahrpläne 2027 der Agentur für Küstenlinien und der Jadrolinija. Die Katamarane von Krilo waren noch nicht veröffentlicht.
+- Liparische und Ägadische Inseln: Liberty Lines nennt nur Abfahrten, die Ankunft ist aus der Fahrzeit bei Fährportalen berechnet.
+- Den Landweg zwischen zwei Häfen, etwa Patras–Piräus, kennt der Fahrplandienst nicht. Das Tool rechnet ihn mit einer festen Dauer aus `daten/anschluesse.json` ein, sonst mit einer Schätzung nach Distanz, und sagt, dass man ihn selbst plant. Fehlen in einer Reise zwei Teilstücke, zeigt es sie nicht.
+- Kanalinseln, Isle of Man und Scilly: Jahresfahrpläne 2027 der Reedereien. Beim Steam Packet ist die Ankunft aus der Fahrzeit im älteren Fahrplan berechnet, Dublin und Larne fehlen.
+- Kanaren: ab Huelva (Fred. Olsen, belegt bis Mai 2027) und ab Cádiz (Baleària, nur Hinweg, ein Wochenmuster ohne Enddatum).
+- Absichtlich nicht dabei: Fromentine–Île d’Yeu, dort hängen die Zeiten von den Gezeiten ab, das gibt je Richtung über 600 Zeilen.
+- Kein Fahrplan gefunden: Ċirkewwa–Gozo (nur als Bild), Piräus–Limassol, Split–Dubrovnik (Krilo), Roscoff–Cork, Bari–Dubrovnik, Ancona–Zadar, Pozzallo–Malta, Genua–Olbia (Moby), Dover–Calais zu Fuss und weitere. Die Gründe stehen im Feld `bemerkung`.
+- Die Tabelle veraltet. Darum liest ein geplanter Lauf von Claude jeden Montag die 50 dringendsten Linien neu und sucht bei sechs Reedereien nach dem Sommerfahrplan. Corsica Ferries und Ichnusa Lines gehören nicht dazu, ihre Website weist den Lauf ab. Sie liest man am eigenen Rechner nach, siehe [werkzeuge/FAEHREN.md](werkzeuge/FAEHREN.md).
 
 So kommen die neuen Zeiten auf die Seite, ohne dass jemand etwas hochlädt:
 

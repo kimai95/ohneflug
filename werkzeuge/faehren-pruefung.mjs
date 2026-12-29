@@ -44,18 +44,20 @@ export const NUR_MIT_WERKZEUG = new Set(['Corsica Ferries', 'Ichnusa Lines']);
 const imLauf = (l) => !NUR_MIT_WERKZEUG.has(l.reederei);
 
 const BALD = 21; // Tage
+const JAHRESPLAN = 150; // so weit voraus ist nur ein ganzer Jahresfahrplan belegt, etwa in Kroatien: Der ändert sich selten
 /** Nach wie vielen Tagen eine Linie wieder zu lesen ist. */
 export function abstand(l, heute) {
   if (l.fusspassagiere === false) return 180;
-  if (!l.abfahrten.length) return 84;
+  if (!l.abfahrten.length) return 168;
   const { bis } = belegt(l);
-  return bis && bis < datumPlus(heute, BALD) && !(l.saisonBis && l.saisonBis < heute) ? 21 : 56;
+  if (!bis || (l.saisonBis && l.saisonBis < heute)) return 84;
+  return bis < datumPlus(heute, BALD) ? 28 : bis >= datumPlus(heute, JAHRESPLAN) ? 168 : 84;
 }
 export const zuletzt = (l) => [l.gelesen ?? ERSTMALS, l.versucht ?? ''].sort().at(-1);
 const paar = (l) => [l.reederei, ...[l.von.ort, l.nach.ort].sort()].join('|');
 
 /** Die dringendsten Linien, Hin- und Rückrichtung immer zusammen, nach Reederei geordnet. */
-export function faellig(linien, heute, hoechstens = 40) {
+export function faellig(linien, heute, hoechstens = 50) {
   const paare = Map.groupBy(linien.filter(imLauf), paar);
   const rang = [...paare.values()].map((ls) => ({ ls, wert: Math.max(...ls.map((l) => tageZwischen(zuletzt(l), heute) / abstand(l, heute))) }))
     .filter((p) => p.wert >= 0.4).sort((a, b) => b.wert - a.wert);

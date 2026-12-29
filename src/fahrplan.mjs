@@ -126,8 +126,8 @@ const ZUM_ORT = 'COACH,BUS,FERRY,TRAM,FUNICULAR,AERIAL_LIFT';
  */
 const MODI = (gebiet, bus, filter = KEIN_FILTER, linienbus = false) => (gebiet !== 'KONTINENT' ? 'RAIL,COACH,BUS,FERRY,TRAM,SUBWAY'
   : linienbus ? `${bahnarten(filter)},${ZUM_ORT}` : bus ? `${bahnarten(filter)},COACH` : bahnarten(filter));
-/** Die Haltestelle liegt selten mitten im Dorf: bis 25 Minuten zu Fuss, sonst sind es beim Dienst 15. */
-const FUSSWEG = { maxPreTransitTime: '1500', maxPostTransitTime: '1500' };
+/** Die Haltestelle liegt selten mitten im Dorf: bis 40 Minuten zu Fuss, sonst sind es beim Dienst 15. */
+const FUSSWEG = { maxPreTransitTime: '2400', maxPostTransitTime: '2400' };
 const zuFuss = (linienbus) => (linienbus ? FUSSWEG : {});
 
 // In Island fahren die Überlandbusse nur an einzelnen Tagen: Der Weg quer durchs Land braucht zwei Nächte

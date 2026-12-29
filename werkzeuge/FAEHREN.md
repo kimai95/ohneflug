@@ -1,6 +1,6 @@
 # Fährtabelle nachführen
 
-`daten/faehren.json` ist von Hand gelesen und veraltet. Viele Reedereien zeigen im Winter nur die nächsten ein bis zwei Wochen. Darum liest man jede Woche einen Teil neu: höchstens 40 der 337 Linien, die dringenden zuerst. Bald auslaufende Fahrpläne kommen so etwa alle zwei bis drei Wochen dran, die übrigen etwa alle zwei Monate, Linien ohne Fahrplan alle drei Monate.
+`daten/faehren.json` ist von Hand gelesen und veraltet. Viele Reedereien zeigen im Winter nur die nächsten ein bis zwei Wochen. Darum liest man jede Woche einen Teil neu: höchstens 50 der rund 600 Linien, die dringenden zuerst. Bald auslaufende Fahrpläne kommen so etwa alle vier bis sieben Wochen dran, die übrigen etwa alle drei Monate, ganze Jahresfahrpläne (Kroatien) und Linien ohne Fahrplan etwa alle halben Jahre.
 
 ## Ablauf
 
@@ -10,7 +10,7 @@
 4. **Sommerfahrplan suchen:** siehe unten.
 5. **Aufschreiben:** `daten/faehren-aenderungen.json` mit einem Eintrag je gelesene Linie, siehe unten.
 6. **Prüfen:** `node werkzeuge/faehren-nachtragen.mjs daten/faehren-aenderungen.json --probe` zeigt, was angenommen und was abgelehnt würde, und schreibt nichts. Abgelehnte Zeilen berichtigen oder auf `unklar` setzen.
-7. **Abliefern:** nur diese eine Datei `daten/faehren-aenderungen.json` in einen Zweig `claude/fahrplan-woche` legen und hochladen. GitHub übernimmt sie, wenn alles stimmt: höchstens 50 gelesene Linien und 60 Angaben zum Sommer, höchstens 12 auffällige, höchstens ein Drittel abgelehnt, keine andere Datei geändert.
+7. **Abliefern:** nur diese eine Datei `daten/faehren-aenderungen.json` in einen Zweig `claude/fahrplan-woche` legen und hochladen. GitHub übernimmt sie, wenn alles stimmt: höchstens 60 gelesene Linien und 60 Angaben zum Sommer, höchstens 12 auffällige, höchstens ein Drittel abgelehnt, keine andere Datei geändert.
 
 Von Hand geht es auch ohne Lieferung: `faehren-nachtragen.mjs` ohne `--probe` schreibt direkt in `daten/faehren.json`.
 
@@ -71,4 +71,8 @@ Ausserhalb des belegten Zeitraums zeigt das Tool Zeiten aus der nächsten belegt
 - **traghetti.com:** nennt die nächsten rund zehn Abfahrten mit Datum, aber keine Ankunft. Die Ankunft für die gleiche Abfahrtszeit steht oft bei aFerry.
 - **aFerry:** nennt eine Woche mit Dauer. Doppelte Abfahrten kurz nacheinander nur übernehmen, wenn eine zweite Quelle sie bestätigt.
 - **McFerry:** Beispielwochen, die Monate alt sein können. «Täglich» stimmt dort nicht immer.
+- **Kroatien:** Die Agentur für Küstenlinien (agencija-zolpp.hr) und die Jadrolinija veröffentlichen je Linie ein PDF für das ganze Jahr, mit eigenen Zeiten an Feiertagen. Krilo (krilo.hr) gibt den Sommer erst im Lauf des Winters bekannt.
+- **Liberty Lines (Liparische und Ägadische Inseln):** nennt nur Abfahrten. Die Fahrzeit steht bei Ferryhopper.
+- **Golf von Neapel:** Caremar hat je Strecke eine Seite (easy.caremar.it), SNAV und NLG ebenso. Alilauro und Medmar stehen tageweise bei orari.ischia.it.
+- **Toremar (Elba, Giglio, Capraia):** Der Kalender auf toremar.it zeigt je Tag alle Abfahrten, der Sommer steht oft zuerst als «vorläufig» bei elbanet.org.
 - **Destination Gotland, Tallink:** Die Zeiten stehen nur in der Buchungsmaske und lassen sich nicht als Seite lesen.

@@ -6,6 +6,7 @@ import { distanzKm, gebietVon, griechisch, LANDNAMEN } from './land.mjs';
 import { ortszeitNachUtc, ortszeit, datumPlus, tageZwischen } from './zeit.mjs';
 
 const MIN = 60000;
+const NAH_KM = 5;
 /** Die Tabelle, mit der das Programm ausgeliefert ist. Im Betrieb kann nimmTabelle eine neuere einsetzen. */
 export const GRUNDTABELLE = FAEHREN;
 export let LINIEN = [];
@@ -13,11 +14,16 @@ const ANSCHLUESSE = ANSCHLUSSLISTE;
 export const linieMit = (id) => LINIEN.find((l) => l.id === id);
 
 export const transferMin = (hafen) => hafen.transferMin ?? 45;
-export const checkinMin = (l) => l.checkinMin ?? 60;
+const KURZE_FAHRT_MIN = 180;
+const kurz = new WeakMap(); // je Linie nur einmal rechnen
+const kurzeFahrt = (l) => kurz.get(l) ?? kurz.set(l, l.abfahrten.length > 0 && l.abfahrten.every((a) => dauerMin(l, a) <= KURZE_FAHRT_MIN)).get(l);
+/** Nennt die Reederei keine Frist, rechnet das Tool mit einer Stunde, bei kurzen Fahrten zu einer Insel mit einer halben. */
+export const checkinMin = (l) => l.checkinMin ?? (kurzeFahrt(l) ? 30 : 60);
 export const VONBORD_MIN = 20;
 
 const punkt = (h) => ({ lat: h.lat, lon: h.lon, land: h.land });
-const halt = (h) => (h.bahnhof ? { ...h.bahnhof, land: h.land } : { name: h.ort, ...punkt(h) });
+// Ohne Bahnhof beim Hafen führt der Weg mit dem Bus dorthin
+const halt = (h) => (h.bahnhof ? { ...h.bahnhof, land: h.land, ...(/bus/i.test(h.bahnhof.name) ? { linienbus: true } : {}) } : { name: h.ort, ...punkt(h), linienbus: true });
 const gebiet = (h) => gebietVon(punkt(h));
 const fahrplan = (l) => l.abfahrten.length > 0;
 
@@ -28,11 +34,23 @@ const INSELNAMEN = {
   Bastia: ['Korsika', 'Corse'], Ajaccio: ['Korsika', 'Corse'], Cagliari: ['Sardinien', 'Sardegna'], Olbia: ['Sardinien', 'Sardegna'], 'Palma de Mallorca': ['Mallorca', 'Palma', 'Balearen'],
   Mahón: ['Menorca', 'Maó'], Ibiza: ['Eivissa', 'Balearen'], Visby: ['Gotland'], Tórshavn: ['Färöer', 'Torshavn'], 'Seyðisfjörður': ['Island', 'Seydisfjördur', 'Seydisfjordur'], Durrës: ['Albanien', 'Durres'],
   Valletta: ['Malta'], Lerwick: ['Shetland'], Kirkwall: ['Orkney'], 'Tanger Ville': ['Marokko'], Tanger: ['Marokko'], Tunis: ['Tunesien'], Kopenhagen: ['Copenhagen'], Klaipeda: ['Klaipėda'],
+  Supetar: ['Brač'], Sobra: ['Mljet'], 'Polače': ['Mljet'], Preko: ['Ugljan'], Sali: ['Dugi Otok'], Ubli: ['Lastovo'], 'Mali Lošinj': ['Lošinj'], Novalja: ['Pag'],
+  Portoferraio: ['Elba'], Favignana: ['Ägadische Inseln', 'Egadi'], Lipari: ['Liparische Inseln', 'Äolische Inseln'], 'Santa Marina Salina': ['Salina'], 'Mġarr': ['Gozo', 'Mgarr'],
+  Mytilini: ['Lesbos'], Poros: ['Kefalonia'], 'Insel Poros': ['Poros'], Sami: ['Kefalonia'], Syros: ['Ermoupoli'], Formentera: ['Balearen'], Arrecife: ['Lanzarote'],
+  Jersey: ['Kanalinseln', 'St Helier'], Guernsey: ['Kanalinseln', 'St Peter Port'], Douglas: ['Isle of Man', 'Insel Man'], 'St Mary’s': ['Scilly', 'Scilly-Inseln', 'Isles of Scilly'],
+  'Le Palais': ['Belle-Île'],
 };
+// Heisst der Hafen anders als die Insel, steht sie in der Auswahl dabei
+const AUF_INSEL = {
+  BRAC: 'auf Brač', MLJET: 'auf Mljet', LASTOVO: 'auf Lastovo', UGLJAN: 'auf Ugljan', DUGIOTOK: 'auf Dugi Otok', LOSINJ: 'auf Lošinj', HVAR: 'auf Hvar', KORCULA: 'auf Korčula',
+  KORSIKA: 'auf Korsika', SARDINIEN: 'auf Sardinien', ELBA: 'auf Elba', SALINA: 'auf Salina', MALLORCA: 'auf Mallorca', MENORCA: 'auf Menorca', GOZO: 'auf Gozo', KANAREN: 'auf den Kanaren',
+  KRETA: 'auf Kreta', LESBOS: 'auf Lesbos', KEFALONIA: 'auf Kefalonia', THASOS: 'auf Thasos', GOTLAND: 'auf Gotland', SHETLAND: 'auf Shetland', ORKNEY: 'auf Orkney', SCILLY: 'auf den Scilly-Inseln', 'BELLE-ILE': 'auf Belle-Île',
+};
+const hafenZusatz = (h) => { const wo = AUF_INSEL[gebiet(h)]; return `Fährhafen${wo && !wo.endsWith(` ${ohneKlammer(h.ort)}`) ? ` ${wo}` : ''}${LANDNAMEN[h.land] === h.ort ? '' : `, ${LANDNAMEN[h.land] ?? h.land}`}`; };
 /** Häfen ohne Bahnhof oder jenseits des Meers, damit sie als Start und Ziel wählbar sind. */
 export let HAFENORTE = [];
 const hafenorte = () => [...new Map(LINIEN.filter(fahrplan).flatMap((l) => [l.von, l.nach]).filter((h) => !h.bahnhof || gebiet(h) !== 'KONTINENT')
-  .map((h) => [ohneKlammer(h.ort), { art: 'stadt', name: ohneKlammer(h.ort), zusatz: `Fährhafen, ${LANDNAMEN[h.land] ?? h.land}`, namen: [ohneKlammer(h.ort), h.ort, ...(INSELNAMEN[ohneKlammer(h.ort)] ?? [])], b: { l: h.land, y: halt(h).lat, x: halt(h).lon, tz: h.tz } }])).values()];
+  .map((h) => [ohneKlammer(h.ort), { art: 'stadt', name: ohneKlammer(h.ort), zusatz: hafenZusatz(h), namen: [ohneKlammer(h.ort), h.ort, ...(INSELNAMEN[ohneKlammer(h.ort)] ?? [])], b: { l: h.land, y: halt(h).lat, x: halt(h).lon, tz: h.tz } }])).values()];
 
 export function nimmTabelle(tabelle) {
   LINIEN = tabelle.filter((l) => l.fusspassagiere !== false);
@@ -124,7 +142,12 @@ export function ketten(von, nach, { max = 6, datum = '2027-01-20' } = {}) {
   const lohnt = (l) => schiffszeit(l, datum) + transferMin(l.von) + checkinMin(l) + transferMin(l.nach) + (l.fusspassagiere ? 0 : UNKLAR_MIN) + ohneBahn(l.von) + ohneBahn(l.nach);
   const zwischen = (a, b) => { const x = dazwischen(a, b); return x ? x.minuten + x.wartenMin : landweg(halt(a), halt(b)); };
   let [start, ziel] = [gebietVon(von), gebietVon(nach)];
-  const linien = LINIEN.filter((l) => fahrplan(l) && Number.isFinite(schiffszeit(l, datum)));
+  const fahrend = LINIEN.filter((l) => fahrplan(l) && Number.isFinite(schiffszeit(l, datum)));
+  // Kennt die Tabelle für diese Woche den Fahrplan einer Reederei, sind die Richtwerte einer anderen auf der gleichen Strecke überflüssig
+  const strecke = (l) => `${l.von.ort}>${l.nach.ort}`;
+  const richtwert = new Map(fahrend.map((l) => [l, Array.from({ length: 7 }, (_, n) => abfahrtenAm(l, datumPlus(datum, n))).flat().every((a) => a.vom)]));
+  const belegte = new Set(fahrend.filter((l) => !richtwert.get(l)).map(strecke));
+  const linien = fahrend.filter((l) => !richtwert.get(l) || !belegte.has(strecke(l)));
   // Fährt zur griechischen Insel gerade nichts, geht es wenigstens bis zum Festland
   if (griechisch(ziel) && !linien.some((l) => gebiet(l.nach) === ziel)) ziel = 'GR';
   if (griechisch(start) && !linien.some((l) => gebiet(l.von) === start)) start = 'GR';
@@ -140,7 +163,9 @@ export function ketten(von, nach, { max = 6, datum = '2027-01-20' } = {}) {
   const decktWeg = ({ linien: [l, zweite] }) => !zweite && distanzKm(von, halt(l.von)) + distanzKm(halt(l.nach), nach) < distanzKm(l.von, l.nach) / 4 + 30;
   if (start === ziel) { // Fähre freiwillig: nur, wenn sie nicht völlig abwegig ist
     const direkt = landweg(von, nach);
-    const vorwaerts = (l) => distanzKm(l.nach, nach) < distanzKm(l.von, nach) && distanzKm(l.von, von) < distanzKm(l.nach, von);
+    // Ein Schiff bis ins Ziel zählt auch, wenn sein Hafen weiter weg liegt als das Ziel (Salerno–Positano)
+    const amZiel = (l) => distanzKm(l.nach, nach) < NAH_KM || distanzKm(l.von, von) < NAH_KM;
+    const vorwaerts = (l) => amZiel(l) || (distanzKm(l.nach, nach) < distanzKm(l.von, nach) && distanzKm(l.von, von) < distanzKm(l.nach, von));
     // Wer über das Meer nach Schweden oder England fährt, muss auch dorthin wollen
     const kueste = (o) => ({ SE: 'NORD', NO: 'NORD', GB: 'GB' })[o.land];
     const passt = (l) => vorwaerts(l) && (!kueste(l.von) || kueste(l.von) === kueste(von)) && (!kueste(l.nach) || kueste(l.nach) === kueste(nach));
@@ -188,7 +213,9 @@ export function schiffsluecke(von, nach, datum) {
     const k = woche(-n);
     if (k) { const l = angabe(k); return { art: 'vorbei', ...zeig(l), bis: tagMit(l, datumPlus(datum, -7 * (n - 1)), -1) }; }
   }
-  return null;
+  // Zur zweiten Insel fährt ein Schiff, nur für den Weg zur ersten fehlt der Fahrplan (Gozo über Malta)
+  const fehlt = hinaus.find((l) => !fahrplan(l) && hinein.some((x) => gebiet(x.von) === gebiet(l.nach))) ?? hinein.find((l) => !fahrplan(l) && hinaus.some((x) => gebiet(x.nach) === gebiet(l.von)));
+  return fehlt ? { art: 'ohne', ...zeig(fehlt) } : null;
 }
 
 // ---------- Verketten ----------
@@ -218,7 +245,8 @@ function ueberfahrt(l, f) {
   ];
 }
 
-const NAH_KM = 5;
+const WEITERWEG_KM = 500; // weiter vom Hafen weg hilft ein Vorschlag ohne Anschluss nicht
+const zuFern = (hafen, ort) => !bekannt(hafen, ort) && distanzKm(halt(hafen), ort) > WEITERWEG_KM;
 const beginn = (i) => Date.parse(i.legs[0]?.startTime);
 const ende = (i) => Date.parse(i.legs.at(-1)?.endTime);
 // Spät losfahren ist gut, aber jeder Umstieg wiegt so viel wie eine Stunde
@@ -277,7 +305,7 @@ function spaetestesErstes(l, danach, erstes, versatz) {
 }
 
 async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
-  const zuWeit = (o) => distanzKm(o, nach) > distanzKm(von, nach) / 2; // ein Schiff, das auf halbem Weg endet, ist kein Vorschlag
+  const zuWeit = (o) => distanzKm(o, nach) > Math.min(distanzKm(von, nach) / 2, WEITERWEG_KM); // ein Schiff, das auf halbem Weg endet, ist kein Vorschlag
   let ort = von;
   let t = zeit;
   const legs = [];
@@ -294,10 +322,13 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
       if (offen) return []; // zwei Lücken in einer Reise sind kein Vorschlag
       offen = { ...offenAb(linien[nr - 1].nach, { ...ziel, name: ohneKlammer(l.von.ort) }, 'Mitte', +t, landweg), vor: l.id };
       t = new Date(+t + offen.minuten * MIN); nah = true;
+    } else if (!nah && !angebote.length && nr) { // zwischen zwei Häfen kennt der Fahrplan nichts: eine Lücke mit geschätzter Zeit
+      if (offen || distanzKm(halt(linien[nr - 1].nach), ziel) > WEITERWEG_KM) return [];
+      offen = { ...offenAb(linien[nr - 1].nach, { ...ziel, name: ohneKlammer(l.von.ort) }, 'Mitte', +t), vor: l.id };
+      t = new Date(+t + offen.minuten * MIN); nah = true;
     } else if (!nah && !angebote.length) { // zum ersten Hafen kennt der Fahrplan nichts: die Reise beginnt am Hafen
-      if (legs.length) return [];
       offen = offenAb(l.von, von, 'Start');
-      if (offen.minuten > 1500) return [];
+      if (offen.minuten > 1500 || zuFern(l.von, von)) return [];
       t = new Date(+t + offen.minuten * MIN);
       nah = true;
     }
@@ -330,7 +361,7 @@ async function vorwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
 }
 
 async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) {
-  const zuWeit = (o) => distanzKm(o, nach) > distanzKm(von, nach) / 2;
+  const zuWeit = (o) => distanzKm(o, nach) > Math.min(distanzKm(von, nach) / 2, WEITERWEG_KM);
   let ort = nach;
   let t = zeit;
   let offen = null;
@@ -352,6 +383,7 @@ async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) 
       const angebote = !danach && bekannt(l.nach, nach) ? [] : await fahrt({ von: start, nach: ort, zeit: t, ankunft: true });
       if (angebote.length) wahl = angebote.reduce((a, b) => (beginn(b) > beginn(a) ? b : a));
       else if (!danach && !zuWeit(start)) { offen = offenAb(l.nach, nach); t = new Date(+t - offen.minuten * MIN); }
+      else if (danach && !offen && distanzKm(start, ort) <= WEITERWEG_KM) { offen = { ...offenAb(l.nach, { ...ort, name: ohneKlammer(danach.von.ort) }, 'Mitte'), vor: danach.id }; t = new Date(+t - offen.minuten * MIN); }
       else return [];
     }
     const f = naechste(l, new Date((wahl ? beginn(wahl) : +t) - nachHafen), { versatz, rueckwaerts: true });
@@ -365,6 +397,7 @@ async function rueckwaerts(linien, { von, nach, zeit, versatz, fahrt, heikel }) 
   const takt = imTakt(linien[0].von, von, 'hin', new Date(+t + PUFFER_MIN * MIN));
   if (takt) return [mitOffen({ legs: [takt, ...legs] })];
   const anreise = await fahrt({ von, nach: ort, zeit: t, ankunft: true });
+  if (!anreise.length && zuFern(linien[0].von, von)) return [];
   if (!anreise.length && !offen) return [{ legs, offen: offenAb(linien[0].von, von, 'Start') }];
   return [...anreise].sort((a, b) => heikel(a) - heikel(b) || bequem(b) - bequem(a)).slice(0, 2).map((w) => mitOffen({ legs: [...w.legs, ...legs] }));
 }

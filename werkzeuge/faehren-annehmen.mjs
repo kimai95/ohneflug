@@ -8,7 +8,7 @@ import { tageZwischen } from '../src/zeit.mjs';
 import { lies, schreibe, trageNach } from './faehren-pruefung.mjs';
 
 const DATEI = 'daten/faehren-aenderungen.json';
-const HOECHSTENS = { linien: 50, sommer: 60, auffaellig: 12, zeichen: 500000, tageOhne: 9 };
+const HOECHSTENS = { linien: 60, sommer: 60, auffaellig: 12, zeichen: 500000, tageOhne: 9 };
 const VORNE = 'refs/remotes/origin/claude/fahrplan-';
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 2e7 }).trim();
 const heute = process.env.HEUTE || new Date().toISOString().slice(0, 10);

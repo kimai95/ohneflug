@@ -30,21 +30,24 @@ test('Fährtabelle: jede Linie ist vollständig, belegt und plausibel', () => {
 test('Auswahl: Auslaufende Fahrpläne zuerst, Hin- und Rückweg zusammen, nie zu viele', () => {
   const zurueck = { von: linie('a').nach, nach: linie('a').von };
   const bald = [abfahrt({ bis: '2027-02-05' })];
-  assert.deepEqual([linie('a', { abfahrten: bald }), linie('a'), linie('a', { abfahrten: [] }), linie('a', { fusspassagiere: false }), linie('a', { abfahrten: bald, saisonBis: '2027-01-31' })].map((l) => abstand(l, HEUTE)), [21, 56, 84, 180, 56]);
-  const linien = [linie('lang', { reederei: 'Lang', gelesen: '2027-01-05' }), linie('hin', { gelesen: '2027-01-18' }), linie('her', { ...zurueck, abfahrten: bald, gelesen: '2027-01-18' }), linie('frisch', { reederei: 'Frisch', gelesen: '2027-01-28' }), linie('versucht', { reederei: 'Versucht', abfahrten: bald, versucht: '2027-01-30' })];
+  assert.deepEqual([linie('a', { abfahrten: bald }), linie('a'), linie('a', { abfahrten: [] }), linie('a', { fusspassagiere: false }), linie('a', { abfahrten: bald, saisonBis: '2027-01-31' })].map((l) => abstand(l, HEUTE)), [28, 84, 168, 180, 84]);
+  const linien = [linie('lang', { reederei: 'Lang', gelesen: '2026-12-27' }), linie('hin', { gelesen: '2027-01-18' }), linie('her', { ...zurueck, abfahrten: bald, gelesen: '2027-01-18' }), linie('frisch', { reederei: 'Frisch', gelesen: '2027-01-28' }), linie('versucht', { reederei: 'Versucht', abfahrten: bald, versucht: '2027-01-30' })];
   assert.deepEqual(faellig(linien, HEUTE).map((l) => l.id), ['hin', 'her', 'lang']);
   assert.deepEqual(faellig(linien, HEUTE, 2).map((l) => l.id), ['hin', 'her']); // die dringendsten zwei
   assert.deepEqual(faellig(linien, HEUTE, 1).map((l) => l.id), ['lang']); // ein Paar wird nie getrennt
 });
 
-test('Auswahl: In dreizehn Wochen kommt jede Linie mit Fahrplan dran, auch wenn sich nie etwas ändert', () => {
+test('Auswahl: In acht Wochen kommt jede auslaufende Linie dran, in 34 Wochen jede mit Fahrplan, auch wenn sich nie etwas ändert', () => {
   let linien = lies().map(({ gelesen, versucht, ...l }) => l); const dran = new Set();
-  for (let w = 0; w < 13; w += 1) {
+  const offen = (welche) => welche.filter((l) => l.abfahrten.length && l.fusspassagiere !== false && !dran.has(l.id) && !NUR_MIT_WERKZEUG.has(l.reederei)).map((l) => l.id);
+  const bald = linien.filter((l) => abstand(l, '2027-01-04') === 28);
+  for (let w = 0; w < 34; w += 1) {
+    if (w === 8) assert.deepEqual(offen(bald), []);
     const tag = new Date(Date.UTC(2027, 0, 4 + 7 * w)).toISOString().slice(0, 10); const f = faellig(linien, tag);
-    assert.ok(f.length <= 40); for (const l of f) dran.add(l.id);
+    assert.ok(f.length <= 50); for (const l of f) dran.add(l.id);
     linien = trageNach(linien, f.map((l) => ({ id: l.id, stand: 'gleich' })), tag).linien;
   }
-  assert.deepEqual(linien.filter((l) => l.abfahrten.length && l.fusspassagiere !== false && !dran.has(l.id) && !NUR_MIT_WERKZEUG.has(l.reederei)).map((l) => l.id), []);
+  assert.deepEqual(offen(linien), []);
   assert.ok(![...dran].some((id) => /corsicaferries|ichnusa/.test(id))); // die liest das eigene Werkzeug
 });
 

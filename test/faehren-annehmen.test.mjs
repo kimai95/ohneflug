@@ -22,7 +22,7 @@ test('Lieferung: Nur eine kleine, saubere Liste kommt durch', () => {
   assert.throws(() => pruefe([{ stand: 'sommer-offen' }]), /keine Liste/);
   const gleich = (n) => linien.slice(0, n).map((l) => ({ id: l.id, stand: 'gleich' }));
   for (const [a, grund, dateien] of [
-    [gleich(1), /andere Dateien/, [DATEI, 'src/dienst.mjs']], [gleich(1), /andere Dateien: keine/, []], [gleich(51), /51 Linien/], ['{', /JSON|property/], [[], /keine Liste/], [{}, /keine Liste/], [[null], /keine Liste/],
+    [gleich(1), /andere Dateien/, [DATEI, 'src/dienst.mjs']], [gleich(1), /andere Dateien: keine/, []], [gleich(61), /61 Linien/], ['{', /JSON|property/], [[], /keine Liste/], [{}, /keine Liste/], [[null], /keine Liste/],
     [[...gleich(1), ...gleich(1)], /doppelt/], [[...gleich(1), { id: 'gibt-es-nicht', stand: 'gleich' }], /1 von 2 Linien/], [' '.repeat(500001), /zu gross/],
     [linien.filter((l) => l.abfahrten.length).slice(0, 13).map((l) => ({ id: l.id, stand: 'neu', abfahrten: [], bestaetigt: 'eingestellt' })), /13 auffällige/],
   ]) assert.throws(() => pruefe(a, dateien), grund);

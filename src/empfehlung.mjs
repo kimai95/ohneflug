@@ -319,7 +319,8 @@ function hafenwechsel(x, y, b, minuten, getrennt) {
   const l = (aufsSchiff ? y : x).produkt.linie;
   const h = l && (aufsSchiff ? l.von : l.nach);
   const [an, ab] = [ortszeit(x.an, x.nach.tz), ortszeit(y.ab, y.von.tz)];
-  const uebernacht = minuten >= 480 && an.datum !== ab.datum && !(aufsSchiff && ab.zeit < '06:00');
+  const uebernacht = (minuten >= 480 && an.datum !== ab.datum && !(aufsSchiff && ab.zeit < '06:00'))
+    || (minuten >= 240 && an.datum === ab.datum && an.zeit < '04:00' && ab.zeit >= '05:00'); // Ankunft nach Mitternacht, weiter am Morgen
   const stufe = minuten < b.min ? 'kritisch' : uebernacht ? 'nacht' : minuten < b.gut ? 'knapp' : 'gut';
   const s = [];
   if (h?.transferText) s.push(h.transferText);

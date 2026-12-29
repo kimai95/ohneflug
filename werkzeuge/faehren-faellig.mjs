@@ -1,10 +1,10 @@
 // Zeigt die Fährlinien, die als Nächstes wieder zu lesen sind, mit den bekannten Quellen und dem heutigen Stand.
 // Danach die Reedereien, bei denen nach dem Sommerfahrplan zu suchen ist.
-// Aufruf: node werkzeuge/faehren-faellig.mjs [höchstens 40] [JJJJ-MM-TT] [höchstens 6 Reedereien]
+// Aufruf: node werkzeuge/faehren-faellig.mjs [höchstens 50] [JJJJ-MM-TT] [höchstens 6 Reedereien]
 import { belegt } from '../src/faehren.mjs';
 import { faellig, lies, sommerSuche, zuletzt } from './faehren-pruefung.mjs';
 
-const [hoechstens = '40', heute = new Date().toISOString().slice(0, 10), reedereien = '6'] = process.argv.slice(2);
+const [hoechstens = '50', heute = new Date().toISOString().slice(0, 10), reedereien = '6'] = process.argv.slice(2);
 const alle = lies(); const liste = faellig(alle, heute, Number(hoechstens));
 const fahrt = (a) => `${a.tage.join('')} ${a.ab}–${a.an}${a.anTag ? `+${a.anTag}` : ''} (${a.von ?? '…'} bis ${a.bis ?? '…'})`;
 let kopf = '';

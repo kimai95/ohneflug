@@ -86,7 +86,6 @@ test('Kein Schiff: sagt, wann das nächste fährt und ab wann sich die Suche loh
 
 test('Kein Schiff: Inseln ohne Linie und Linien ohne Fahrplan', () => {
   assert.deepEqual(schiffsluecke(ort('Zürich'), ort('Zypern'), '2027-06-13'), { art: 'keins', ort: 'Limassol' });
-  assert.deepEqual(schiffsluecke(ort('Zürich'), ort('Åland'), '2027-06-13'), { art: 'keins', ort: 'Mariehamn' });
   assert.equal(ortschaften([platz('Eckerö', 'FI', 'village', 60.2, 19.5, { tz: 'Europe/Mariehamn' })], 'eckerö')[0].land, 'AX');
   assert.deepEqual(schiffsluecke(ort('Madeira'), ort('Zürich'), '2027-06-13'), { art: 'keins', ort: 'Funchal' });
   const malta = schiffsluecke(ort('Zürich'), ort('Malta'), '2027-06-13');
@@ -153,11 +152,11 @@ test('Suche: der Bus kommt auch bei Bahnhöfen dazu, wenn die Bahn allein nicht 
 });
 
 test('Suche: fährt nichts bis zum Ort, nennt sie eine Stadt in der Nähe', async () => {
-  const hvar = { art: 'stadt', name: 'Hvar', land: 'HR', lat: 43.172, lon: 16.442, tz: 'Europe/Zagreb', linienbus: true };
+  const dorf = { art: 'stadt', name: 'Omiš', land: 'HR', lat: 43.445, lon: 16.69, tz: 'Europe/Zagreb', linienbus: true };
   const nichts = { jetzt, hole: async () => [], teil: async () => [], land: () => async () => [] };
-  const r = await suche({ ...frage, nach: hvar }, nichts);
-  assert.deepEqual([r.luecke.art, r.luecke.ort, r.luecke.start, r.luecke.stadt.name], ['ort', 'Hvar', false, 'Split']);
-  assert.equal((await suche({ ...frage, von: hvar, nach: VON }, nichts)).luecke.start, true);
+  const r = await suche({ ...frage, nach: dorf }, nichts);
+  assert.deepEqual([r.luecke.art, r.luecke.ort, r.luecke.start, r.luecke.stadt.name], ['ort', 'Omiš', false, 'Split']);
+  assert.equal((await suche({ ...frage, von: dorf, nach: VON }, nichts)).luecke.start, true);
   assert.equal(naechsteStadt({ name: 'Mitten im Meer', land: 'IS', lat: 60, lon: -30 }), null);
   const winter = await suche({ ...frage, nach: ort('Reykjavik') }, nichts);
   assert.equal(winter.luecke.art, 'pause');
@@ -169,7 +168,7 @@ test('Die Abfrage verlangt alle Verkehrsmittel und einen längeren Weg zu Fuss',
   const letzte = () => new URL(hinaus.mock.calls.at(-1).arguments[0]).searchParams;
   await sucheVerbindungen({ von: VON, nach: NACH, zeit: jetzt, linienbus: true });
   assert.match(letzte().get('transitModes'), /RAIL,COACH,BUS,FERRY/);
-  assert.equal(letzte().get('maxPostTransitTime'), '1500');
+  assert.equal(letzte().get('maxPostTransitTime'), '2400');
   await sucheVerbindungen({ von: VON, nach: { ...NACH, lat: 46.6 }, zeit: jetzt });
   assert.deepEqual([letzte().get('transitModes'), letzte().get('maxPostTransitTime')], ['RAIL', null]);
   await sucheLand('IS', false)({ von: { lat: 65.26, lon: -14 }, nach: ort('Reykjavik'), zeit: jetzt });
