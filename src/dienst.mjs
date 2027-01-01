@@ -75,16 +75,13 @@ const hinweis = (status, titel, satz) => new Response(`<!doctype html><html lang
 
 /** Was auf der Adresse für Gäste ohne Anmeldung zu sehen ist: die Anmeldeseite und das Symbol, sonst nichts. */
 const OFFEN = new Set(['/anmelden', '/anmelden.js', '/szene.js', '/stil.css', '/zeichen.svg', '/app.webmanifest', '/symbol-180.png', '/symbol-192.png', '/symbol-512.png']);
-/** Wer das Tool betreibt und was es mit Daten macht, darf immer jede Person lesen. */
+/** Wer das Tool betreibt und was es mit Daten macht, darf immer jede Person lesen. In diese Seiten setzt der Dienst Kontakt und Quellcode ein. */
 const PFLICHT = new Set(['/kontakt', '/datenschutz']);
-
-/** Seiten, in die der Dienst Kontakt oder Quellcode einsetzt. */
-const MIT_ANGABEN = new Set(['/', ...PFLICHT]);
 
 /** Eine Datei der Seite. */
 async function datei(request, env) {
   if (!['GET', 'HEAD'].includes(request.method)) return hinweis(405, 'Nicht möglich', 'Diese Adresse nimmt nichts entgegen.');
-  const seite = MIT_ANGABEN.has(new URL(request.url).pathname);
+  const seite = PFLICHT.has(new URL(request.url).pathname);
   const r = await env.ASSETS.fetch(seite ? new Request(request.url) : request);
   const kopf = new Headers(r.headers);
   for (const [k, w] of Object.entries(SCHUTZ)) kopf.set(k, w);

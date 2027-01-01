@@ -99,9 +99,11 @@ async function pruefe() {
   // Suchen geht ohne Anmeldung, alles Persönliche bleibt zu
   assert.deepEqual((await ruf('GET', '/api/zugang')).daten, { rolle: 'besuch' });
   const start2 = await ruf('GET', '/');
-  assert.match(start2.text, /href="https:\/\/code\.example\.org\/x"/);
+  assert.doesNotMatch(start2.text, /code\.example\.org/); // der Quellcode steht unter «Kontakt»
   assert.equal(start2.kopf.get('set-cookie'), null);
-  assert.match((await ruf('GET', '/kontakt')).text, /Mara Muster<br>Beispielweg 1<br>3000 Bern/);
+  const kontaktseite = (await ruf('GET', '/kontakt')).text;
+  assert.match(kontaktseite, /Mara Muster<br>Beispielweg 1<br>3000 Bern/);
+  assert.match(kontaktseite, /href="https:\/\/code\.example\.org\/x"/);
   assert.match((await ruf('GET', '/datenschutz')).text, /mara@example\.org/);
   const js = await ruf('GET', '/app.js');
   assert.equal((await fetch(`${basis}/app.js`, { headers: { 'if-none-match': js.kopf.get('etag') } })).status, 304);

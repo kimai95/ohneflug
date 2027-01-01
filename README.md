@@ -44,7 +44,7 @@ Die Angaben zum Betrieb stehen nicht im Code: `wrangler secret put <Name>`.
 |---|---|
 | `ACCESS_TEAM`, `ACCESS_AUD` | Anmeldung des Betreibers |
 | `KONTAKT_NAME`, `KONTAKT_ADRESSE`, `KONTAKT_MAIL` | Seiten «Kontakt» und «Datenschutz». Die Zeilen der Adresse trennt ein `|` |
-| `QUELLCODE` | Adresse des öffentlichen Repositorys, steht im Seitenfuss |
+| `QUELLCODE` | Adresse des öffentlichen Repositorys, steht auf der Seite «Kontakt» |
 | `ZUGSUCHE_KONTAKT` | Kontakt im User-Agent für Transitous, zum Beispiel die Adresse der Seite «Kontakt» |
 
 ### Öffentlich oder geschlossen

@@ -124,10 +124,12 @@ test('Kontakt: nur vollständig, und kein Text wird zu HTML', () => {
   assert.match(seite, /Beispielweg 1<br>3000 Bern/);
   assert.equal(seite.match(/href="https:\/\/code\.example\.org\/mara\/x"/g).length, 2);
   assert.match(mitKontakt('<!--KONTAKT-->', null), /kein Kontakt/);
-  for (const datei of ['kontakt.html', 'datenschutz.html', 'index.html']) {
-    const html = fs.readFileSync(new URL(`../web/${datei}`, import.meta.url), 'utf8');
-    assert.match(html, datei === 'index.html' ? /<!--QUELLCODE-->/ : /<!--KONTAKT-->/, datei);
-  }
+  const html = (datei) => fs.readFileSync(new URL(`../web/${datei}`, import.meta.url), 'utf8');
+  for (const datei of ['kontakt.html', 'datenschutz.html']) assert.match(html(datei), /<!--KONTAKT-->/, datei);
+  assert.match(html('kontakt.html'), /<!--QUELLCODE-->/); // der Quellcode ist öffentlich und bleibt auffindbar, aber nicht im Fuss
+  assert.doesNotMatch(html('index.html'), /QUELLCODE/);
+  assert.match(html('index.html'), /href="kontakt"/);
+  assert.match(html('index.html'), /transitous\.org\/sources/); // die Quelle des Fahrplans muss sichtbar sein
 });
 
 test('Betreiber: eigene Sitzung für 30 Tage, getrennt von den Gästen', async () => {
